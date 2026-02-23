@@ -25,6 +25,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
@@ -35,6 +36,7 @@ body {
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 a {
@@ -400,12 +402,17 @@ button {
   height: 140px;
 }
 
-/* Mobile: left/right GIFs a bit lower in hero so they're not too close to top */
+/* Mobile: top GIF closer to title; left/right GIFs further from title (more space) */
 @media (max-width: 599px) {
+  .hero-gif-top {
+    top: 20%;
+  }
   .hero-gif-left,
   .hero-gif-right {
     top: 62%;
     transform: translateY(-50%);
+    left: 2%;
+    right: 2%;
   }
 }
 
@@ -446,17 +453,17 @@ button {
   display: inline;
 }
 
-/* Mobile: force exactly 3 lines, no extra wrapping */
+/* Mobile: smaller font, 3 lines, no horizontal scroll */
 @media (max-width: 599px) {
   .hero-title {
     max-width: 100%;
+    font-size: 1.35rem;
   }
   .hero-title .hero-br {
     display: none;
   }
   .hero-title .hero-line {
     display: block;
-    white-space: nowrap;
   }
 }
 
