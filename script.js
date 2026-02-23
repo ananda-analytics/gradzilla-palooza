@@ -1,18 +1,43 @@
 // Gradzilla Palooza — minimal interactions
 
-// Gold confetti when viewing the birthday party page
+// Gold confetti when viewing the birthday party page — more confetti, longer show
 function fireBirthdayConfetti() {
   var path = (window.location && window.location.pathname) ? window.location.pathname.replace(/\/$/, '') : '';
   var page = path.split('/').pop() || '';
   if (page !== 'birthday-party' && page !== 'birthday-party.html') return;
   if (typeof confetti !== 'function') return;
-  var golds = ['#FFD700', '#FFC700', '#FFDF00', '#DAA520', '#B8860B', '#F0E68C'];
-  confetti({
-    particleCount: 120,
-    spread: 80,
-    origin: { y: 0 },
-    colors: golds,
-  });
+  var golds = ['#FFD700', '#FFC700', '#FFDF00', '#DAA520', '#B8860B', '#F0E68C', '#E9D084', '#C5B358', '#CFB53B'];
+  var count = 0;
+  var maxBursts = 12;
+  var interval = 380;
+  function burst() {
+    confetti({
+      particleCount: 180,
+      spread: 100,
+      origin: { y: 0 },
+      colors: golds,
+      ticks: 400,
+    });
+    confetti({
+      particleCount: 80,
+      angle: 60,
+      spread: 55,
+      origin: { x: 0, y: 0.6 },
+      colors: golds,
+      ticks: 400,
+    });
+    confetti({
+      particleCount: 80,
+      angle: 120,
+      spread: 55,
+      origin: { x: 1, y: 0.6 },
+      colors: golds,
+      ticks: 400,
+    });
+    count += 1;
+    if (count < maxBursts) setTimeout(burst, interval);
+  }
+  burst();
 }
 
 if (document.readyState === 'loading') {
