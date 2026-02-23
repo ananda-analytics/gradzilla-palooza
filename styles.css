@@ -669,8 +669,9 @@ button {
 }
 
 .event-arrow {
-  font-size: 1.25rem;
-  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  color: var(--accent);
   transition: transform 0.2s, color 0.2s;
 }
 
