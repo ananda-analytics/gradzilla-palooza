@@ -855,7 +855,9 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(10, 10, 11, 0.92);
+  background: rgba(10, 10, 11, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   padding: 1.5rem;
 }
 .gradzilla-access-block {

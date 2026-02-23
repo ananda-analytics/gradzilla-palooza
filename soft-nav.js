@@ -38,6 +38,7 @@
         if (newFooter) footer.innerHTML = newFooter.innerHTML;
         if (addToHistory) history.pushState({ softNav: true }, '', fullUrl);
         window.scrollTo(0, 0);
+        window.dispatchEvent(new CustomEvent('gradzilla-soft-nav-done', { detail: { url: fullUrl } }));
       })
       .catch(function () {
         window.location.href = fullUrl;

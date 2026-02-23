@@ -1,13 +1,7 @@
 (function () {
+  var STORAGE_KEY = 'gradzilla_contact_done';
   var PAGE_ACCESS_PREFIX = 'gradzilla_page_';
-
-  var path = typeof window !== 'undefined' && window.location && window.location.pathname ? window.location.pathname : '';
-  var pathNormalized = path.replace(/\/$/, '') || '/';
-  var page = pathNormalized.split('/').pop() || '';
-  if (page === '' || page === '/') page = 'index.html';
-
-  var pageKey = (page.indexOf('.html') !== -1) ? page : page + '.html';
-  if (pageKey === 'index.html') return;
+  var USER_PHONE_KEY = 'gradzilla_user_phone';
 
   var PAGE_PASSWORDS = {
     'gradweek-boston.html': 'Husky Pride',
@@ -25,10 +19,25 @@
     'logistics.html': 'Mind Your Business',
   };
 
-  var expectedPassword = PAGE_PASSWORDS[pageKey];
-  if (!expectedPassword) return;
+  var EVENT_PAGE_KEYS = {
+    'birthday-party.html': 'invitedToBirthday',
+    'gradweek-boston.html': 'invitedToBoston',
+    'ny-grad-party.html': 'invitedToNY',
+    'ja-grad-party.html': 'invitedToJamaica',
+    'grad-trip-zanzibar.html': 'invitedToZanzibar',
+    'inauguration.html': 'invitedToInauguration',
+  };
 
-  function getStoredAccess() {
+  function getPageFromPath() {
+    var path = typeof window !== 'undefined' && window.location && window.location.pathname ? window.location.pathname : '';
+    var pathNormalized = path.replace(/\/$/, '') || '/';
+    var page = pathNormalized.split('/').pop() || '';
+    if (page === '' || page === '/') page = 'index.html';
+    var pageKey = (page.indexOf('.html') !== -1) ? page : page + '.html';
+    return { page: page, pageKey: pageKey };
+  }
+
+  function hasPageAccess(pageKey) {
     try {
       return typeof localStorage !== 'undefined' && localStorage.getItem(PAGE_ACCESS_PREFIX + pageKey) === '1';
     } catch (e) {
@@ -36,7 +45,7 @@
     }
   }
 
-  function setStoredAccess() {
+  function setPageAccess(pageKey) {
     try {
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem(PAGE_ACCESS_PREFIX + pageKey, '1');
@@ -44,17 +53,56 @@
     } catch (e) {}
   }
 
-  function showPasswordUI(wrongAttempt) {
+  function checkInvited(pageKey) {
+    var inviteKey = EVENT_PAGE_KEYS[pageKey];
+    if (!inviteKey) return Promise.resolve(null);
+    var phone;
+    try {
+      phone = typeof localStorage !== 'undefined' ? localStorage.getItem(USER_PHONE_KEY) : '';
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+    if (!phone) return Promise.resolve(false);
+    var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) || '';
+    var API_BASE = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
+    return fetch(API_BASE + '/api/check-access', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: phone }),
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data && data.hasAccess && data.permissions) {
+          return data.permissions[inviteKey] === true;
+        }
+        return false;
+      })
+      .catch(function () { return false; });
+  }
+
+  function showNoAccessMessage() {
+    var main = document.querySelector('main');
+    if (main) {
+      main.innerHTML =
+        '<div class="gradzilla-access-block">' +
+          '<div class="gradzilla-access-box">' +
+            '<p class="gradzilla-access-msg">You don\'t have access to this event</p>' +
+            '<button type="button" onclick="window.location.href=\'/\'">Go Home</button>' +
+          '</div>' +
+        '</div>';
+    }
+  }
+
+  function showPasswordModal(pageKey, password) {
     var overlay = document.createElement('div');
     overlay.id = 'gradzilla-password-overlay';
     overlay.className = 'gradzilla-password-overlay';
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('role', 'dialog');
-    var wrongMsg = wrongAttempt ? '<p class="gradzilla-password-wrong" role="alert">Wrong password. Try again.</p>' : '';
     overlay.innerHTML =
       '<div class="gradzilla-access-box gradzilla-password-box">' +
         '<p class="gradzilla-access-msg">This page is locked. Enter the password to continue.</p>' +
-        wrongMsg +
+        '<p id="gradzilla-password-wrong" class="gradzilla-password-wrong" role="alert" style="display:none">Wrong password. Try again.</p>' +
         '<input type="password" id="gradzilla-page-password" placeholder="Password" autocomplete="off" />' +
         '<button type="button" id="gradzilla-page-unlock">Unlock</button>' +
       '</div>';
@@ -63,15 +111,16 @@
 
     var input = document.getElementById('gradzilla-page-password');
     var btn = document.getElementById('gradzilla-page-unlock');
+    var wrongEl = document.getElementById('gradzilla-password-wrong');
     function submit() {
       var value = (input && input.value) ? input.value.trim() : '';
-      if (value === expectedPassword) {
-        setStoredAccess();
+      if (value === password) {
+        setPageAccess(pageKey);
         overlay.remove();
         document.body.style.overflow = '';
       } else {
-        overlay.remove();
-        showPasswordUI(true);
+        if (wrongEl) wrongEl.style.display = '';
+        if (input) input.value = '';
       }
     }
     if (btn) btn.addEventListener('click', submit);
@@ -83,15 +132,67 @@
     }
   }
 
-  function run() {
-    if (!getStoredAccess()) {
-      showPasswordUI(false);
+  function checkPageAccess() {
+    var path = typeof window !== 'undefined' && window.location && window.location.pathname ? window.location.pathname : '';
+    var pathNormalized = path.replace(/\/$/, '') || '/';
+    var page = pathNormalized.split('/').pop() || '';
+    if (page === '' || page === '/') page = 'index.html';
+    var pageKey = (page.indexOf('.html') !== -1) ? page : page + '.html';
+
+    if (pageKey === 'index.html') return Promise.resolve(true);
+
+    try {
+      if (!localStorage.getItem(STORAGE_KEY)) {
+        window.location.href = '/';
+        return Promise.resolve(false);
+      }
+    } catch (e) {
+      return Promise.resolve(false);
     }
+
+    if (hasPageAccess(pageKey)) return Promise.resolve(true);
+
+    var password = PAGE_PASSWORDS[pageKey];
+
+    return checkInvited(pageKey).then(function (isInvited) {
+      if (isInvited === true) {
+        setPageAccess(pageKey);
+        return true;
+      }
+      if (password) {
+        showPasswordModal(pageKey, password);
+        return false;
+      }
+      if (isInvited === false) {
+        showNoAccessMessage();
+        return false;
+      }
+      return true;
+    });
+  }
+
+  function runCheck() {
+    checkPageAccess();
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run);
+    document.addEventListener('DOMContentLoaded', runCheck);
   } else {
-    run();
+    runCheck();
   }
+
+  window.addEventListener('popstate', function () {
+    setTimeout(runCheck, 50);
+  });
+
+  window.addEventListener('gradzilla-soft-nav-done', function () {
+    runCheck();
+  });
+
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest('a');
+    if (link && link.href && link.href.indexOf(window.location.origin) === 0) {
+      setTimeout(runCheck, 150);
+    }
+  });
 })();
