@@ -48,18 +48,138 @@
     </nav>
   </header>
 
-  <main>
+  <main class="birthday-party-page">
+    <div class="birthday-party-floats" aria-hidden="true">
+      <img src="/gold-fits/IMG_5345.jpeg" alt="" class="bday-float bday-float-left-1" />
+      <img src="/gold-fits/IMG_9258.jpeg" alt="" class="bday-float bday-float-right-1" />
+      <img src="/gold-fits/IMG_6318.jpeg" alt="" class="bday-float bday-float-left-2" />
+      <img src="/gold-fits/IMG_8015.jpeg" alt="" class="bday-float bday-float-right-2" />
+      <img src="/gold-fits/IMG_2501.jpeg" alt="" class="bday-float bday-float-left-3" />
+      <img src="/gold-fits/IMG_1726.jpeg" alt="" class="bday-float bday-float-right-3" />
+      <img src="/gold-fits/IMG_4745.jpeg" alt="" class="bday-float bday-float-left-4" />
+      <img src="/gold-fits/IMG_8724.jpeg" alt="" class="bday-float bday-float-right-4" />
+      <img src="/gold-fits/IMG_6048.jpeg" alt="" class="bday-float bday-float-left-5" />
+      <img src="/gold-fits/IMG_0523.jpeg" alt="" class="bday-float bday-float-right-5" />
+      <img src="/gold-fits/IMG_5520.jpeg" alt="" class="bday-float bday-float-right-6" />
+    </div>
     <section class="page-hero">
       <p class="breadcrumb"><a href="index.html">Home</a> / Parties / 24th Birthday Party</p>
       <h1>24th Birthday Party</h1>
       <p>Your day, your way.</p>
     </section>
     <section class="page-content">
-      <p>Celebrate your birthday the Gradzilla way — cakes, crew, and memories that last. Whether you want an intimate dinner or a full bash, we’ve got the vibe and the space to make it legendary.</p>
-      <p>Details, dates, and RSVP coming soon. Hit “Get Updates” to be first in line.</p>
+      <p>Celebrate Ananda's 24th as she enters her GOLDEN YEAR. Pop out in all things gold. Accessories. Statement pieces. And more. Everyone is expected to wear some form of gold...the more the merrier!</p>
+      <p>Read the details below. Take inspo from the fits. RSVP to secure your spot or let Ananda know you can't make it!</p>
+      <p style="margin-top: 1.25rem;">
+        <button type="button" class="cta-hero" id="bday-rsvp-btn" style="border: none; cursor: pointer; font-family: inherit;">RSVP</button>
+      </p>
+    </section>
+    <section class="schedule-list">
+      <p style="margin-bottom: 1rem;">
+        <button type="button" class="cta-hero" id="bday-add-to-calendar" style="border: none; cursor: pointer; font-family: inherit;">Add to calendar</button>
+      </p>
+      <div class="schedule-item">
+        <h3>24K Gold Theme Party</h3>
+        <p class="schedule-date">April 18, 2026 at 7:00 PM</p>
+        <p class="schedule-address">La Casa de Ananda<br>46 Parker Avenue, New City, NY 10956</p>
+      </div>
+    </section>
+    <section class="page-content">
       <a href="index.html" class="back-link">← Back to home</a>
     </section>
   </main>
+
+  <div id="bday-rsvp-modal" class="bday-rsvp-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="bday-rsvp-title">
+    <div class="bday-rsvp-box" role="document">
+      <h2 id="bday-rsvp-title">RSVP</h2>
+      <form id="bday-rsvp-form" class="bday-rsvp-form">
+        <p class="bday-rsvp-plus-ones-q">Ask Ananda before bringing any plus ones.</p>
+        <div class="bday-rsvp-radios" role="group" aria-labelledby="bday-rsvp-plus-ones-label">
+          <span id="bday-rsvp-plus-ones-label" class="visually-hidden">Plus ones: your answer</span>
+          <label class="bday-rsvp-radio-label">
+            <input type="radio" name="plus-ones" value="yes" /> Yes
+          </label>
+          <label class="bday-rsvp-radio-label">
+            <input type="radio" name="plus-ones" value="no" /> No
+          </label>
+          <label class="bday-rsvp-radio-label">
+            <input type="radio" name="plus-ones" value="maybe" /> Maybe
+          </label>
+        </div>
+        <p style="margin-top: 1.25rem;">
+          <button type="submit" class="cta-hero" style="border: none; cursor: pointer; font-family: inherit;">Submit</button>
+        </p>
+      </form>
+      <button type="button" class="bday-rsvp-close" aria-label="Close">×</button>
+    </div>
+  </div>
+  <style>
+    .bday-rsvp-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 10, 11, 0.88);
+      padding: 1.5rem;
+    }
+    .bday-rsvp-overlay[hidden] { display: none !important; }
+    .bday-rsvp-box {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+    .bday-rsvp-box h2 {
+      font-family: "Reggae One", sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      margin: 0 0 1rem;
+      color: #E9D084;
+    }
+    .bday-rsvp-plus-ones-q { margin: 0 0 0.75rem; font-size: 1rem; color: #0a0a0b; }
+    .bday-rsvp-radios { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
+    .bday-rsvp-radio-label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-size: 1rem; }
+    .bday-rsvp-radio-label input { margin: 0; }
+    .bday-rsvp-close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 2rem;
+      height: 2rem;
+      border: none;
+      background: transparent;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      color: #666;
+    }
+    .bday-rsvp-close:hover { color: #0a0a0b; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  </style>
+  <script>
+    (function () {
+      var modal = document.getElementById('bday-rsvp-modal');
+      var btn = document.getElementById('bday-rsvp-btn');
+      var form = document.getElementById('bday-rsvp-form');
+      var closeBtn = modal && modal.querySelector('.bday-rsvp-close');
+      function openModal() { if (modal) modal.removeAttribute('hidden'); }
+      function closeModal() { if (modal) modal.setAttribute('hidden', ''); }
+      if (btn) btn.addEventListener('click', openModal);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+      if (form) form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var plusOnes = (form.querySelector('input[name="plus-ones"]:checked') || {}).value;
+        if (plusOnes) { alert('Thanks for RSVPing! Ananda will be in touch.'); closeModal(); }
+        else { alert('Please choose Yes, No, or Maybe for the plus ones question.'); }
+      });
+    })();
+  </script>
 
   <footer class="site-footer">
     <div class="footer-links">
@@ -79,6 +199,48 @@
     <p class="footer-copy">You're Invited to Celebrate with Ananda!</p>
   </footer>
   <script src="/soft-nav.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
   <script src="/script.js"></script>
+  <script>
+    (function () {
+      function escapeIcs(s) {
+        return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+      }
+      function formatIcsDateLocal(y, m, d, h, min) {
+        return y + String(m).padStart(2, '0') + String(d).padStart(2, '0') + 'T' + String(h).padStart(2, '0') + String(min).padStart(2, '0') + '00';
+      }
+      var btn = document.getElementById('bday-add-to-calendar');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var tz = 'America/New_York';
+          var start = [2026, 4, 18, 19, 0];
+          var end = [2026, 4, 18, 23, 0];
+          var ics = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Gradzilla Palooza//EN',
+            'CALSCALE:GREGORIAN',
+            'METHOD:PUBLISH',
+            'BEGIN:VEVENT',
+            'UID:24k-gold-party-2026@gradzillapalooza',
+            'DTSTAMP:' + formatIcsDateLocal(2026, 1, 1, 12, 0) + 'Z',
+            'DTSTART;TZID=' + tz + ':' + formatIcsDateLocal(start[0], start[1], start[2], start[3], start[4]),
+            'DTEND;TZID=' + tz + ':' + formatIcsDateLocal(end[0], end[1], end[2], end[3], end[4]),
+            'SUMMARY:' + escapeIcs('24K Gold Theme Party – Ananda'),
+            'LOCATION:' + escapeIcs('La Casa de Ananda, 46 Parker Avenue, New City, NY 10956'),
+            'DESCRIPTION:' + escapeIcs('24th Birthday Party. Gradzilla Palooza.'),
+            'END:VEVENT',
+            'END:VCALENDAR'
+          ];
+          var blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = '24k-gold-party.ics';
+          a.click();
+          URL.revokeObjectURL(a.href);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

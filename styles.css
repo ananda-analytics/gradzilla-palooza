@@ -742,6 +742,52 @@ button {
   gap: 0.75rem;
 }
 
+/* Birthday party page: gold heading + floating photos in margins */
+.birthday-party-page .page-hero h1 {
+  color: #E9D084;
+}
+
+.birthday-party-floats {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.birthday-party-page .page-hero,
+.birthday-party-page .page-content {
+  position: relative;
+  z-index: 1;
+}
+
+.bday-float {
+  position: absolute;
+  width: clamp(70px, 12vw, 110px);
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  object-fit: cover;
+}
+
+.bday-float-left-1 { left: 0.5rem;  top: 8%; }
+.bday-float-left-2 { left: 0.25rem; top: 28%; }
+.bday-float-left-3 { left: 0.75rem; top: 48%; }
+.bday-float-left-4 { left: 0.5rem;  top: 65%; }
+.bday-float-left-5 { left: 0.25rem; top: 82%; }
+
+.bday-float-right-1 { right: 0.5rem;  top: 5%; }
+.bday-float-right-2 { right: 0.25rem; top: 22%; }
+.bday-float-right-3 { right: 0.75rem; top: 42%; }
+.bday-float-right-4 { right: 0.5rem;  top: 58%; }
+.bday-float-right-5 { right: 0.25rem; top: 75%; }
+.bday-float-right-6 { right: 0.5rem;  top: 90%; }
+
+@media (max-width: 900px) {
+  .bday-float {
+    width: clamp(50px, 10vw, 80px);
+  }
+}
+
 /* Schedule / event blocks (e.g. Gradweek Boston) */
 .schedule-list {
   max-width: 720px;

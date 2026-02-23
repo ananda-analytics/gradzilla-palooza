@@ -1,5 +1,32 @@
 // Gradzilla Palooza — minimal interactions
 
+// Gold confetti when viewing the birthday party page
+function fireBirthdayConfetti() {
+  var path = (window.location && window.location.pathname) ? window.location.pathname.replace(/\/$/, '') : '';
+  var page = path.split('/').pop() || '';
+  if (page !== 'birthday-party' && page !== 'birthday-party.html') return;
+  if (typeof confetti !== 'function') return;
+  var golds = ['#FFD700', '#FFC700', '#FFDF00', '#DAA520', '#B8860B', '#F0E68C'];
+  confetti({
+    particleCount: 120,
+    spread: 80,
+    origin: { y: 0 },
+    colors: golds,
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function () {
+    fireBirthdayConfetti();
+  });
+} else {
+  fireBirthdayConfetti();
+}
+window.addEventListener('gradzilla-soft-nav-done', function (e) {
+  var url = (e && e.detail && e.detail.url) ? e.detail.url : '';
+  if (url.indexOf('birthday-party') !== -1) fireBirthdayConfetti();
+});
+
 // Dropdown nav: click to toggle, close on outside click
 document.querySelectorAll('.nav-trigger').forEach(function (trigger) {
   trigger.addEventListener('click', function (e) {
