@@ -269,20 +269,23 @@ function runPlanChecklistsForContainer(container) {
   }
 
   if (apiConfig.apiBase && (apiConfig.userId || apiConfig.phone)) {
-    var sections = Array.from(accordions).map(function (a) { return a.getAttribute('data-section'); });
-    var qs = sections.map(function (s) {
-      return 'planPrefix=' + encodeURIComponent(prefixAttr) + '&section=' + encodeURIComponent(s) +
-        '&userId=' + encodeURIComponent(apiConfig.userId) + '&phone=' + encodeURIComponent(apiConfig.phone);
-    });
-    Promise.all(sections.map(function (section, i) {
-      return fetch(apiConfig.apiBase + '/api/plan-todos?' + qs[i]).then(function (r) { return r.json(); });
-    }))
-      .then(function (results) {
-        results.forEach(function (data, i) {
-          if (data && data.ok && data.items != null && Array.isArray(data.items)) {
-            sectionCache[sections[i]] = data.items;
-          }
-        });
+    var sectionNames = Array.from(accordions).map(function (a) { return a.getAttribute('data-section'); });
+    var allUrl = apiConfig.apiBase + '/api/plan-todos/all?planPrefix=' + encodeURIComponent(prefixAttr) +
+      '&userId=' + encodeURIComponent(apiConfig.userId) + '&phone=' + encodeURIComponent(apiConfig.phone);
+    fetch(allUrl, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok && data.sections && typeof data.sections === 'object') {
+          var sectionsObj = data.sections;
+          sectionNames.forEach(function (section) {
+            if (sectionsObj[section] != null && Array.isArray(sectionsObj[section])) {
+              sectionCache[section] = sectionsObj[section];
+              try {
+                localStorage.setItem(storagePrefix + section, JSON.stringify(sectionsObj[section]));
+              } catch (e) {}
+            }
+          });
+        }
       })
       .catch(function () {})
       .then(function () { renderAll(); });

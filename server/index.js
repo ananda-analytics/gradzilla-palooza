@@ -216,9 +216,39 @@ app.get('/api/plan-todos', async (req, res) => {
       planPrefix: planPrefixStr,
       section: sectionStr,
     });
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
     return res.json({ ok: true, items: doc ? doc.items : null });
   } catch (err) {
     console.error('Plan todos GET error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not load todos' });
+  }
+});
+
+app.get('/api/plan-todos/all', async (req, res) => {
+  try {
+    const { planPrefix, userId, phone } = req.query || {};
+    const planPrefixStr = planPrefix != null ? String(planPrefix).trim() : '';
+    if (!planPrefixStr) {
+      return res.status(400).json({ ok: false, error: 'planPrefix is required' });
+    }
+    const resolvedUserId = await resolveUserId({ userId, phone });
+    if (!resolvedUserId) {
+      return res.status(400).json({ ok: false, error: 'userId or phone required' });
+    }
+    const docs = await PlanTodo.find({
+      userId: resolvedUserId,
+      planPrefix: planPrefixStr,
+    });
+    const sections = {};
+    docs.forEach((doc) => {
+      if (doc.section && Array.isArray(doc.items)) {
+        sections[doc.section] = doc.items;
+      }
+    });
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+    return res.json({ ok: true, sections });
+  } catch (err) {
+    console.error('Plan todos GET all error:', err);
     return res.status(500).json({ ok: false, error: 'Could not load todos' });
   }
 });
