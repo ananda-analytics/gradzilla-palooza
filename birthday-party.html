@@ -100,129 +100,79 @@
     <section class="page-content">
       <a href="index.html" class="back-link">← Back to home</a>
     </section>
-  </main>
-
-  <div id="bday-rsvp-modal" class="bday-rsvp-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="bday-rsvp-title">
-    <div class="bday-rsvp-box" role="document">
-      <h2 id="bday-rsvp-title">RSVP</h2>
-      <form id="bday-rsvp-form" class="bday-rsvp-form">
-        <p class="bday-rsvp-plus-ones-q">Ask Ananda before bringing any plus ones.</p>
-        <div class="bday-rsvp-radios" role="group" aria-labelledby="bday-rsvp-plus-ones-label">
-          <span id="bday-rsvp-plus-ones-label" class="visually-hidden">Plus ones: your answer</span>
-          <label class="bday-rsvp-radio-label">
-            <input type="radio" name="plus-ones" value="yes" /> Yes
-          </label>
-          <label class="bday-rsvp-radio-label">
-            <input type="radio" name="plus-ones" value="no" /> No
-          </label>
-          <label class="bday-rsvp-radio-label">
-            <input type="radio" name="plus-ones" value="maybe" /> Maybe
-          </label>
-        </div>
-        <p style="margin-top: 1.25rem;">
-          <button type="submit" class="cta-hero" style="border: none; cursor: pointer; font-family: inherit;">Submit</button>
-        </p>
-      </form>
-      <button type="button" class="bday-rsvp-close" aria-label="Close">×</button>
+    <div id="bday-rsvp-modal" class="bday-rsvp-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="bday-rsvp-title">
+      <div class="bday-rsvp-box" role="document">
+        <h2 id="bday-rsvp-title">RSVP</h2>
+        <form id="bday-rsvp-form" class="bday-rsvp-form">
+          <p class="bday-rsvp-plus-ones-q">Ask Ananda before bringing any plus ones.</p>
+          <div class="bday-rsvp-radios" role="group" aria-labelledby="bday-rsvp-plus-ones-label">
+            <span id="bday-rsvp-plus-ones-label" class="visually-hidden">Plus ones: your answer</span>
+            <label class="bday-rsvp-radio-label">
+              <input type="radio" name="plus-ones" value="yes" /> Yes
+            </label>
+            <label class="bday-rsvp-radio-label">
+              <input type="radio" name="plus-ones" value="no" /> No
+            </label>
+            <label class="bday-rsvp-radio-label">
+              <input type="radio" name="plus-ones" value="maybe" /> Maybe
+            </label>
+          </div>
+          <p style="margin-top: 1.25rem;">
+            <button type="submit" class="cta-hero" style="border: none; cursor: pointer; font-family: inherit;">Submit</button>
+          </p>
+        </form>
+        <button type="button" class="bday-rsvp-close" aria-label="Close">×</button>
+      </div>
     </div>
-  </div>
-  <style>
-    .bday-rsvp-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(10, 10, 11, 0.88);
-      padding: 1.5rem;
-    }
-    .bday-rsvp-overlay[hidden] { display: none !important; }
-    .bday-rsvp-box {
-      position: relative;
-      width: 100%;
-      max-width: 420px;
-      background: #fff;
-      border-radius: 16px;
-      padding: 2rem;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
-    }
-    .bday-rsvp-box h2 {
-      font-family: "Reggae One", sans-serif;
-      font-weight: 800;
-      font-size: 1.5rem;
-      margin: 0 0 1rem;
-      color: #E9D084;
-    }
-    .bday-rsvp-plus-ones-q { margin: 0 0 0.75rem; font-size: 1rem; color: #0a0a0b; }
-    .bday-rsvp-radios { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
-    .bday-rsvp-radio-label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-size: 1rem; }
-    .bday-rsvp-radio-label input { margin: 0; }
-    .bday-rsvp-close {
-      position: absolute;
-      top: 0.75rem;
-      right: 0.75rem;
-      width: 2rem;
-      height: 2rem;
-      border: none;
-      background: transparent;
-      font-size: 1.5rem;
-      line-height: 1;
-      cursor: pointer;
-      color: #666;
-    }
-    .bday-rsvp-close:hover { color: #0a0a0b; }
-    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
-  </style>
-  <script>
-    (function () {
-      var modal = document.getElementById('bday-rsvp-modal');
-      var btn = document.getElementById('bday-rsvp-btn');
-      var form = document.getElementById('bday-rsvp-form');
-      var closeBtn = modal && modal.querySelector('.bday-rsvp-close');
-      function openModal() { if (modal) modal.removeAttribute('hidden'); }
-      function closeModal() { if (modal) modal.setAttribute('hidden', ''); }
-      if (btn) btn.addEventListener('click', openModal);
-      if (closeBtn) closeBtn.addEventListener('click', closeModal);
-      if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
-      if (form) form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var plusOnes = (form.querySelector('input[name="plus-ones"]:checked') || {}).value;
-        if (!plusOnes) {
-          alert('Please choose Yes, No, or Maybe for the plus ones question.');
-          return;
-        }
-        var userId = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_id') : '';
-        var phone = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_phone') : '';
-        if (!userId && !phone) {
-          alert('Please sign in first (refresh and complete the welcome form).');
-          return;
-        }
-        var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
-        var apiBase = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
-        var payload = { plusOnes: plusOnes, event: '24th Birthday Party' };
-        if (userId) payload.userId = userId;
-        else payload.phone = phone;
-        fetch(apiBase + '/api/birthday-rsvp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        })
-          .then(function (res) { return res.json(); })
-          .then(function (data) {
-            if (data && data.ok) {
-              alert('Thanks for RSVPing! Ananda will be in touch.');
-              closeModal();
-            } else {
-              alert((data && data.error) || 'Something went wrong. Try again.');
-            }
-          })
-          .catch(function () {
-            alert('Network error. Try again.');
-          });
-      });
-    })();
-  </script>
+    <style>
+      .bday-rsvp-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(10, 10, 11, 0.88);
+        padding: 1.5rem;
+      }
+      .bday-rsvp-overlay[hidden] { display: none !important; }
+      .bday-rsvp-box {
+        position: relative;
+        width: 100%;
+        max-width: 420px;
+        background: #fff;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      }
+      .bday-rsvp-box h2 {
+        font-family: "Reggae One", sans-serif;
+        font-weight: 800;
+        font-size: 1.5rem;
+        margin: 0 0 1rem;
+        color: #E9D084;
+      }
+      .bday-rsvp-plus-ones-q { margin: 0 0 0.75rem; font-size: 1rem; color: #0a0a0b; }
+      .bday-rsvp-radios { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
+      .bday-rsvp-radio-label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-size: 1rem; }
+      .bday-rsvp-radio-label input { margin: 0; }
+      .bday-rsvp-close {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        width: 2rem;
+        height: 2rem;
+        border: none;
+        background: transparent;
+        font-size: 1.5rem;
+        line-height: 1;
+        cursor: pointer;
+        color: #666;
+      }
+      .bday-rsvp-close:hover { color: #0a0a0b; }
+      .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    </style>
+  </main>
 
   <footer class="site-footer">
     <p class="footer-copy">© 2026 DeepYaad, Inc. All rights reserved. Made by Ananda Francis.</p>

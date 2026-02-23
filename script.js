@@ -1,5 +1,58 @@
 // Gradzilla Palooza — minimal interactions
 
+// RSVP modal on birthday party page (works after full load and after soft nav)
+function initBdayRsvpModal() {
+  var modal = document.getElementById('bday-rsvp-modal');
+  var btn = document.getElementById('bday-rsvp-btn');
+  var form = document.getElementById('bday-rsvp-form');
+  if (!btn || !modal) return;
+  var closeBtn = modal.querySelector('.bday-rsvp-close');
+  function openModal() { modal.removeAttribute('hidden'); }
+  function closeModal() { modal.setAttribute('hidden', ''); }
+  btn.replaceWith(btn.cloneNode(true));
+  var newBtn = document.getElementById('bday-rsvp-btn');
+  newBtn.addEventListener('click', openModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  if (form) {
+    form.onsubmit = null;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var plusOnes = (form.querySelector('input[name="plus-ones"]:checked') || {}).value;
+      if (!plusOnes) {
+        alert('Please choose Yes, No, or Maybe for the plus ones question.');
+        return;
+      }
+      var userId = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_id') : '';
+      var phone = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_phone') : '';
+      if (!userId && !phone) {
+        alert('Please sign in first (refresh and complete the welcome form).');
+        return;
+      }
+      var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
+      var apiBase = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
+      var payload = { plusOnes: plusOnes, event: '24th Birthday Party' };
+      if (userId) payload.userId = userId;
+      else payload.phone = phone;
+      fetch(apiBase + '/api/birthday-rsvp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.ok) {
+            alert('Thanks for RSVPing! Ananda will be in touch.');
+            closeModal();
+          } else {
+            alert((data && data.error) || 'Something went wrong. Try again.');
+          }
+        })
+        .catch(function () { alert('Network error. Try again.'); });
+    });
+  }
+}
+
 // Gold confetti when viewing the birthday party page — more confetti, longer show
 function fireBirthdayConfetti() {
   var path = (window.location && window.location.pathname) ? window.location.pathname.replace(/\/$/, '') : '';
@@ -43,13 +96,18 @@ function fireBirthdayConfetti() {
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function () {
     fireBirthdayConfetti();
+    initBdayRsvpModal();
   });
 } else {
   fireBirthdayConfetti();
+  initBdayRsvpModal();
 }
 window.addEventListener('gradzilla-soft-nav-done', function (e) {
   var url = (e && e.detail && e.detail.url) ? e.detail.url : '';
-  if (url.indexOf('birthday-party') !== -1) fireBirthdayConfetti();
+  if (url.indexOf('birthday-party') !== -1) {
+    fireBirthdayConfetti();
+    initBdayRsvpModal();
+  }
 });
 
 // Dropdown nav: click to toggle, close on outside click
