@@ -448,11 +448,15 @@ button {
 
 /* Mobile: force exactly 3 lines, no extra wrapping */
 @media (max-width: 599px) {
+  .hero-title {
+    max-width: 100%;
+  }
   .hero-title .hero-br {
     display: none;
   }
   .hero-title .hero-line {
     display: block;
+    white-space: nowrap;
   }
 }
 

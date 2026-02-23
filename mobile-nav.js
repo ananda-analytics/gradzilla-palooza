@@ -1,8 +1,9 @@
 (function () {
-  var header = document.querySelector('.site-header');
-  if (!header) return;
+  function run() {
+    var header = document.querySelector('.site-header');
+    if (!header) return;
 
-  var hamburgerSvg = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/></svg>';
+    var hamburgerSvg = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/></svg>';
 
   var menuData = [
     { label: 'Trips', links: [
@@ -106,6 +107,13 @@
     }
   });
 
-  header.appendChild(btn);
-  header.appendChild(panel);
+    header.appendChild(btn);
+    header.appendChild(panel);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run);
+  } else {
+    run();
+  }
 })();
