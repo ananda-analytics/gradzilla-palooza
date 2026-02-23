@@ -157,7 +157,7 @@
 }
 
 .gradzilla-welcome-box .gradzilla-welcome-intro {
-  margin: 0 0 1rem;
+  margin: 0.5rem 0 1rem;
   font-size: 0.9375rem;
   color: var(--text, #4a4a4e);
   line-height: 1.5;

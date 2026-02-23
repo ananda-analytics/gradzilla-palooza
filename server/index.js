@@ -65,6 +65,37 @@ app.post('/api/register', async (req, res) => {
   }
 });
 
+app.post('/api/check-access', async (req, res) => {
+  try {
+    const { phone } = req.body;
+
+    if (!phone) {
+      return res.json({ hasAccess: false });
+    }
+
+    const user = await Contact.findOne({ phone: String(phone).trim() });
+
+    if (!user) {
+      return res.json({ hasAccess: false });
+    }
+
+    res.json({
+      hasAccess: true,
+      permissions: {
+        invitedToBirthday: user.invitedToBirthday || false,
+        invitedToBoston: user.invitedToBoston || false,
+        invitedToNY: user.invitedToNY || false,
+        invitedToJamaica: user.invitedToJamaica || false,
+        invitedToZanzibar: user.invitedToZanzibar || false,
+        invitedToInauguration: user.invitedToInauguration || false,
+      },
+    });
+  } catch (err) {
+    console.error('Access check error:', err);
+    res.status(500).json({ hasAccess: false });
+  }
+});
+
 async function start() {
   try {
     await mongoose.connect(MONGODB_URI);

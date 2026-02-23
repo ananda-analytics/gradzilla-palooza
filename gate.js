@@ -157,7 +157,7 @@
     modal.setAttribute('role', 'dialog');
     modal.innerHTML =
       '<div class="gradzilla-welcome-box">' +
-        '<h2>Hey ' + safeName + '!</h2><p class="gradzilla-welcome-intro">Ananda has invited you to celebrate with her for her</p>' +
+        '<h2>Hey ' + safeName + '!</h2><br /><p class="gradzilla-welcome-intro">Ananda has invited you to celebrate with her for her</p>' +
         '<ul>' + list + '</ul>' +
         '<p>Continue to the site to learn more!</p>' +
         '<button type="button" id="gradzilla-welcome-continue">Continue</button>' +
@@ -212,10 +212,15 @@
       .then(function (res) {
         return res.json().then(function (data) {
           if (res.ok && data && data.ok) {
-            var invites = (data.invites != null) ? data.invites : parseInviteCode(inviteCodeFromStorage);
-            try {
-              if (typeof localStorage !== 'undefined') localStorage.setItem(USER_INVITES_KEY, JSON.stringify(invites));
-            } catch (ignored) {}
+            if (typeof localStorage !== 'undefined') {
+              localStorage.setItem('gradzilla_user_phone', payload.phone);
+            }
+            var invites = (data && data.invites) != null ? data.invites : parseInviteCode(inviteCodeFromStorage);
+            if (typeof localStorage !== 'undefined') {
+              try {
+                localStorage.setItem(USER_INVITES_KEY, JSON.stringify(invites));
+              } catch (ignored) {}
+            }
             hideGate();
             showWelcomeModal(payload.firstName, invites);
           } else {
