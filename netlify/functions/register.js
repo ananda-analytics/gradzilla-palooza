@@ -56,7 +56,18 @@ exports.handler = async (event) => {
     return json({ ok: true }, 201);
   } catch (err) {
     console.error('MongoDB error:', err);
-    return json({ ok: false, error: 'Could not save. Try again.' }, 500);
+    // Duplicate key (e.g. same email already registered) — treat as success so gate closes
+    if (err.code === 11000) {
+      return json({ ok: true }, 200);
+    }
+    // Connection/auth errors — hint for site owner (Atlas: add 0.0.0/0 under Network Access)
+    const isConnectionError =
+      err.name === 'MongoServerSelectionError' ||
+      (err.message && /connection|ECONNREFUSED|ENOTFOUND|timed out/i.test(err.message));
+    const errorMsg = isConnectionError
+      ? 'Could not save. Check MongoDB connection (e.g. Atlas Network Access: allow 0.0.0.0/0).'
+      : 'Could not save. Try again.';
+    return json({ ok: false, error: errorMsg }, 500);
   } finally {
     await client.close();
   }

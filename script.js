@@ -23,8 +23,10 @@ document.addEventListener('click', function () {
   });
 });
 
-document.querySelectorAll('.cta-header, .cta-primary').forEach(function (btn) {
-  btn.addEventListener('click', function () {
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('.cta-header, .cta-primary');
+  if (btn) {
+    e.preventDefault();
     alert('Sign up coming soon! Stay tuned.');
-  });
+  }
 });

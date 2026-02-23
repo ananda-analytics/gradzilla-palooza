@@ -46,7 +46,7 @@
   font-family: "Reggae One", sans-serif;
   font-weight: 800;
   font-size: 1.5rem;
-  margin: 0 0 0.5rem;
+  margin: 0 0 1.25rem;
   color: #0a0a0b;
 }
 
@@ -54,7 +54,7 @@
   font-size: 0.9375rem;
   color: #4a4a4e;
   margin: 0 0 1.5rem;
-  line-height: 1.5;
+  line-height: 1.65;
 }
 
 #gradzilla-gate-form label {
