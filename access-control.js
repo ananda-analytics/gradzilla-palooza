@@ -94,6 +94,10 @@
   }
 
   function showPasswordModal(pageKey, password) {
+    var existing = document.getElementById('gradzilla-password-overlay');
+    if (existing) existing.remove();
+
+    var uid = 'gradzilla-pw-' + Date.now();
     var overlay = document.createElement('div');
     overlay.id = 'gradzilla-password-overlay';
     overlay.className = 'gradzilla-password-overlay';
@@ -102,17 +106,18 @@
     overlay.innerHTML =
       '<div class="gradzilla-access-box gradzilla-password-box">' +
         '<p class="gradzilla-access-msg gradzilla-password-msg">This page is locked. Enter the password to continue.</p>' +
-        '<p id="gradzilla-password-wrong" class="gradzilla-password-wrong" role="alert" style="display:none">Wrong password. Try again.</p>' +
-        '<input type="password" id="gradzilla-page-password" placeholder="Password" autocomplete="off" />' +
-        '<button type="button" id="gradzilla-page-unlock">Unlock</button>' +
-        '<button type="button" id="gradzilla-no-password" class="gradzilla-no-password-btn">I don\'t know the password</button>' +
+        '<p id="' + uid + '-wrong" class="gradzilla-password-wrong" role="alert" style="display:none">Wrong password. Try again.</p>' +
+        '<input type="password" id="' + uid + '-input" placeholder="Password" autocomplete="off" />' +
+        '<button type="button" id="' + uid + '-unlock">Unlock</button>' +
+        '<button type="button" id="' + uid + '-no-pw" class="gradzilla-no-password-btn">I don\'t know the password</button>' +
       '</div>';
     document.body.appendChild(overlay);
     document.body.style.overflow = 'hidden';
 
-    var input = document.getElementById('gradzilla-page-password');
-    var btn = document.getElementById('gradzilla-page-unlock');
-    var wrongEl = document.getElementById('gradzilla-password-wrong');
+    var input = document.getElementById(uid + '-input');
+    var btn = document.getElementById(uid + '-unlock');
+    var wrongEl = document.getElementById(uid + '-wrong');
+    var noPasswordBtn = document.getElementById(uid + '-no-pw');
     function submit() {
       var value = (input && input.value) ? input.value.trim() : '';
       if (value === password) {
@@ -125,7 +130,6 @@
       }
     }
     if (btn) btn.addEventListener('click', submit);
-    var noPasswordBtn = document.getElementById('gradzilla-no-password');
     if (noPasswordBtn) {
       noPasswordBtn.addEventListener('click', function () {
         var homeUrl = window.location.origin + '/';
