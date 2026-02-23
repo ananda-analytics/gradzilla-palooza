@@ -7,8 +7,35 @@ const Contact = require('./models/Contact');
 const PagePassword = require('./models/PagePassword');
 const PageUnlock = require('./models/PageUnlock');
 const BirthdayRsvp = require('./models/BirthdayRsvp');
+const GradweekRsvp = require('./models/GradweekRsvp');
 const NoPasswordClick = require('./models/NoPasswordClick');
+const PlanAccordion = require('./models/PlanAccordion');
 const PlanTodo = require('./models/PlanTodo');
+
+// Default accordions per plan (sectionId -> label) for seeding
+const DEFAULT_ACCORDIONS = {
+  gradzilla_bday_plan: [
+    { sectionId: 'ambiance', label: 'Ambiance' },
+    { sectionId: 'photojournalism', label: 'Photojournalism' },
+    { sectionId: 'people-management', label: 'People management' },
+    { sectionId: 'serving-looks', label: 'Serving looks' },
+  ],
+  gradzilla_photoshoots: [
+    { sectionId: 'grad-photoshoot', label: 'Grad Photoshoot' },
+    { sectionId: 'birthday-photoshoot', label: 'Birthday Photoshoot' },
+  ],
+  gradzilla_ny_grad_party: [
+    { sectionId: 'venue', label: 'Venue' },
+    { sectionId: 'catering', label: 'Catering' },
+    { sectionId: 'music', label: 'Music & vibes' },
+  ],
+  gradzilla_boston_trip: [
+    { sectionId: 'travel', label: 'Travel' },
+    { sectionId: 'accommodation', label: 'Accommodation' },
+    { sectionId: 'activities', label: 'Activities' },
+    { sectionId: 'neu-requirements', label: 'NEU Requirements' },
+  ],
+};
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -193,6 +220,35 @@ app.post('/api/birthday-rsvp', async (req, res) => {
   }
 });
 
+app.post('/api/gradweek-rsvp', async (req, res) => {
+  try {
+    const { userId, phone, datesInterested } = req.body || {};
+    const dates = Array.isArray(datesInterested)
+      ? datesInterested.map((d) => String(d).trim()).filter(Boolean)
+      : [];
+    let contactId = null;
+    if (userId && typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {
+      contactId = userId;
+    }
+    if (!contactId && phone && typeof phone === 'string') {
+      const contact = await Contact.findOne({ phone: String(phone).trim() });
+      if (contact) contactId = contact._id.toString();
+    }
+    if (!contactId) {
+      return res.status(400).json({ ok: false, error: 'userId or phone required' });
+    }
+    await GradweekRsvp.create({
+      userId: contactId,
+      datesInterested: dates,
+      rsvpAt: new Date(),
+    });
+    return res.status(201).json({ ok: true });
+  } catch (err) {
+    console.error('Gradweek RSVP error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not save RSVP' });
+  }
+});
+
 async function resolveUserId(reqBody) {
   const { userId, phone } = reqBody || {};
   if (userId && typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {
@@ -205,88 +261,183 @@ async function resolveUserId(reqBody) {
   return null;
 }
 
+// --- Plan accordions (sections per plan page) ---
+app.get('/api/plan-accordions', async (req, res) => {
+  try {
+    const planPrefixStr = (req.query.planPrefix != null && String(req.query.planPrefix).trim()) || '';
+    if (!planPrefixStr) {
+      return res.status(400).json({ ok: false, error: 'planPrefix is required' });
+    }
+    const list = await PlanAccordion.find({ planPrefix: planPrefixStr }).sort({ order: 1 });
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+    return res.json({ ok: true, accordions: list });
+  } catch (err) {
+    console.error('Plan accordions GET error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not load accordions' });
+  }
+});
+
+app.post('/api/plan-accordions/ensure', async (req, res) => {
+  try {
+    const planPrefixStr = (req.body && req.body.planPrefix != null) ? String(req.body.planPrefix).trim() : '';
+    if (!planPrefixStr) {
+      return res.status(400).json({ ok: false, error: 'planPrefix is required' });
+    }
+    const defaults = DEFAULT_ACCORDIONS[planPrefixStr] || [];
+    for (let i = 0; i < defaults.length; i++) {
+      const { sectionId, label } = defaults[i];
+      await PlanAccordion.findOneAndUpdate(
+        { planPrefix: planPrefixStr, sectionId },
+        { $setOnInsert: { planPrefix: planPrefixStr, sectionId, label, order: i } },
+        { upsert: true }
+      );
+    }
+    const list = await PlanAccordion.find({ planPrefix: planPrefixStr }).sort({ order: 1 });
+    return res.json({ ok: true, accordions: list });
+  } catch (err) {
+    console.error('Plan accordions ensure error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not ensure accordions' });
+  }
+});
+
+app.put('/api/plan-accordions/:id', async (req, res) => {
+  try {
+    const id = req.params.id;
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ ok: false, error: 'Invalid accordion id' });
+    }
+    const { label, order } = req.body || {};
+    const update = {};
+    if (typeof label === 'string' && label.trim()) update.label = label.trim();
+    if (typeof order === 'number') update.order = order;
+    const acc = await PlanAccordion.findByIdAndUpdate(id, update, { new: true });
+    if (!acc) return res.status(404).json({ ok: false, error: 'Accordion not found' });
+    return res.json({ ok: true, accordion: acc });
+  } catch (err) {
+    console.error('Plan accordions PUT error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not update accordion' });
+  }
+});
+
+app.post('/api/plan-accordions', async (req, res) => {
+  try {
+    const { planPrefix, sectionId, label } = req.body || {};
+    const planPrefixStr = (planPrefix != null && String(planPrefix).trim()) || '';
+    const sectionIdStr = (sectionId != null && String(sectionId).trim()) || '';
+    const labelStr = (label != null && String(label).trim()) || '';
+    if (!planPrefixStr || !sectionIdStr || !labelStr) {
+      return res.status(400).json({ ok: false, error: 'planPrefix, sectionId, and label are required' });
+    }
+    const count = await PlanAccordion.countDocuments({ planPrefix: planPrefixStr });
+    const acc = await PlanAccordion.create({
+      planPrefix: planPrefixStr,
+      sectionId: sectionIdStr,
+      label: labelStr,
+      order: count,
+    });
+    return res.status(201).json({ ok: true, accordion: acc });
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({ ok: false, error: 'Accordion with this sectionId already exists' });
+    }
+    console.error('Plan accordions POST error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not create accordion' });
+  }
+});
+
+app.delete('/api/plan-accordions/:id', async (req, res) => {
+  try {
+    const id = req.params.id;
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ ok: false, error: 'Invalid accordion id' });
+    }
+    const acc = await PlanAccordion.findByIdAndDelete(id);
+    if (!acc) return res.status(404).json({ ok: false, error: 'Accordion not found' });
+    await PlanTodo.deleteMany({ accordionId: id });
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error('Plan accordions DELETE error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not delete accordion' });
+  }
+});
+
+// --- Plan todos (global, one doc per todo) ---
 app.get('/api/plan-todos', async (req, res) => {
   try {
-    const { planPrefix, section, userId, phone } = req.query || {};
-    const planPrefixStr = planPrefix != null ? String(planPrefix).trim() : '';
-    const sectionStr = section != null ? String(section).trim() : '';
-    if (!planPrefixStr || !sectionStr) {
-      return res.status(400).json({ ok: false, error: 'planPrefix and section are required' });
+    const planPrefixStr = (req.query.planPrefix != null && String(req.query.planPrefix).trim()) || '';
+    if (!planPrefixStr) {
+      return res.status(400).json({ ok: false, error: 'planPrefix is required' });
     }
-    const resolvedUserId = await resolveUserId({ userId, phone });
-    if (!resolvedUserId) {
-      return res.status(400).json({ ok: false, error: 'userId or phone required' });
-    }
-    const doc = await PlanTodo.findOne({
-      userId: resolvedUserId,
-      planPrefix: planPrefixStr,
-      section: sectionStr,
-    });
+    const list = await PlanTodo.find({ planPrefix: planPrefixStr }).sort({ order: 1 });
     res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
-    return res.json({ ok: true, items: doc ? doc.items : null });
+    return res.json({ ok: true, todos: list });
   } catch (err) {
     console.error('Plan todos GET error:', err);
     return res.status(500).json({ ok: false, error: 'Could not load todos' });
   }
 });
 
-app.get('/api/plan-todos/all', async (req, res) => {
+app.post('/api/plan-todos', async (req, res) => {
   try {
-    const { planPrefix, userId, phone } = req.query || {};
-    const planPrefixStr = planPrefix != null ? String(planPrefix).trim() : '';
-    if (!planPrefixStr) {
-      return res.status(400).json({ ok: false, error: 'planPrefix is required' });
+    const { planPrefix, accordionId, text, checked, order } = req.body || {};
+    const planPrefixStr = (planPrefix != null && String(planPrefix).trim()) || '';
+    const textStr = (text != null && String(text).trim()) || '';
+    if (!planPrefixStr || !accordionId || !mongoose.Types.ObjectId.isValid(accordionId)) {
+      return res.status(400).json({ ok: false, error: 'planPrefix and valid accordionId are required' });
     }
-    const resolvedUserId = await resolveUserId({ userId, phone });
-    if (!resolvedUserId) {
-      return res.status(400).json({ ok: false, error: 'userId or phone required' });
+    if (!textStr) {
+      return res.status(400).json({ ok: false, error: 'text is required' });
     }
-    const docs = await PlanTodo.find({
-      userId: resolvedUserId,
+    const accordion = await PlanAccordion.findOne({ _id: accordionId, planPrefix: planPrefixStr });
+    if (!accordion) {
+      return res.status(400).json({ ok: false, error: 'Accordion not found for this plan' });
+    }
+    const todoOrder = typeof order === 'number' ? order : (await PlanTodo.countDocuments({ planPrefix: planPrefixStr, accordionId }));
+    const todo = await PlanTodo.create({
       planPrefix: planPrefixStr,
+      accordionId,
+      text: textStr,
+      checked: Boolean(checked),
+      order: todoOrder,
     });
-    const sections = {};
-    docs.forEach((doc) => {
-      if (doc.section && Array.isArray(doc.items)) {
-        sections[doc.section] = doc.items;
-      }
-    });
-    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
-    return res.json({ ok: true, sections });
+    return res.status(201).json({ ok: true, todo });
   } catch (err) {
-    console.error('Plan todos GET all error:', err);
-    return res.status(500).json({ ok: false, error: 'Could not load todos' });
+    console.error('Plan todos POST error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not create todo' });
   }
 });
 
-app.put('/api/plan-todos', async (req, res) => {
+app.patch('/api/plan-todos/:id', async (req, res) => {
   try {
-    const { planPrefix, section, items, userId, phone } = req.body || {};
-    const planPrefixStr = planPrefix != null ? String(planPrefix).trim() : '';
-    const sectionStr = section != null ? String(section).trim() : '';
-    if (!planPrefixStr || !sectionStr) {
-      return res.status(400).json({ ok: false, error: 'planPrefix and section are required' });
+    const id = req.params.id;
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ ok: false, error: 'Invalid todo id' });
     }
-    if (!Array.isArray(items)) {
-      return res.status(400).json({ ok: false, error: 'items must be an array' });
+    const { text, checked } = req.body || {};
+    const update = {};
+    if (typeof text === 'string') update.text = text.trim();
+    if (typeof checked === 'boolean') update.checked = checked;
+    const todo = await PlanTodo.findByIdAndUpdate(id, update, { new: true });
+    if (!todo) return res.status(404).json({ ok: false, error: 'Todo not found' });
+    return res.json({ ok: true, todo });
+  } catch (err) {
+    console.error('Plan todos PATCH error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not update todo' });
+  }
+});
+
+app.delete('/api/plan-todos/:id', async (req, res) => {
+  try {
+    const id = req.params.id;
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ ok: false, error: 'Invalid todo id' });
     }
-    const resolvedUserId = await resolveUserId({ userId, phone });
-    if (!resolvedUserId) {
-      return res.status(400).json({ ok: false, error: 'userId or phone required' });
-    }
-    const normalized = items.map((item) => ({
-      text: item && typeof item.text === 'string' ? item.text.trim() : '',
-      checked: Boolean(item && item.checked),
-    })).filter((item) => item.text !== '');
-    await PlanTodo.findOneAndUpdate(
-      { userId: resolvedUserId, planPrefix: planPrefixStr, section: sectionStr },
-      { items: normalized, updatedAt: new Date() },
-      { upsert: true, new: true }
-    );
+    const todo = await PlanTodo.findByIdAndDelete(id);
+    if (!todo) return res.status(404).json({ ok: false, error: 'Todo not found' });
     return res.json({ ok: true });
   } catch (err) {
-    console.error('Plan todos PUT error:', err);
-    return res.status(500).json({ ok: false, error: 'Could not save todos' });
+    console.error('Plan todos DELETE error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not delete todo' });
   }
 });
 

@@ -896,6 +896,9 @@ button {
 }
 
 .bday-coord-accordion summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.9rem 1rem;
   font-weight: 600;
   font-size: 1.0625rem;
@@ -903,6 +906,58 @@ button {
   list-style: none;
   color: var(--accent);
   user-select: none;
+}
+
+.bday-coord-accordion-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 0.35rem;
+}
+
+.bday-coord-accordion-actions .bday-coord-edit-section,
+.bday-coord-accordion-actions .bday-coord-delete-section {
+  padding: 0.2rem 0.45rem;
+  font-size: 0.7rem;
+  font-family: inherit;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.bday-coord-accordion-actions .bday-coord-edit-section:hover,
+.bday-coord-accordion-actions .bday-coord-delete-section:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #0a0a0b;
+}
+
+.bday-coord-add-section-wrap {
+  margin-top: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.bday-coord-add-section {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.875rem;
+  font-family: inherit;
+  font-weight: 500;
+  border: 1px dashed rgba(0, 0, 0, 0.25);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.bday-coord-add-section:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.bday-coord-offline-msg {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  margin: 0.5rem 0;
 }
 
 .bday-coord-accordion summary::-webkit-details-marker,
@@ -1036,6 +1091,96 @@ button {
   color: #DC161D;
 }
 
+.gradweek-boston-page .page-hero h1 {
+  color: var(--accent);
+}
+
+.ny-grad-party-page .page-hero h1 {
+  color: var(--accent);
+}
+
+.gradweek-boston-page .gradweek-hero .gradweek-schedule {
+  text-align: center;
+  padding-top: 0.5rem;
+}
+
+.gradweek-boston-page .gradweek-schedule .schedule-item {
+  text-align: center;
+}
+
+.gradweek-boston-page .gradweek-schedule p {
+  text-align: center;
+}
+
+.gradweek-boston-page .gradweek-content {
+  text-align: center;
+}
+
+.gradweek-boston-page .gradweek-content p:has(#gradweek-join-cta) {
+  text-align: center;
+}
+
+.gradweek-boston-page .gradweek-content #gradweek-join-cta {
+  display: inline-block;
+}
+
+.gradweek-boston-page .gradweek-content .back-link {
+  display: inline-block;
+}
+
+/* Falling grad caps on Gradweek in Boston page */
+.grad-cap-fall-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.grad-cap-fall {
+  position: absolute;
+  top: -60px;
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+  animation: grad-cap-fall linear forwards;
+}
+
+.grad-cap-fall svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes grad-cap-fall {
+  to {
+    transform: translateY(100vh) rotate(360deg);
+  }
+}
+
+/* Falling Olympics emojis on Grad Party in NY page */
+.olympics-emoji-fall-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.olympics-emoji-fall {
+  position: absolute;
+  top: -60px;
+  font-size: 1.5rem;
+  line-height: 1;
+  animation: olympics-emoji-fall linear forwards;
+}
+
+@keyframes olympics-emoji-fall {
+  to {
+    transform: translateY(100vh) rotate(360deg);
+  }
+}
+
 .bday-tagline {
   font-family: "Monotype Corsiva", "Apple Chancery", cursive;
   font-weight: bold;
@@ -1090,6 +1235,60 @@ button {
   .bday-gold-scroll-track img {
     height: 180px;
     min-width: 130px;
+  }
+}
+
+/* NY Grad Party: static field fits grid (clickable, links to product) */
+.ny-field-fits {
+  width: 100%;
+  padding: 2rem;
+  margin: 0 auto;
+  max-width: 1200px;
+}
+
+.ny-field-fits .field-fits-label {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 1.25rem;
+  text-align: center;
+  color: var(--accent);
+}
+
+.field-fits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1rem;
+  justify-items: center;
+}
+
+.field-fits-grid .field-fits-link {
+  display: block;
+  line-height: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field-fits-grid .field-fits-link:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+}
+
+.field-fits-grid .field-fits-link img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .field-fits-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+  .field-fits-grid .field-fits-link img {
+    height: 180px;
   }
 }
 

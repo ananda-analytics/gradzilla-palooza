@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
-<body>
+<body class="gradweek-boston-page">
   <script>window.GRADZILLA_API_URL = '{{GRADZILLA_API_URL}}';</script>
   <script src="/gate.js"></script>
   <script src="/access-control.js"></script>
@@ -40,39 +40,109 @@
   </header>
 
   <main>
-    <section class="page-hero">
+    <section class="page-hero gradweek-hero">
       <p class="breadcrumb"><a href="index.html">Home</a> / Trips / Gradweek in Boston</p>
       <h1>Gradweek in Boston</h1>
-      <p>Take a trip to Boston to attend Ananda's graduations!</p>
+      <p class="bday-tagline">Take a trip to Boston to attend Ananda's graduations!</p>
+
+      <div class="schedule-list gradweek-schedule">
+        <div class="schedule-item">
+          <h3>Tech Graduation</h3>
+          <p class="schedule-date">April 26, 2026 at 9:00 AM</p>
+          <p class="schedule-address">Leader Bank Pavilion<br>290 Northern Ave, Boston, MA 02210</p>
+        </div>
+        <div class="schedule-item">
+          <h3>Black Graduation</h3>
+          <p class="schedule-date">Date TBD (between April 26–29, 2026)</p>
+          <p class="schedule-address">360 Huntington Ave, Boston, MA 02115</p>
+        </div>
+        <div class="schedule-item">
+          <h3>Fenway Graduation</h3>
+          <p class="schedule-date">April 29, 2026 at 9:00 AM</p>
+          <p class="schedule-address">Fenway Park<br>4 Jersey St, Boston, MA 02215</p>
+        </div>
+        <p style="margin-top: 1.25rem; margin-bottom: 0;">
+          <button type="button" class="cta-hero" id="gradweek-add-to-calendar" style="border: none; cursor: pointer; font-family: inherit;">Add all events to calendar</button>
+        </p>
+      </div>
     </section>
-    <section class="page-content">
-      <p>Northeastern University will be hosting graduations from April 26 to May 1, 2026. The dates for Ananda's ceremonies are below. Andrene and Ananda are coordinating lodging now and aim to be in Boston for the entire week. Click the button below if you're interested in joining us!</p>
+    <section class="page-content gradweek-content">
+      <p>Northeastern University will be hosting graduations from April 26 to Apr 29, 2026. The dates for Ananda's ceremonies are below. Andrene and Ananda are currently coordinating lodging as well as the activities/itinerary and aim to finalize plans by Mar 2. Click the button below if you're interested in joining us!</p>
       <p style="margin-top: 1.25rem;"><a href="#" class="cta-hero" id="gradweek-join-cta">I'm interested — count me in</a></p>
-    </section>
-    <section class="schedule-list">
-      <p style="margin-bottom: 1rem;">
-        <button type="button" class="cta-hero" id="gradweek-add-to-calendar" style="border: none; cursor: pointer; font-family: inherit;">Add all events to calendar</button>
-      </p>
-      <div class="schedule-item">
-        <h3>Tech Graduation</h3>
-        <p class="schedule-date">April 26, 2026 at 9:00 AM</p>
-        <p class="schedule-address">Leader Bank Pavilion<br>290 Northern Ave, Boston, MA 02210</p>
-      </div>
-      <div class="schedule-item">
-        <h3>Black Graduation</h3>
-        <p class="schedule-date">Date TBD (between April 26–29, 2026)</p>
-        <p class="schedule-address">360 Huntington Ave, Boston, MA 02115</p>
-      </div>
-      <div class="schedule-item">
-        <h3>Fenway Graduation</h3>
-        <p class="schedule-date">April 29, 2026 at 9:00 AM</p>
-        <p class="schedule-address">Fenway Park<br>4 Jersey St, Boston, MA 02215</p>
-      </div>
-    </section>
-    <section class="page-content">
-      <a href="index.html" class="back-link">← Back to home</a>
+      <a href="index.html" class="back-link" style="display: inline-block; margin-top: 2rem;">← Back to home</a>
     </section>
   </main>
+
+  <div id="gradweek-rsvp-modal" class="gradweek-rsvp-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="gradweek-rsvp-title">
+    <div class="gradweek-rsvp-box" role="document">
+      <h2 id="gradweek-rsvp-title">Count me in</h2>
+      <p class="gradweek-rsvp-q">What dates are you interested in being in Boston? (Apr 25 – May 1)</p>
+      <form id="gradweek-rsvp-form" class="gradweek-rsvp-form">
+        <div class="gradweek-rsvp-dates" role="group" aria-labelledby="gradweek-rsvp-dates-label">
+          <span id="gradweek-rsvp-dates-label" class="visually-hidden">Select dates</span>
+          <label class="gradweek-rsvp-check-label"><input type="checkbox" name="dates" value="Apr 25" /> Apr 25</label>
+          <label class="gradweek-rsvp-check-label"><input type="checkbox" name="dates" value="Apr 26" /> Apr 26</label>
+          <label class="gradweek-rsvp-check-label"><input type="checkbox" name="dates" value="Apr 27" /> Apr 27</label>
+          <label class="gradweek-rsvp-check-label"><input type="checkbox" name="dates" value="Apr 28" /> Apr 28</label>
+          <label class="gradweek-rsvp-check-label"><input type="checkbox" name="dates" value="Apr 29" /> Apr 29</label>
+          <label class="gradweek-rsvp-check-label"><input type="checkbox" name="dates" value="Apr 30" /> Apr 30</label>
+          <label class="gradweek-rsvp-check-label"><input type="checkbox" name="dates" value="May 1" /> May 1</label>
+        </div>
+        <p style="margin-top: 1.25rem;">
+          <button type="submit" class="cta-hero" style="border: none; cursor: pointer; font-family: inherit;">Submit</button>
+        </p>
+      </form>
+      <button type="button" class="gradweek-rsvp-close" aria-label="Close">×</button>
+    </div>
+  </div>
+  <style>
+    .gradweek-rsvp-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 10, 11, 0.88);
+      padding: 1.5rem;
+    }
+    .gradweek-rsvp-overlay[hidden] { display: none !important; }
+    .gradweek-rsvp-box {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+    .gradweek-rsvp-box h2 {
+      font-family: "Reggae One", sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      margin: 0 0 1rem;
+      color: #E9D084;
+    }
+    .gradweek-rsvp-q { margin: 0 0 0.75rem; font-size: 1rem; color: #0a0a0b; }
+    .gradweek-rsvp-dates { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+    .gradweek-rsvp-check-label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-size: 1rem; }
+    .gradweek-rsvp-check-label input { margin: 0; }
+    .gradweek-rsvp-close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 2rem;
+      height: 2rem;
+      border: none;
+      background: transparent;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      color: #666;
+    }
+    .gradweek-rsvp-close:hover { color: #0a0a0b; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  </style>
 
   <footer class="site-footer">
     <p class="footer-copy">© 2026 DeepYaad, Inc. All rights reserved. Made by Ananda Francis.</p>

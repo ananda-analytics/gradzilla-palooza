@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
-<body>
+<body class="ny-grad-party-page">
   <script>window.GRADZILLA_API_URL = '{{GRADZILLA_API_URL}}';</script>
   <script src="/gate.js"></script>
   <script src="/access-control.js"></script>
@@ -43,12 +43,34 @@
     <section class="page-hero">
       <p class="breadcrumb"><a href="index.html">Home</a> / Parties / Grad Party in NY</p>
       <h1>Grad Party in NY</h1>
-      <p>New York grad bash — skyline views and good times.</p>
+      <p class="bday-tagline">Welcome to Ananda's Olympics where each side of her family will compete in a series of games.</p>
+
+      <div class="schedule-list">
+        <div class="schedule-item">
+          <h3>Sports Theme Grad Party</h3>
+          <p class="schedule-date">May 31, 2026 at 1:00 PM</p>
+          <p class="schedule-address">La Casa de Ananda<br>46 Parker Avenue, New City, NY 10956</p>
+        </div>
+        <p class="bday-btn-wrap bday-add-to-cal-wrap" style="margin-top: 1rem;">
+          <button type="button" class="cta-hero cta-hero-sm" id="ny-grad-add-to-calendar" style="border: none; cursor: pointer; font-family: inherit;">Add to calendar</button>
+        </p>
+      </div>
     </section>
     <section class="page-content">
       <p>The NY Grad Party is your night in the city that never sleeps. Skyline views, top-tier vibes, and a room full of grads ready to celebrate. One night, one city, one unforgettable send-off.</p>
       <p>Venue and date announcement coming soon. Get updates to secure your spot.</p>
       <a href="index.html" class="back-link">← Back to home</a>
+    </section>
+    <section class="ny-field-fits" aria-labelledby="ny-field-fits-heading">
+      <h2 id="ny-field-fits-heading" class="field-fits-label">Team fits</h2>
+      <div class="field-fits-grid">
+        <a class="field-fits-link" href="#" data-filename="img1-F.jpeg"><img src="/field-fits/img1-F.jpeg" alt="" /></a>
+        <a class="field-fits-link" href="#" data-filename="img2-F.jpeg"><img src="/field-fits/img2-F.jpeg" alt="" /></a>
+        <a class="field-fits-link" href="#" data-filename="img3-F.jpeg"><img src="/field-fits/img3-F.jpeg" alt="" /></a>
+        <a class="field-fits-link" href="#" data-filename="img1-M.jpeg"><img src="/field-fits/img1-M.jpeg" alt="" /></a>
+        <a class="field-fits-link" href="#" data-filename="img2-M.jpeg"><img src="/field-fits/img2-M.jpeg" alt="" /></a>
+        <a class="field-fits-link" href="#" data-filename="green-M.jpeg"><img src="/field-fits/green-M.jpeg" alt="" /></a>
+      </div>
     </section>
   </main>
 
@@ -58,5 +80,71 @@
   <script src="/soft-nav.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
   <script src="/script.js?v=2"></script>
+  <script>
+    (function () {
+      var FIELD_FITS_LINKS = {
+        F: 'https://www.amazon.com/AUTOMET-Womens-T-Shirts-Trendy-Clothing/dp/B0FPQ73ZYQ/ref=sr_1_1_sspa?crid=3SG4S7K9LVBUN&dib=eyJ2IjoiMSJ9.m4lIVhl0imEK5eq1ZaYTh5vkv0AkHEFyRvPQ5TUyQAB2IeEFesUEZqlEyClIshUu_qgv3Ww-nWXyMAnGhAc8suQX4g-TRMBplLfUVqUU2ac6zkuyMJsH85XFGuR42MmfKoioAZ-t3KIU-LLWMGU96-ndwBB4HC17mYeihFu0qW9y4U-GdlG7qAMntzVynSIRqdCt9q5CZWqPOmXwPV3JAB46qD7n04OQ4pWhEbR0xy3MI9Gnf-3qhZ4I_5NRsm3BuINeCDVoZ9xcqXDNWO5DsBTRMEgEXaoT84Nk2sHT5T8.pgtHN_N4l0N7ScbmQeBf2kd51pmHFW6KOUxbMoW6JyU&dib_tag=se&keywords=black%2Btee%2Bshirt&qid=1771870984&sprefix=black%2Btee%2Bshirt%2Caps%2C125&sr=8-1-spons&sp_csd=d2lkZ2V0TmFtZT1zcF9hdGY&th=1&psc=1',
+        M: 'https://www.amazon.com/MAGCOMSEN-T-Shirts-Protection-Lightweight-Moisture/dp/B0F7XK7MZV/ref=sr_1_3_sspa?crid=2IZQA09I6TD13&dib=eyJ2IjoiMSJ9.4ztixoBALfUaQ1a63WGUg5z61NUwUXB2kqjRDue6Pxdq36cMwjJ-PbxZr4zLKJik5coKnSxUWIGXgL9rGX7YdBu21ewtDD-h3D9XA98dvPgN54xOIBU912amzfsPUSGIwLZcJ9cbnT8t_qlOq5znk1R-FaA23kG5gYYFEM5OR1R1lWZfwijAU-r3albcAV0GLWhbqB8zALolbU-B02r-GTNbe_xxBP7_EaChbq3-VwNy_SR-qCTSaaj4FmKJzAeK7nZ0rlKGs7bGWEbb4QcYoSTg8hOnzlcYjeZeFBA-6ko.qKmEQtImcNeIlA3Qm0YCseWyQEyWYgYoaH02vuVlv_s&dib_tag=se&keywords=black%2Btee%2Bshirt&qid=1771871317&sprefix=black%2Btee%2Bshirt%2Caps%2C155&sr=8-3-spons&sp_csd=d2lkZ2V0TmFtZT1zcF9hdGY&th=1&psc=1',
+        'green-M': 'https://www.amazon.com/COOFANDY-Shirts-Summer-Casual-Sleeve/dp/B0G38YKNJS/ref=sr_1_1_sspa?dib=eyJ2IjoiMSJ9.E-9FdwvaQkOUN4-l8n5qoXpWKjNCbGv602TXdDmwOfVE8XDUZYwZWGNC6LtCrAmy8d-px1-juCgKAhKnnB6kFHg382xEkdKoGotb9qQoH4_nxkQ7Q5nKr7gXM_G6PypVcmR5LbW2W_2opzaSsjE22oh8jj4w5LYGTXBTn5IgPv9HwcFqVsYhGzJk3OF8gvRIfSwckEXgSUOtGEV1sXuRaJ0MgwRmSmC0Sh4sCgRCGtmBMx2tyzeLi5cD4pZQGZ7ClKhbnNIIdWxAo8pXx3-ay5jtwk7gpHcs4MpUVnlqJyY.t2KzXM8iEkNLLxTgl9S3AOMU5ZS6EG0460ol3mOGWQk&dib_tag=se&keywords=green%2Btee%2Bshirt%2Bmens&qid=1771871224&sr=8-1-spons&sp_csd=d2lkZ2V0TmFtZT1zcF9hdGY&th=1&psc=1'
+      };
+      document.querySelectorAll('.field-fits-link').forEach(function (a) {
+        var name = (a.getAttribute('data-filename') || '').toLowerCase();
+        if (name === 'green-m.jpeg') {
+          a.href = FIELD_FITS_LINKS['green-M'];
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+        } else if (name.endsWith('-f.jpeg')) {
+          a.href = FIELD_FITS_LINKS.F;
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+        } else if (name.endsWith('-m.jpeg')) {
+          a.href = FIELD_FITS_LINKS.M;
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+        }
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      function escapeIcs(s) {
+        return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+      }
+      function formatIcsDateLocal(y, m, d, h, min) {
+        return y + String(m).padStart(2, '0') + String(d).padStart(2, '0') + 'T' + String(h).padStart(2, '0') + String(min).padStart(2, '0') + '00';
+      }
+      var btn = document.getElementById('ny-grad-add-to-calendar');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var tz = 'America/New_York';
+          var start = [2026, 5, 31, 13, 0];
+          var end = [2026, 5, 31, 18, 0];
+          var ics = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Gradzilla Palooza//EN',
+            'CALSCALE:GREGORIAN',
+            'METHOD:PUBLISH',
+            'BEGIN:VEVENT',
+            'UID:sports-grad-party-2026@gradzillapalooza',
+            'DTSTAMP:' + formatIcsDateLocal(2026, 1, 1, 12, 0) + 'Z',
+            'DTSTART;TZID=' + tz + ':' + formatIcsDateLocal(start[0], start[1], start[2], start[3], start[4]),
+            'DTEND;TZID=' + tz + ':' + formatIcsDateLocal(end[0], end[1], end[2], end[3], end[4]),
+            'SUMMARY:' + escapeIcs('Sports Theme Grad Party – Ananda'),
+            'LOCATION:' + escapeIcs('La Casa de Ananda, 46 Parker Avenue, New City, NY 10956'),
+            'DESCRIPTION:' + escapeIcs('Grad Party in NY. Gradzilla Palooza.'),
+            'END:VEVENT',
+            'END:VCALENDAR'
+          ];
+          var blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'sports-grad-party-ny.ics';
+          a.click();
+          URL.revokeObjectURL(a.href);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

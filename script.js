@@ -53,6 +53,62 @@ function initBdayRsvpModal() {
   }
 }
 
+function initGradweekRsvpModal() {
+  var modal = document.getElementById('gradweek-rsvp-modal');
+  var btn = document.getElementById('gradweek-join-cta');
+  var form = document.getElementById('gradweek-rsvp-form');
+  if (!btn || !modal) return;
+  var closeBtn = modal.querySelector('.gradweek-rsvp-close');
+  function openModal(e) {
+    if (e) e.preventDefault();
+    modal.removeAttribute('hidden');
+  }
+  function closeModal() { modal.setAttribute('hidden', ''); }
+  btn.replaceWith(btn.cloneNode(true));
+  var newBtn = document.getElementById('gradweek-join-cta');
+  newBtn.addEventListener('click', openModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  if (form) {
+    form.onsubmit = null;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var checked = form.querySelectorAll('input[name="dates"]:checked');
+      var datesInterested = [].map.call(checked, function (el) { return el.value; });
+      if (datesInterested.length === 0) {
+        alert('Please select at least one date (Apr 25 – May 1).');
+        return;
+      }
+      var userId = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_id') : '';
+      var phone = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_phone') : '';
+      if (!userId && !phone) {
+        alert('Please sign in first (refresh and complete the welcome form).');
+        return;
+      }
+      var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
+      var apiBase = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
+      var payload = { datesInterested: datesInterested };
+      if (userId) payload.userId = userId;
+      else payload.phone = phone;
+      fetch(apiBase + '/api/gradweek-rsvp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.ok) {
+            alert('Thanks! We\'ve recorded your dates. Ananda will be in touch.');
+            closeModal();
+          } else {
+            alert((data && data.error) || 'Something went wrong. Try again.');
+          }
+        })
+        .catch(function () { alert('Network error. Try again.'); });
+    });
+  }
+}
+
 // Plan checklists (Birthday Party, Photoshoots, NY Grad Party, Boston Trip, NEU) — works after full load and soft nav
 var BDAY_PLAN_DEFAULTS = {
   ambiance: [
@@ -113,209 +169,419 @@ var PLAN_DEFAULTS = {
 function getPlanTodoApiConfig() {
   var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
   var apiBase = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
-  var userId = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_id') : '';
-  var phone = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_phone') : '';
-  return { apiBase: apiBase, userId: userId || '', phone: phone || '' };
+  return { apiBase: apiBase };
+}
+
+function escapeHtml(s) {
+  var div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
 }
 
 function runPlanChecklistsForContainer(container) {
-  var prefixAttr = container.getAttribute('data-plan-prefix');
-  if (!prefixAttr) return;
-  var storagePrefix = prefixAttr + '_';
-  var defaults = PLAN_DEFAULTS[prefixAttr] || {};
-  var accordions = container.querySelectorAll('.bday-coord-accordion[data-section]');
-  if (!accordions.length) return;
-
+  var planPrefix = container.getAttribute('data-plan-prefix');
+  if (!planPrefix) return;
   var apiConfig = getPlanTodoApiConfig();
-  var sectionNames = Array.from(accordions).map(function (a) { return a.getAttribute('data-section'); });
-  var sectionCache = {};
+  var defaults = PLAN_DEFAULTS[planPrefix] || {};
 
-  function readFromLocalStorage(section) {
-    try {
-      var raw = localStorage.getItem(storagePrefix + section);
-      if (raw) {
-        var data = JSON.parse(raw);
-        return Array.isArray(data) ? data : null;
-      }
-    } catch (e) {}
-    return null;
-  }
-
-  function getDefaultItems(section) {
-    var def = defaults[section];
-    if (!def) return [];
-    return def.map(function (text) { return { text: text, checked: false }; });
-  }
-
-  function getItems(section) {
-    return sectionCache[section] || [];
-  }
-
-  function saveToLocalStorage(section, items) {
-    try {
-      localStorage.setItem(storagePrefix + section, JSON.stringify(items));
-    } catch (e) {}
-  }
-
-  function saveToServer(section, items) {
-    if (!apiConfig.apiBase || (!apiConfig.userId && !apiConfig.phone)) return;
-    var payload = {
-      planPrefix: prefixAttr,
-      section: section,
-      items: items,
-      userId: apiConfig.userId || undefined,
-      phone: apiConfig.phone || undefined,
-    };
-    fetch(apiConfig.apiBase + '/api/plan-todos', {
-      method: 'PUT',
+  function ensureAccordions() {
+    if (!apiConfig.apiBase) return Promise.resolve(null);
+    return fetch(apiConfig.apiBase + '/api/plan-accordions/ensure', {
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }).catch(function (err) { console.error('Save to server failed:', err); });
+      body: JSON.stringify({ planPrefix: planPrefix }),
+    }).then(function (r) { return r.json(); });
   }
 
-  function save(section, items) {
-    sectionCache[section] = items;
-    saveToLocalStorage(section, items);
-    saveToServer(section, items);
+  function fetchAccordions() {
+    if (!apiConfig.apiBase) return Promise.resolve({ ok: false });
+    return fetch(apiConfig.apiBase + '/api/plan-accordions?planPrefix=' + encodeURIComponent(planPrefix), { cache: 'no-store' })
+      .then(function (r) { return r.json(); });
   }
 
-  function escapeHtml(s) {
-    var div = document.createElement('div');
-    div.textContent = s;
-    return div.innerHTML;
+  function fetchTodos() {
+    if (!apiConfig.apiBase) return Promise.resolve({ ok: false, todos: [] });
+    return fetch(apiConfig.apiBase + '/api/plan-todos?planPrefix=' + encodeURIComponent(planPrefix), { cache: 'no-store' })
+      .then(function (r) { return r.json(); });
   }
 
-  function renderSection(accordion) {
-    var section = accordion.getAttribute('data-section');
-    if (!section) return;
-    var listEl = accordion.querySelector('.bday-coord-todo-list');
-    if (!listEl) return;
-    var items = getItems(section);
-    var sorted = items.slice().sort(function (a, b) {
-      return (a.checked ? 1 : 0) - (b.checked ? 1 : 0);
+  function seedDefaultTodosIfEmpty(accordionsList, todosList) {
+    if (todosList.length > 0) return Promise.resolve();
+    var toCreate = [];
+    accordionsList.forEach(function (acc) {
+      var defItems = defaults[acc.sectionId];
+      if (Array.isArray(defItems)) {
+        defItems.forEach(function (text) {
+          toCreate.push({ planPrefix: planPrefix, accordionId: acc._id, text: text, checked: false });
+        });
+      }
     });
-    listEl.innerHTML = '';
-    sorted.forEach(function (item) {
-      var row = document.createElement('div');
-      row.className = 'bday-coord-todo-item' + (item.checked ? ' is-checked' : '');
-      row.setAttribute('role', 'listitem');
-      row.innerHTML =
-        '<label class="bday-coord-todo-label">' +
-          '<input type="checkbox" class="bday-coord-todo-cb" ' + (item.checked ? 'checked' : '') + ' />' +
-          '<span class="bday-coord-todo-text">' + escapeHtml(item.text) + '</span>' +
-        '</label>' +
-        '<div class="bday-coord-todo-btns">' +
-          '<button type="button" class="bday-coord-edit" aria-label="Edit">Edit</button>' +
-          '<button type="button" class="bday-coord-delete" aria-label="Delete">Delete</button>' +
-        '</div>';
-      listEl.appendChild(row);
-      var cb = row.querySelector('.bday-coord-todo-cb');
-      var textEl = row.querySelector('.bday-coord-todo-text');
-      var editBtn = row.querySelector('.bday-coord-edit');
-      var deleteBtn = row.querySelector('.bday-coord-delete');
-
-      cb.addEventListener('change', function () {
-        item.checked = cb.checked;
-        save(section, items);
-        renderSection(accordion);
+    if (toCreate.length === 0 || !apiConfig.apiBase) return Promise.resolve();
+    return toCreate.reduce(function (p, body) {
+      return p.then(function () {
+        return fetch(apiConfig.apiBase + '/api/plan-todos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
       });
+    }, Promise.resolve()).then(function () { return fetchTodos(); });
+  }
 
-      editBtn.addEventListener('click', function () {
-        var input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'bday-coord-todo-input';
-        input.value = item.text;
-        textEl.replaceWith(input);
-        input.focus();
-        editBtn.style.display = 'none';
-        function commit() {
-          var newText = (input.value || '').trim();
-          if (newText) item.text = newText;
-          save(section, items);
-          renderSection(accordion);
+  function todosByAccordion(todos) {
+    var byAcc = {};
+    todos.forEach(function (t) {
+      var id = (t.accordionId && t.accordionId._id) ? t.accordionId._id : t.accordionId;
+      var key = id != null ? String(id) : '';
+      if (!byAcc[key]) byAcc[key] = [];
+      byAcc[key].push(t);
+    });
+    Object.keys(byAcc).forEach(function (id) {
+      byAcc[id].sort(function (a, b) {
+        var ac = (a.checked ? 1 : 0);
+        var bc = (b.checked ? 1 : 0);
+        if (ac !== bc) return ac - bc;
+        return (a.order || 0) - (b.order || 0);
+      });
+    });
+    return byAcc;
+  }
+
+  function renderTodoRow(listEl, todo, accordionId, onUpdate) {
+    var text = (todo.text != null) ? String(todo.text) : '';
+    var checked = Boolean(todo.checked);
+    var todoId = todo._id;
+    var row = document.createElement('div');
+    row.className = 'bday-coord-todo-item' + (checked ? ' is-checked' : '');
+    row.setAttribute('role', 'listitem');
+    row.setAttribute('data-todo-id', todoId);
+    row.innerHTML =
+      '<label class="bday-coord-todo-label">' +
+        '<input type="checkbox" class="bday-coord-todo-cb" ' + (checked ? 'checked' : '') + ' />' +
+        '<span class="bday-coord-todo-text">' + escapeHtml(text) + '</span>' +
+      '</label>' +
+      '<div class="bday-coord-todo-btns">' +
+        '<button type="button" class="bday-coord-edit" aria-label="Edit">Edit</button>' +
+        '<button type="button" class="bday-coord-delete" aria-label="Delete">Delete</button>' +
+      '</div>';
+    listEl.appendChild(row);
+    var cb = row.querySelector('.bday-coord-todo-cb');
+    var textEl = row.querySelector('.bday-coord-todo-text');
+    var editBtn = row.querySelector('.bday-coord-edit');
+    var deleteBtn = row.querySelector('.bday-coord-delete');
+
+    cb.addEventListener('change', function () {
+      if (!apiConfig.apiBase) return;
+      fetch(apiConfig.apiBase + '/api/plan-todos/' + todoId, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ checked: cb.checked }),
+      }).then(function () { if (onUpdate) onUpdate(); });
+      row.classList.toggle('is-checked', cb.checked);
+    });
+
+    editBtn.addEventListener('click', function () {
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'bday-coord-todo-input';
+      input.value = text;
+      textEl.replaceWith(input);
+      input.focus();
+      editBtn.style.display = 'none';
+      function commit() {
+        var newText = (input.value || '').trim();
+        if (!apiConfig.apiBase) {
+          if (onUpdate) onUpdate();
+          return;
         }
-        input.addEventListener('blur', commit);
-        input.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') input.blur();
-        });
-      });
-
-      deleteBtn.addEventListener('click', function () {
-        var i = items.indexOf(item);
-        if (i !== -1) items.splice(i, 1);
-        save(section, items);
-        renderSection(accordion);
-      });
-    });
-  }
-
-  function renderAll() {
-    accordions.forEach(function (accordion) {
-      var section = accordion.getAttribute('data-section');
-      renderSection(accordion);
-
-      var addBtn = accordion.querySelector('.bday-coord-add');
-      if (addBtn) {
-        var newAddBtn = addBtn.cloneNode(true);
-        addBtn.parentNode.replaceChild(newAddBtn, addBtn);
-        newAddBtn.addEventListener('click', function () {
-          var sectionKey = accordion.getAttribute('data-section');
-          var text = (prompt('New todo:') || '').trim();
-          if (!text) return;
-          var currentItems = getItems(sectionKey);
-          currentItems.push({ text: text, checked: false });
-          save(sectionKey, currentItems);
-          renderSection(accordion);
-        });
+        if (newText) {
+          fetch(apiConfig.apiBase + '/api/plan-todos/' + todoId, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: newText }),
+          }).then(function () { if (onUpdate) onUpdate(); });
+          text = newText;
+        }
+        textEl.textContent = text;
+        input.replaceWith(textEl);
+        editBtn.style.display = '';
       }
+      input.addEventListener('blur', commit);
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
+    });
+
+    deleteBtn.addEventListener('click', function () {
+      if (!apiConfig.apiBase) return;
+      fetch(apiConfig.apiBase + '/api/plan-todos/' + todoId, { method: 'DELETE' })
+        .then(function () { row.remove(); if (onUpdate) onUpdate(); });
     });
   }
 
-  function populateCacheFromServerThenRender(sectionsObj) {
-    sectionNames.forEach(function (section) {
-      if (sectionsObj[section] != null && Array.isArray(sectionsObj[section])) {
-        sectionCache[section] = sectionsObj[section];
-      } else {
-        sectionCache[section] = getDefaultItems(section);
-      }
-      saveToLocalStorage(section, sectionCache[section]);
+  function renderAccordion(acc, todosForAcc, refreshAll) {
+    var accId = acc._id;
+    var details = document.createElement('details');
+    details.className = 'bday-coord-accordion';
+    details.setAttribute('data-accordion-id', accId);
+    details.setAttribute('data-section-id', acc.sectionId || '');
+    var summary = document.createElement('summary');
+    var labelSpan = document.createElement('span');
+    labelSpan.className = 'bday-coord-accordion-label';
+    labelSpan.textContent = acc.label || acc.sectionId || 'Section';
+    summary.appendChild(labelSpan);
+    var sectionActions = document.createElement('span');
+    sectionActions.className = 'bday-coord-accordion-actions';
+    sectionActions.innerHTML = '<button type="button" class="bday-coord-edit-section" aria-label="Edit section">Edit</button> <button type="button" class="bday-coord-delete-section" aria-label="Delete section">Delete</button>';
+    summary.appendChild(sectionActions);
+    details.appendChild(summary);
+    var listEl = document.createElement('div');
+    listEl.className = 'bday-coord-todo-list';
+    listEl.setAttribute('role', 'list');
+    details.appendChild(listEl);
+    var actionsDiv = document.createElement('div');
+    actionsDiv.className = 'bday-coord-actions';
+    var addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'bday-coord-add';
+    addBtn.textContent = 'Add todo';
+    actionsDiv.appendChild(addBtn);
+    details.appendChild(actionsDiv);
+
+    var currentTodos = todosForAcc || [];
+    function refreshList() {
+      listEl.innerHTML = '';
+      var byAcc = todosByAccordion(currentTodos);
+      var list = byAcc[String(accId)] || [];
+      list.forEach(function (t) {
+        renderTodoRow(listEl, t, accId, refreshAll || function () {});
+      });
+    }
+    refreshList();
+
+    addBtn.addEventListener('click', function () {
+      var text = (prompt('New todo:') || '').trim();
+      if (!text || !apiConfig.apiBase) return;
+      fetch(apiConfig.apiBase + '/api/plan-todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planPrefix: planPrefix, accordionId: accId, text: text, checked: false }),
+      }).then(function (r) { return r.json(); }).then(function (data) {
+        if (data && data.ok && data.todo) {
+          if (refreshAll) refreshAll();
+          else { currentTodos.push(data.todo); refreshList(); }
+        }
+      });
     });
-    renderAll();
+
+    sectionActions.querySelector('.bday-coord-edit-section').addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var newLabel = (prompt('Section name:', acc.label || '') || '').trim();
+      if (!newLabel || !apiConfig.apiBase) return;
+      fetch(apiConfig.apiBase + '/api/plan-accordions/' + accId, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label: newLabel }),
+      }).then(function (r) { return r.json(); }).then(function (data) {
+        if (data && data.ok) summary.querySelector('.bday-coord-accordion-label').textContent = newLabel;
+      });
+    });
+
+    sectionActions.querySelector('.bday-coord-delete-section').addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!confirm('Delete this section and all its todos?')) return;
+      if (!apiConfig.apiBase) return;
+      fetch(apiConfig.apiBase + '/api/plan-accordions/' + accId, { method: 'DELETE' })
+        .then(function () { details.remove(); });
+    });
+
+    return details;
   }
 
-  function populateCacheFromLocalThenRender() {
-    sectionNames.forEach(function (section) {
-      var stored = readFromLocalStorage(section);
-      sectionCache[section] = stored != null ? stored : getDefaultItems(section);
+  function render(accordionsList, todosList) {
+    var todos = todosList || [];
+    function refreshAll() {
+      fetchTodos().then(function (data) {
+        if (data && data.ok && Array.isArray(data.todos)) render(accordionsList, data.todos);
+      });
+    }
+    var byAcc = todosByAccordion(todos);
+    container.innerHTML = '';
+    accordionsList.forEach(function (acc) {
+      var accId = acc._id;
+      var list = byAcc[accId] || [];
+      container.appendChild(renderAccordion(acc, todos, refreshAll));
     });
-    renderAll();
-  }
+    var addSectionWrap = document.createElement('div');
+    addSectionWrap.className = 'bday-coord-add-section-wrap';
+    var addSectionBtn = document.createElement('button');
+    addSectionBtn.type = 'button';
+    addSectionBtn.className = 'bday-coord-add-section';
+    addSectionBtn.textContent = 'Add section';
+    addSectionWrap.appendChild(addSectionBtn);
+    container.appendChild(addSectionWrap);
 
-  if (apiConfig.apiBase && (apiConfig.userId || apiConfig.phone)) {
-    var allUrl = apiConfig.apiBase + '/api/plan-todos/all?planPrefix=' + encodeURIComponent(prefixAttr) +
-      '&userId=' + encodeURIComponent(apiConfig.userId) + '&phone=' + encodeURIComponent(apiConfig.phone) +
-      '&_=' + Date.now();
-
-    fetch(allUrl, { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (data) {
-        if (data && data.ok && data.sections && typeof data.sections === 'object') {
-          populateCacheFromServerThenRender(data.sections);
+    addSectionBtn.addEventListener('click', function () {
+      var sectionId = (prompt('Section ID (e.g. my-section, no spaces):') || '').trim().replace(/\s+/g, '-');
+      var label = (prompt('Section label (display name):', sectionId) || '').trim();
+      if (!sectionId || !label || !apiConfig.apiBase) return;
+      fetch(apiConfig.apiBase + '/api/plan-accordions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planPrefix: planPrefix, sectionId: sectionId, label: label }),
+      }).then(function (r) { return r.json(); }).then(function (data) {
+        if (data && data.ok && data.accordion) {
+          accordionsList.push(data.accordion);
+          render(accordionsList, todosList);
         } else {
-          populateCacheFromLocalThenRender();
+          alert((data && data.error) || 'Could not add section');
         }
+      });
+    });
+  }
+
+  function loadAndRender() {
+    ensureAccordions()
+      .then(function () { return fetchAccordions(); })
+      .then(function (accData) {
+        if (!accData || !accData.ok || !Array.isArray(accData.accordions)) {
+          accData = { ok: true, accordions: [] };
+        }
+        return fetchTodos().then(function (todoData) {
+          var todos = (todoData && todoData.ok && Array.isArray(todoData.todos)) ? todoData.todos : [];
+          return seedDefaultTodosIfEmpty(accData.accordions, todos).then(function (updated) {
+            if (updated && updated.ok && Array.isArray(updated.todos)) {
+              return { accordions: accData.accordions, todos: updated.todos };
+            }
+            return { accordions: accData.accordions, todos: todos };
+          }).catch(function () {
+            return { accordions: accData.accordions, todos: todos };
+          });
+        });
+      })
+      .then(function (payload) {
+        if (!payload) payload = { accordions: [], todos: [] };
+        if (!payload.accordions || payload.accordions.length === 0) {
+          var staticAccordions = container.querySelectorAll('.bday-coord-accordion[data-section]');
+          if (staticAccordions.length) {
+            var clones = Array.from(staticAccordions).map(function (el) { return el.cloneNode(true); });
+            container.innerHTML = '';
+            clones.forEach(function (c) { container.appendChild(c); });
+            var addWrap = document.createElement('div');
+            addWrap.className = 'bday-coord-add-section-wrap';
+            addWrap.innerHTML = '<p class="bday-coord-offline-msg">Connect to the server to manage sections and todos.</p>';
+            container.appendChild(addWrap);
+          }
+          return;
+        }
+        render(payload.accordions, payload.todos);
       })
       .catch(function (err) {
-        console.error('Failed to load from server:', err);
-        populateCacheFromLocalThenRender();
+        console.error('Plan checklists load error:', err);
+        var staticAccordions = container.querySelectorAll('.bday-coord-accordion[data-section]');
+        if (staticAccordions.length) {
+          var clones = Array.from(staticAccordions).map(function (el) { return el.cloneNode(true); });
+          container.innerHTML = '';
+          clones.forEach(function (c) { container.appendChild(c); });
+        }
       });
+  }
+
+  if (apiConfig.apiBase) {
+    loadAndRender();
   } else {
-    populateCacheFromLocalThenRender();
+    var staticAccordions = container.querySelectorAll('.bday-coord-accordion[data-section]');
+    if (staticAccordions.length) {
+      var sectionNames = Array.from(staticAccordions).map(function (a) { return a.getAttribute('data-section'); });
+      var sectionCache = {};
+      sectionNames.forEach(function (section) {
+        sectionCache[section] = (defaults[section] || []).map(function (text) { return { text: text, checked: false }; });
+      });
+      var clones = Array.from(staticAccordions).map(function (accEl) {
+        var section = accEl.getAttribute('data-section');
+        var items = sectionCache[section] || [];
+        var clone = accEl.cloneNode(true);
+        clone.setAttribute('data-section-id', section);
+        var listEl = clone.querySelector('.bday-coord-todo-list');
+        if (listEl) {
+          listEl.innerHTML = '';
+          items.forEach(function (item) {
+            var row = document.createElement('div');
+            row.className = 'bday-coord-todo-item';
+            row.innerHTML = '<label class="bday-coord-todo-label"><input type="checkbox" class="bday-coord-todo-cb" /><span class="bday-coord-todo-text">' + escapeHtml(item.text) + '</span></label>';
+            listEl.appendChild(row);
+          });
+        }
+        return clone;
+      });
+      container.innerHTML = '';
+      clones.forEach(function (c) { container.appendChild(c); });
+    }
   }
 }
 
 function initPlanChecklists() {
   document.querySelectorAll('.bday-coord-accordions[data-plan-prefix]').forEach(runPlanChecklistsForContainer);
+}
+
+// Olympics emojis falling when viewing the Grad Party in NY page
+var NY_OLYMPICS_EMOJIS = ['⚽️', '🏀', '🏈', '⚾️', '🏓', '🥊', '⛳️', '🤺', '🏐', '🎳', '🏆', '🥇', '🥈', '🥉'];
+
+function fireNyOlympicsEmojiFall() {
+  var path = (window.location && window.location.pathname) ? window.location.pathname.replace(/\/$/, '') : '';
+  var page = path.split('/').pop() || '';
+  if (page !== 'ny-grad-party' && page !== 'ny-grad-party.html') return;
+
+  var container = document.createElement('div');
+  container.className = 'olympics-emoji-fall-container';
+  var emojiCount = 28;
+  var durationMin = 5;
+  var durationMax = 10;
+
+  for (var i = 0; i < emojiCount; i++) {
+    var el = document.createElement('span');
+    el.className = 'olympics-emoji-fall';
+    el.textContent = NY_OLYMPICS_EMOJIS[Math.floor(Math.random() * NY_OLYMPICS_EMOJIS.length)];
+    el.style.left = Math.random() * 100 + '%';
+    el.style.animationDuration = (durationMin + Math.random() * (durationMax - durationMin)) + 's';
+    el.style.animationDelay = Math.random() * 3 + 's';
+    container.appendChild(el);
+  }
+
+  document.body.appendChild(container);
+  setTimeout(function () {
+    if (container.parentNode) container.parentNode.removeChild(container);
+  }, (durationMax + 2) * 1000);
+}
+
+// Mini grad caps falling when viewing the Gradweek in Boston page
+var GRAD_CAP_SVG = '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor"><path d="M480-120 200-272v-240L40-600l440-240 440 240v320h-80v-276l-80 44v240L480-120Zm0-332 274-148-274-148-274 148 274 148Zm0 241 200-108v-151L480-360 280-470v151l200 108Zm0-241Zm0 90Zm0 0Z"/></svg>';
+
+function fireGradCapFall() {
+  var path = (window.location && window.location.pathname) ? window.location.pathname.replace(/\/$/, '') : '';
+  var page = path.split('/').pop() || '';
+  if (page !== 'gradweek-boston' && page !== 'gradweek-boston.html') return;
+
+  var container = document.createElement('div');
+  container.className = 'grad-cap-fall-container';
+  var capCount = 28;
+  var durationMin = 4;
+  var durationMax = 8;
+
+  for (var i = 0; i < capCount; i++) {
+    var cap = document.createElement('div');
+    cap.className = 'grad-cap-fall';
+    cap.innerHTML = GRAD_CAP_SVG;
+    cap.style.left = Math.random() * 100 + '%';
+    cap.style.animationDuration = (durationMin + Math.random() * (durationMax - durationMin)) + 's';
+    cap.style.animationDelay = Math.random() * 2 + 's';
+    container.appendChild(cap);
+  }
+
+  document.body.appendChild(container);
+  setTimeout(function () {
+    if (container.parentNode) container.parentNode.removeChild(container);
+  }, (durationMax + 2) * 1000);
 }
 
 // Gold confetti when viewing the birthday party page — more confetti, longer show
@@ -361,12 +627,18 @@ function fireBirthdayConfetti() {
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function () {
     fireBirthdayConfetti();
+    fireGradCapFall();
+    fireNyOlympicsEmojiFall();
     initBdayRsvpModal();
+    initGradweekRsvpModal();
     initPlanChecklists();
   });
 } else {
   fireBirthdayConfetti();
+  fireGradCapFall();
+  fireNyOlympicsEmojiFall();
   initBdayRsvpModal();
+  initGradweekRsvpModal();
   initPlanChecklists();
 }
 window.addEventListener('gradzilla-soft-nav-done', function (e) {
@@ -374,6 +646,13 @@ window.addEventListener('gradzilla-soft-nav-done', function (e) {
   if (url.indexOf('birthday-party') !== -1 && url.indexOf('coordination') === -1) {
     fireBirthdayConfetti();
     initBdayRsvpModal();
+  }
+  if (url.indexOf('gradweek-boston') !== -1) {
+    fireGradCapFall();
+    initGradweekRsvpModal();
+  }
+  if (url.indexOf('ny-grad-party') !== -1 && url.indexOf('ny-grad-party-plan') === -1) {
+    fireNyOlympicsEmojiFall();
   }
   initPlanChecklists();
 });
