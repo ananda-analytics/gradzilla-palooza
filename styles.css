@@ -841,18 +841,115 @@ button {
   content: '−';
 }
 
-.bday-coord-accordion ul {
+.bday-coord-todo-list {
   margin: 0;
-  padding: 0 1rem 1rem 1.25rem;
-  list-style: disc;
-  padding-left: 1.5rem;
+  padding: 0.5rem 1rem 0;
+  list-style: none;
 }
 
-.bday-coord-accordion li {
-  margin-bottom: 0.4rem;
+.bday-coord-todo-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.bday-coord-todo-item:last-child {
+  border-bottom: none;
+}
+
+.bday-coord-todo-label {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  cursor: pointer;
   font-size: 0.9375rem;
   color: var(--text-muted);
   line-height: 1.5;
+  margin: 0;
+}
+
+.bday-coord-todo-cb {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.bday-coord-todo-text {
+  flex: 1;
+}
+
+.bday-coord-todo-item.is-checked .bday-coord-todo-text {
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+.bday-coord-todo-btns {
+  display: flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.bday-coord-edit,
+.bday-coord-delete {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-family: inherit;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.bday-coord-edit:hover,
+.bday-coord-delete:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #0a0a0b;
+}
+
+.bday-coord-delete {
+  color: var(--accent);
+  border-color: rgba(220, 22, 29, 0.4);
+}
+
+.bday-coord-delete:hover {
+  background: rgba(220, 22, 29, 0.08);
+}
+
+.bday-coord-todo-input {
+  flex: 1;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.9375rem;
+  font-family: inherit;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  min-width: 0;
+}
+
+.bday-coord-actions {
+  padding: 0.75rem 1rem 1rem;
+}
+
+.bday-coord-add {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.875rem;
+  font-family: inherit;
+  font-weight: 500;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.bday-coord-add:hover {
+  background: rgba(220, 22, 29, 0.08);
 }
 
 /* Birthday party page: gold heading + floating photos in margins */

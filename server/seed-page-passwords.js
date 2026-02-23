@@ -16,7 +16,6 @@ const PAGE_PASSWORDS = [
   { pageId: 'inauguration.html', pageName: 'Inauguration in NYC', password: 'We Did It Joe' },
   { pageId: 'grad-photoshoot.html', pageName: 'Grad Photoshoot', password: 'Mind Your Business' },
   { pageId: 'birthday-photoshoot.html', pageName: 'Birthday Photoshoot', password: 'Mind Your Business' },
-  { pageId: 'party-coordination.html', pageName: 'Party Coordination', password: 'Mind Your Business' },
   { pageId: 'trip-coordination.html', pageName: 'Trip Coordination', password: 'Mind Your Business' },
   { pageId: 'neu-requirements.html', pageName: 'NEU Requirements', password: 'Mind Your Business' },
   { pageId: 'grad-trip.html', pageName: 'Grad Trip', password: 'We Going to Africa' },

@@ -23,7 +23,7 @@ const htmlFiles = [
   'grad-trip-zanzibar.html',
   'grad-photoshoot.html',
   'birthday-photoshoot.html',
-  'party-coordination.html',
+  'birthday-party-coordination.html',
   'trip-coordination.html',
   'neu-requirements.html',
 ];

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="/profile-pic.jpeg" type="image/jpeg" />
-  <title>Birthday Party Coordination — Ananda's Festivities</title>
+  <title>Birthday Party Plan — Ananda's Festivities</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
@@ -40,8 +40,7 @@
         <div class="dropdown-menu">
           <a href="grad-photoshoot.html">Grad Photoshoot</a>
           <a href="birthday-photoshoot.html">Birthday Photoshoot</a>
-          <a href="party-coordination.html">Party Coordination</a>
-          <a href="birthday-party-coordination.html">Birthday Party Coordination</a>
+          <a href="birthday-party-coordination.html">Birthday Party Plan</a>
           <a href="trip-coordination.html">Trip Coordination</a>
           <a href="neu-requirements.html">NEU Requirements</a>
         </div>
@@ -51,63 +50,40 @@
 
   <main>
     <section class="page-hero">
-      <p class="breadcrumb"><a href="index.html">Home</a> / Logistics / Birthday Party Coordination</p>
-      <h1>Birthday Party Coordination</h1>
+      <p class="breadcrumb"><a href="index.html">Home</a> / Logistics / Birthday Party Plan</p>
+      <h1>Birthday Party Plan</h1>
       <p>Checklist for the 24th — stay on track.</p>
     </section>
     <section class="page-content">
       <p>24K Gold birthday party to-dos, grouped by area. Expand each section to see the list.</p>
       <div class="bday-coord-accordions">
-        <details class="bday-coord-accordion">
+        <details class="bday-coord-accordion" data-section="ambiance">
           <summary>Ambiance</summary>
-          <ul>
-            <li>Get custom cake</li>
-            <li>Get Ludi board and pieces</li>
-            <li>Set up Spades and Spit deck of cards</li>
-            <li>Set up Taboo</li>
-            <li>Set up Uno</li>
-            <li>Set up beer pong</li>
-            <li>Create Ananda trivia (and decide the setup will be sporadic like BeReal or a segment)</li>
-            <li>Create playlist: RnB, Dancehall, Afrobeats, Lovers Rock, Pop, Reggae, Karaoke vibes</li>
-            <li>Finalize menu with Mom</li>
-            <li>Get full cardboard cut out of me</li>
-            <li>Make rum punch</li>
-            <li>Write special note cards to everyone who is invited</li>
-            <li>Have bottles and beverages for mixed drinks</li>
-            <li>Plan out Bridgerton decor</li>
-            <li>Order Bridgerton decor</li>
-            <li>Setup Bridgerton decor</li>
-            <li>Get additional seating for people</li>
-          </ul>
+          <div class="bday-coord-todo-list" role="list"></div>
+          <div class="bday-coord-actions">
+            <button type="button" class="bday-coord-add">Add todo</button>
+          </div>
         </details>
-        <details class="bday-coord-accordion">
+        <details class="bday-coord-accordion" data-section="photojournalism">
           <summary>Photojournalism</summary>
-          <ul>
-            <li>Make Instagram post with &ldquo;Shine Bright Like a Diamond&rdquo; song playing and the diamond of the season caption</li>
-            <li>Take fit pics of everyone that attends</li>
-            <li>Post the gold fit pics to 4K Bruno Mars</li>
-            <li>Practice my poses in my outfit</li>
-            <li>Finalize camera Mom will use for cinematography (ask Jamaica film people)</li>
-            <li>Create part of website where everyone can upload their pictures and videos</li>
-          </ul>
+          <div class="bday-coord-todo-list" role="list"></div>
+          <div class="bday-coord-actions">
+            <button type="button" class="bday-coord-add">Add todo</button>
+          </div>
         </details>
-        <details class="bday-coord-accordion">
+        <details class="bday-coord-accordion" data-section="people-management">
           <summary>People management</summary>
-          <ul>
-            <li>Ask people to bring bottles</li>
-            <li>Ask Aunties to prepare different parts of the cuisine</li>
-            <li>Talk to neighbors about parking</li>
-            <li>Coordinate pickup for city people</li>
-            <li>Ask Mom how many people can sleep over and leave in the morning</li>
-          </ul>
+          <div class="bday-coord-todo-list" role="list"></div>
+          <div class="bday-coord-actions">
+            <button type="button" class="bday-coord-add">Add todo</button>
+          </div>
         </details>
-        <details class="bday-coord-accordion">
+        <details class="bday-coord-accordion" data-section="serving-looks">
           <summary>Serving looks</summary>
-          <ul>
-            <li>Book hair appointment (Bridgerton-esque updo)</li>
-            <li>Book makeup artist</li>
-            <li>Mani and pedi (call White)</li>
-          </ul>
+          <div class="bday-coord-todo-list" role="list"></div>
+          <div class="bday-coord-actions">
+            <button type="button" class="bday-coord-add">Add todo</button>
+          </div>
         </details>
       </div>
       <a href="birthday-party.html" class="back-link">← Back to 24th Birthday Party</a>
@@ -121,5 +97,171 @@
   <script src="/soft-nav.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
   <script src="/script.js"></script>
+  <script>
+(function () {
+  var STORAGE_PREFIX = 'gradzilla_bday_plan_';
+  var defaults = {
+    ambiance: [
+      'Get custom cake',
+      'Get Ludi board and pieces',
+      'Set up Spades and Spit deck of cards',
+      'Set up Taboo',
+      'Set up Uno',
+      'Set up beer pong',
+      'Create Ananda trivia (and decide the setup will be sporadic like BeReal or a segment)',
+      'Create playlist: RnB, Dancehall, Afrobeats, Lovers Rock, Pop, Reggae, Karaoke vibes',
+      'Finalize menu with Mom',
+      'Get full cardboard cut out of me',
+      'Make rum punch',
+      'Write special note cards to everyone who is invited',
+      'Have bottles and beverages for mixed drinks',
+      'Plan out Bridgerton decor',
+      'Order Bridgerton decor',
+      'Setup Bridgerton decor',
+      'Get additional seating for people'
+    ],
+    photojournalism: [
+      'Make Instagram post with "Shine Bright Like a Diamond" song playing and the diamond of the season caption',
+      'Take fit pics of everyone that attends',
+      'Post the gold fit pics to 4K Bruno Mars',
+      'Practice my poses in my outfit',
+      'Finalize camera Mom will use for cinematography (ask Jamaica film people)',
+      'Create part of website where everyone can upload their pictures and videos'
+    ],
+    'people-management': [
+      'Ask people to bring bottles',
+      'Ask Aunties to prepare different parts of the cuisine',
+      'Talk to neighbors about parking',
+      'Coordinate pickup for city people',
+      'Ask Mom how many people can sleep over and leave in the morning'
+    ],
+    'serving-looks': [
+      'Book hair appointment (Bridgerton-esque updo)',
+      'Book makeup artist',
+      'Mani and pedi (call White)'
+    ]
+  };
+
+  function load(section) {
+    try {
+      var raw = localStorage.getItem(STORAGE_PREFIX + section);
+      if (raw) {
+        var data = JSON.parse(raw);
+        return Array.isArray(data) ? data : null;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function save(section, items) {
+    try {
+      localStorage.setItem(STORAGE_PREFIX + section, JSON.stringify(items));
+    } catch (e) {}
+  }
+
+  function getItems(section) {
+    var stored = load(section);
+    if (stored) return stored;
+    var def = defaults[section];
+    if (!def) return [];
+    return def.map(function (text) { return { text: text, checked: false }; });
+  }
+
+  function renderSection(accordion) {
+    var section = accordion.getAttribute('data-section');
+    if (!section) return;
+    var listEl = accordion.querySelector('.bday-coord-todo-list');
+    if (!listEl) return;
+    var items = getItems(section);
+    var sorted = items.slice().sort(function (a, b) {
+      return (a.checked ? 1 : 0) - (b.checked ? 1 : 0);
+    });
+    listEl.innerHTML = '';
+    sorted.forEach(function (item, index) {
+      var row = document.createElement('div');
+      row.className = 'bday-coord-todo-item' + (item.checked ? ' is-checked' : '');
+      row.setAttribute('role', 'listitem');
+      var id = 'bday-todo-' + section + '-' + index;
+      row.innerHTML =
+        '<label class="bday-coord-todo-label">' +
+          '<input type="checkbox" class="bday-coord-todo-cb" ' + (item.checked ? 'checked' : '') + ' />' +
+          '<span class="bday-coord-todo-text">' + escapeHtml(item.text) + '</span>' +
+        '</label>' +
+        '<div class="bday-coord-todo-btns">' +
+          '<button type="button" class="bday-coord-edit" aria-label="Edit">Edit</button>' +
+          '<button type="button" class="bday-coord-delete" aria-label="Delete">Delete</button>' +
+        '</div>';
+      listEl.appendChild(row);
+      var cb = row.querySelector('.bday-coord-todo-cb');
+      var textEl = row.querySelector('.bday-coord-todo-text');
+      var editBtn = row.querySelector('.bday-coord-edit');
+      var deleteBtn = row.querySelector('.bday-coord-delete');
+
+      cb.addEventListener('change', function () {
+        item.checked = cb.checked;
+        save(section, items);
+        renderSection(accordion);
+      });
+
+      editBtn.addEventListener('click', function () {
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'bday-coord-todo-input';
+        input.value = item.text;
+        textEl.replaceWith(input);
+        input.focus();
+        editBtn.style.display = 'none';
+        function commit() {
+          var newText = (input.value || '').trim();
+          if (newText) item.text = newText;
+          save(section, items);
+          renderSection(accordion);
+        }
+        input.addEventListener('blur', commit);
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { input.blur(); }
+        });
+      });
+
+      deleteBtn.addEventListener('click', function () {
+        var i = items.indexOf(item);
+        if (i !== -1) items.splice(i, 1);
+        save(section, items);
+        renderSection(accordion);
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    var div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML;
+  }
+
+  function run() {
+    document.querySelectorAll('.bday-coord-accordion[data-section]').forEach(function (accordion) {
+      var section = accordion.getAttribute('data-section');
+      renderSection(accordion);
+      var addBtn = accordion.querySelector('.bday-coord-add');
+      if (addBtn) {
+        addBtn.addEventListener('click', function () {
+          var text = (prompt('New todo:') || '').trim();
+          if (!text) return;
+          var items = getItems(section);
+          items.push({ text: text, checked: false });
+          save(section, items);
+          renderSection(accordion);
+        });
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run);
+  } else {
+    run();
+  }
+})();
+  </script>
 </body>
 </html>

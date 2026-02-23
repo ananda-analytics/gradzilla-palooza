@@ -19,7 +19,7 @@
     { label: 'Logistics', links: [
       { href: 'grad-photoshoot.html', text: 'Grad Photoshoot' },
       { href: 'birthday-photoshoot.html', text: 'Birthday Photoshoot' },
-      { href: 'party-coordination.html', text: 'Party Coordination' },
+      { href: 'birthday-party-coordination.html', text: 'Birthday Party Plan' },
       { href: 'trip-coordination.html', text: 'Trip Coordination' },
       { href: 'neu-requirements.html', text: 'NEU Requirements' }
     ]}
