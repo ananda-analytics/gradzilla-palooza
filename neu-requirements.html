@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEU Requirements — Gradzilla Palooza</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <script src="/gate.js"></script>
+  <header class="site-header">
+    <a href="index.html" class="logo">Gradzilla Palooza</a>
+    <nav class="nav">
+      <div class="nav-dropdown">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Trips</button>
+        <div class="dropdown-menu">
+          <a href="gradweek-boston.html">Gradweek in Boston</a>
+          <a href="grad-trip-zanzibar.html">Grad Trip to Zanzibar</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Parties</button>
+        <div class="dropdown-menu">
+          <a href="birthday-party.html">24th Birthday Party</a>
+          <a href="ny-grad-party.html">Grad Party in NY</a>
+          <a href="ja-grad-party.html">Grad Party in Jamaica</a>
+          <a href="inauguration.html">Inauguration in NYC</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Logistics</button>
+        <div class="dropdown-menu">
+          <a href="grad-photoshoot.html">Grad Photoshoot</a>
+          <a href="birthday-photoshoot.html">Birthday Photoshoot</a>
+          <a href="party-coordination.html">Party Coordination</a>
+          <a href="trip-coordination.html">Trip Coordination</a>
+          <a href="neu-requirements.html">NEU Requirements</a>
+        </div>
+      </div>
+    </nav>
+    <button class="cta-header" type="button" aria-label="Get updates">Get Updates</button>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <p class="breadcrumb"><a href="index.html">Home</a> / Logistics / NEU Requirements</p>
+      <h1>NEU Requirements</h1>
+      <p>Northeastern University graduation checklist and deadlines.</p>
+    </section>
+    <section class="page-content">
+      <p>Everything you need to complete on Northeastern’s side before and after graduation. Use the checklist below to track your progress.</p>
+      <h2 class="checklist-title">Graduation checklist</h2>
+      <ul class="checklist" aria-label="NEU graduation checklist">
+        <li class="checklist-item">
+          <label>
+            <input type="checkbox" name="neu-check" value="cap-gown" />
+            <span class="checklist-label">Order a cap and gown</span>
+          </label>
+        </li>
+        <li class="checklist-item">
+          <label>
+            <input type="checkbox" name="neu-check" value="register-graduate" />
+            <span class="checklist-label">Register to graduate</span>
+          </label>
+        </li>
+        <li class="checklist-item">
+          <label>
+            <input type="checkbox" name="neu-check" value="speak-commencement" />
+            <span class="checklist-label">Apply to speak at commencement</span>
+          </label>
+        </li>
+        <li class="checklist-item">
+          <label>
+            <input type="checkbox" name="neu-check" value="black-grad" />
+            <span class="checklist-label">Black Grad</span>
+          </label>
+        </li>
+      </ul>
+      <p>Details and links will be added as they’re confirmed. Get updates to stay on top of deadlines.</p>
+      <a href="index.html" class="back-link">← Back to home</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="gradweek-boston.html">Gradweek Boston</a>
+      <a href="grad-trip-zanzibar.html">Grad Trip to Zanzibar</a>
+      <a href="birthday-party.html">24th Birthday Party</a>
+      <a href="ny-grad-party.html">Grad Party in NY</a>
+      <a href="ja-grad-party.html">Grad Party in Jamaica</a>
+      <a href="inauguration.html">Inauguration in NYC</a>
+      <a href="grad-photoshoot.html">Grad Photoshoot</a>
+      <a href="birthday-photoshoot.html">Birthday Photoshoot</a>
+      <a href="party-coordination.html">Party Coordination</a>
+      <a href="trip-coordination.html">Trip Coordination</a>
+      <a href="neu-requirements.html">NEU Requirements</a>
+    </div>
+    <p class="footer-copy">© Gradzilla Palooza. Celebrate your moment.</p>
+  </footer>
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      var key = 'gradzilla-neu-checklist';
+      var inputs = document.querySelectorAll('.checklist input[name="neu-check"]');
+      function load() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(key) || '{}');
+          inputs.forEach(function (el) {
+            if (saved[el.value]) el.checked = true;
+          });
+        } catch (e) {}
+      }
+      function save() {
+        var o = {};
+        inputs.forEach(function (el) { o[el.value] = el.checked; });
+        localStorage.setItem(key, JSON.stringify(o));
+      }
+      load();
+      inputs.forEach(function (el) {
+        el.addEventListener('change', save);
+      });
+    })();
+  </script>
+</body>
+</html>

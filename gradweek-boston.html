@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gradweek in Boston — Gradzilla Palooza</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <script src="/gate.js"></script>
+  <header class="site-header">
+    <a href="index.html" class="logo">Gradzilla Palooza</a>
+    <nav class="nav">
+      <div class="nav-dropdown">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Trips</button>
+        <div class="dropdown-menu">
+          <a href="gradweek-boston.html">Gradweek in Boston</a>
+          <a href="grad-trip-zanzibar.html">Grad Trip to Zanzibar</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Parties</button>
+        <div class="dropdown-menu">
+          <a href="birthday-party.html">24th Birthday Party</a>
+          <a href="ny-grad-party.html">Grad Party in NY</a>
+          <a href="ja-grad-party.html">Grad Party in Jamaica</a>
+          <a href="inauguration.html">Inauguration in NYC</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Logistics</button>
+        <div class="dropdown-menu">
+          <a href="grad-photoshoot.html">Grad Photoshoot</a>
+          <a href="birthday-photoshoot.html">Birthday Photoshoot</a>
+          <a href="party-coordination.html">Party Coordination</a>
+          <a href="trip-coordination.html">Trip Coordination</a>
+          <a href="neu-requirements.html">NEU Requirements</a>
+        </div>
+      </div>
+    </nav>
+    <button class="cta-header" type="button" aria-label="Get updates">Get Updates</button>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <p class="breadcrumb"><a href="index.html">Home</a> / Trips / Gradweek in Boston</p>
+      <h1>Gradweek in Boston</h1>
+      <p>Take a trip to Boston to attend Ananda's graduations!</p>
+    </section>
+    <section class="page-content">
+      <p>Northeastern University will be hosting graduations from April 26 to May 1, 2026. The dates for Ananda's ceremonies are below. Andrene and Ananda are coordinating lodging now and aim to be in Boston for the entire week. Click the button below if you're interested in joining us!</p>
+      <p style="margin-top: 1.25rem;"><a href="#" class="cta-hero" id="gradweek-join-cta">I'm interested — count me in</a></p>
+    </section>
+    <section class="schedule-list">
+      <p style="margin-bottom: 1rem;">
+        <button type="button" class="cta-hero" id="gradweek-add-to-calendar" style="border: none; cursor: pointer; font-family: inherit;">Add all events to calendar</button>
+      </p>
+      <div class="schedule-item">
+        <h3>Tech Graduation</h3>
+        <p class="schedule-date">April 26, 2026 at 9:00 AM</p>
+        <p class="schedule-address">Leader Bank Pavilion<br>290 Northern Ave, Boston, MA 02210</p>
+      </div>
+      <div class="schedule-item">
+        <h3>Black Graduation</h3>
+        <p class="schedule-date">Date TBD (between April 26–29, 2026)</p>
+        <p class="schedule-address">360 Huntington Ave, Boston, MA 02115</p>
+      </div>
+      <div class="schedule-item">
+        <h3>Fenway Graduation</h3>
+        <p class="schedule-date">April 29, 2026 at 9:00 AM</p>
+        <p class="schedule-address">Fenway Park<br>4 Jersey St, Boston, MA 02215</p>
+      </div>
+    </section>
+    <section class="page-content">
+      <a href="index.html" class="back-link">← Back to home</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="gradweek-boston.html">Gradweek Boston</a>
+      <a href="grad-trip-zanzibar.html">Grad Trip to Zanzibar</a>
+      <a href="birthday-party.html">24th Birthday Party</a>
+      <a href="ny-grad-party.html">Grad Party in NY</a>
+      <a href="ja-grad-party.html">Grad Party in Jamaica</a>
+      <a href="inauguration.html">Inauguration in NYC</a>
+      <a href="grad-photoshoot.html">Grad Photoshoot</a>
+      <a href="birthday-photoshoot.html">Birthday Photoshoot</a>
+      <a href="party-coordination.html">Party Coordination</a>
+      <a href="trip-coordination.html">Trip Coordination</a>
+      <a href="neu-requirements.html">NEU Requirements</a>
+    </div>
+    <p class="footer-copy">© Gradzilla Palooza. Celebrate your moment.</p>
+  </footer>
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      function escapeIcs(s) {
+        return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+      }
+      function formatIcsDateLocal(y, m, d, h, min) {
+        return y + String(m).padStart(2, '0') + String(d).padStart(2, '0') + 'T' + String(h).padStart(2, '0') + String(min).padStart(2, '0') + '00';
+      }
+      document.getElementById('gradweek-add-to-calendar').addEventListener('click', function () {
+        var tz = 'America/New_York';
+        var events = [
+          {
+            uid: 'tech-grad-2026@gradzillapalooza',
+            start: [2026, 4, 26, 9, 0],
+            end: [2026, 4, 26, 11, 0],
+            summary: 'Tech Graduation – Ananda',
+            location: 'Leader Bank Pavilion, 290 Northern Ave, Boston, MA 02210',
+            description: 'Northeastern University Tech Graduation. Gradzilla Palooza.'
+          },
+          {
+            uid: 'black-grad-2026@gradzillapalooza',
+            start: [2026, 4, 27, 10, 0],
+            end: [2026, 4, 27, 12, 0],
+            summary: 'Black Graduation – Ananda',
+            location: '360 Huntington Ave, Boston, MA 02115',
+            description: 'Black Graduation. Date TBD (between April 26–29, 2026). Confirm date with organizers. Gradzilla Palooza.'
+          },
+          {
+            uid: 'fenway-grad-2026@gradzillapalooza',
+            start: [2026, 4, 29, 9, 0],
+            end: [2026, 4, 29, 11, 0],
+            summary: 'Fenway Graduation – Ananda',
+            location: 'Fenway Park, 4 Jersey St, Boston, MA 02215',
+            description: 'Northeastern University Fenway graduation. Gradzilla Palooza.'
+          }
+        ];
+        var ics = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Gradzilla Palooza//EN',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH'
+        ];
+        events.forEach(function (e) {
+          var startStr = formatIcsDateLocal(e.start[0], e.start[1], e.start[2], e.start[3], e.start[4]);
+          var endStr = formatIcsDateLocal(e.end[0], e.end[1], e.end[2], e.end[3], e.end[4]);
+          ics.push('BEGIN:VEVENT');
+          ics.push('UID:' + e.uid);
+          ics.push('DTSTAMP:' + formatIcsDateLocal(2026, 1, 1, 12, 0) + 'Z');
+          ics.push('DTSTART;TZID=' + tz + ':' + startStr);
+          ics.push('DTEND;TZID=' + tz + ':' + endStr);
+          ics.push('SUMMARY:' + escapeIcs(e.summary));
+          ics.push('LOCATION:' + escapeIcs(e.location));
+          ics.push('DESCRIPTION:' + escapeIcs(e.description));
+          ics.push('END:VEVENT');
+        });
+        ics.push('END:VCALENDAR');
+        var blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'gradzilla-boston-events.ics';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+    })();
+  </script>
+</body>
+</html>
