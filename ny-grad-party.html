@@ -43,11 +43,11 @@
     <section class="page-hero">
       <p class="breadcrumb"><a href="index.html">Home</a> / Parties / Grad Party in NY</p>
       <h1>Grad Party in NY</h1>
-      <p class="bday-tagline">Welcome to Ananda's Olympics where each side of her family will compete in a series of games.</p>
+      <p class="bday-tagline">Welcome to Ananda's Olympics!! 3 Families will compete in a series of games to win GOLD!</p>
 
       <div class="schedule-list">
         <div class="schedule-item">
-          <h3>Sports Theme Grad Party</h3>
+          <h3>Tournament Theme Grad Party</h3>
           <p class="schedule-date">May 31, 2026 at 1:00 PM</p>
           <p class="schedule-address">La Casa de Ananda<br>46 Parker Avenue, New City, NY 10956</p>
         </div>
@@ -57,19 +57,104 @@
       </div>
     </section>
     <section class="page-content">
-      <p>The NY Grad Party is your night in the city that never sleeps. Skyline views, top-tier vibes, and a room full of grads ready to celebrate. One night, one city, one unforgettable send-off.</p>
-      <p>Venue and date announcement coming soon. Get updates to secure your spot.</p>
+      <p>This is not your average grad party. To celebrate Ananda's academic triumph we shall host the first ever Ananda Olympics! Each side of family will go head to head in athletic and gaming events to see who is the superior family? There will be 3 teams for this event, each representing Ananda's 3 sides of family:</p>
+      <ul class="olympics-team-list">
+        <li><strong>Francises</strong> (Ananda's Father's Side)</li>
+        <li><strong>Smith-Rickards</strong> (Andrene's Father's Side)</li>
+        <li><strong>Parkers</strong> (Andrene's Mother's Side)</li>
+      </ul>
+      <p>Each team will work together for different games throughout the course of the party. Stay tuned on what events so you can strategize how to prepare. Each team has been assigned the following colors:</p>
+      <ul class="olympics-team-list">
+        <li>Black for Team Francis</li>
+        <li>Green for Team Smith-Rickard</li>
+        <li>Yellow for Team Parker</li>
+      </ul>
+      <p>For non-biological family, RSVP for a chance to spin the wheel and be assigned to a team. This is a kid and pet friendly event as there will be games for them as well.</p>
+      <p>If you are not part of either family, spin the wheel and you will be placed on a team.</p>
+      <p class="bday-btn-wrap" style="margin-top: 1.25rem;">
+        <button type="button" class="cta-hero" id="ny-grad-rsvp-btn" style="border: none; cursor: pointer; font-family: inherit;">RSVP</button>
+      </p>
       <a href="index.html" class="back-link">← Back to home</a>
     </section>
+    <div id="ny-grad-rsvp-modal" class="ny-grad-rsvp-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="ny-grad-rsvp-title">
+      <div class="ny-grad-rsvp-box" role="document">
+        <h2 id="ny-grad-rsvp-title">RSVP — Tournament Theme Grad Party</h2>
+        <form id="ny-grad-rsvp-form" class="ny-grad-rsvp-form">
+          <p class="ny-grad-rsvp-q"><label for="ny-rsvp-first">First name</label></p>
+          <input type="text" id="ny-rsvp-first" name="firstName" class="ny-grad-rsvp-input" required />
+          <p class="ny-grad-rsvp-q"><label for="ny-rsvp-last">Last name</label></p>
+          <input type="text" id="ny-rsvp-last" name="lastName" class="ny-grad-rsvp-input" required />
+          <p class="ny-grad-rsvp-q">Will you be attending?</p>
+          <div class="ny-grad-rsvp-radios" role="group" aria-labelledby="ny-rsvp-attend-label">
+            <span id="ny-rsvp-attend-label" class="visually-hidden">Yes, No, or Maybe</span>
+            <label class="ny-grad-rsvp-radio-label"><input type="radio" name="rsvp" value="yes" required /> Yes</label>
+            <label class="ny-grad-rsvp-radio-label"><input type="radio" name="rsvp" value="no" /> No</label>
+            <label class="ny-grad-rsvp-radio-label"><input type="radio" name="rsvp" value="maybe" /> Maybe</label>
+          </div>
+          <p class="ny-grad-rsvp-q" style="margin-top: 1rem;">Bringing a child or pet?</p>
+          <div class="ny-grad-rsvp-checks">
+            <label class="ny-grad-rsvp-check-label"><input type="checkbox" name="bringingChild" value="yes" /> Bringing a child</label>
+            <label class="ny-grad-rsvp-check-label"><input type="checkbox" name="bringingPet" value="yes" /> Bringing a pet</label>
+          </div>
+          <p class="ny-grad-rsvp-q"><label for="ny-rsvp-who">Who are you bringing? (names of guests, child, or pet)</label></p>
+          <input type="text" id="ny-rsvp-who" name="who" class="ny-grad-rsvp-input" placeholder="Optional" />
+          <p class="ny-grad-rsvp-q" style="margin-top: 1rem;">Which family are you?</p>
+          <div class="ny-grad-rsvp-radios" role="group" aria-labelledby="ny-rsvp-family-label">
+            <span id="ny-rsvp-family-label" class="visually-hidden">Francis, Smith-Rickards, Parker, or Friend</span>
+            <label class="ny-grad-rsvp-radio-label"><input type="radio" name="family" value="Francis" required /> Francis</label>
+            <label class="ny-grad-rsvp-radio-label"><input type="radio" name="family" value="Smith-Rickards" /> Smith-Rickards</label>
+            <label class="ny-grad-rsvp-radio-label"><input type="radio" name="family" value="Parker" /> Parker</label>
+            <label class="ny-grad-rsvp-radio-label"><input type="radio" name="family" value="Friend" /> Friend</label>
+          </div>
+          <div id="ny-grad-wheel-wrap" class="ny-grad-wheel-wrap" hidden>
+            <p class="ny-grad-rsvp-q">Spin to find your team!</p>
+            <div class="ny-grad-wheel-outer">
+              <div id="ny-grad-wheel" class="ny-grad-wheel" aria-hidden="true">
+                <div class="ny-grad-wheel-segment ny-grad-wheel-gold" data-team="Parker">Yellow</div>
+                <div class="ny-grad-wheel-segment ny-grad-wheel-green" data-team="Smith-Rickard">Green</div>
+                <div class="ny-grad-wheel-segment ny-grad-wheel-black" data-team="Francis">Black</div>
+              </div>
+            </div>
+            <p id="ny-grad-wheel-result" class="ny-grad-wheel-result"></p>
+          </div>
+          <p style="margin-top: 1.25rem;">
+            <button type="submit" class="cta-hero" id="ny-grad-rsvp-submit" style="border: none; cursor: pointer; font-family: inherit;">Submit</button>
+          </p>
+        </form>
+        <button type="button" class="ny-grad-rsvp-close" aria-label="Close">×</button>
+      </div>
+    </div>
+    <style>
+      .ny-grad-rsvp-overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(10, 10, 11, 0.88); padding: 1.5rem; }
+      .ny-grad-rsvp-overlay[hidden] { display: none !important; }
+      .ny-grad-rsvp-box { position: relative; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 16px; padding: 2rem; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); }
+      .ny-grad-rsvp-box h2 { font-family: "Reggae One", sans-serif; font-weight: 800; font-size: 1.35rem; margin: 0 0 1rem; color: var(--accent); }
+      .ny-grad-rsvp-q { margin: 0 0 0.35rem; font-size: 0.9375rem; color: #0a0a0b; }
+      .ny-grad-rsvp-input { width: 100%; padding: 0.5rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; margin-bottom: 0.75rem; box-sizing: border-box; }
+      .ny-grad-rsvp-radios, .ny-grad-rsvp-checks { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-bottom: 0.5rem; }
+      .ny-grad-rsvp-radio-label, .ny-grad-rsvp-check-label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-size: 0.9375rem; }
+      .ny-grad-rsvp-radio-label input, .ny-grad-rsvp-check-label input { margin: 0; }
+      .ny-grad-rsvp-close { position: absolute; top: 0.75rem; right: 0.75rem; width: 2rem; height: 2rem; border: none; background: transparent; font-size: 1.5rem; line-height: 1; cursor: pointer; color: #666; }
+      .ny-grad-rsvp-close:hover { color: #0a0a0b; }
+      .ny-grad-wheel-wrap { margin-top: 1rem; padding: 1rem; background: rgba(0,0,0,0.05); border-radius: 10px; text-align: center; }
+      .ny-grad-wheel-outer { width: 120px; height: 120px; margin: 0 auto 0.75rem; border-radius: 50%; overflow: hidden; }
+      .ny-grad-wheel { display: flex; width: 360px; height: 120px; margin-left: -120px; }
+      .ny-grad-wheel-segment { width: 120px; height: 100%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+      .ny-grad-wheel-gold { background: #E9D084; color: #1a1a1a; }
+      .ny-grad-wheel-green { background: #2d7d46; }
+      .ny-grad-wheel-black { background: #1a1a1a; }
+      .ny-grad-wheel-result { font-weight: 600; margin: 0; font-size: 1rem; }
+      .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    </style>
     <section class="ny-field-fits" aria-labelledby="ny-field-fits-heading">
       <h2 id="ny-field-fits-heading" class="field-fits-label">Team fits</h2>
       <div class="field-fits-grid">
-        <a class="field-fits-link" href="#" data-filename="img1-F.jpeg"><img src="/field-fits/img1-F.jpeg" alt="" /></a>
-        <a class="field-fits-link" href="#" data-filename="img2-F.jpeg"><img src="/field-fits/img2-F.jpeg" alt="" /></a>
-        <a class="field-fits-link" href="#" data-filename="img3-F.jpeg"><img src="/field-fits/img3-F.jpeg" alt="" /></a>
-        <a class="field-fits-link" href="#" data-filename="img1-M.jpeg"><img src="/field-fits/img1-M.jpeg" alt="" /></a>
-        <a class="field-fits-link" href="#" data-filename="img2-M.jpeg"><img src="/field-fits/img2-M.jpeg" alt="" /></a>
-        <a class="field-fits-link" href="#" data-filename="green-M.jpeg"><img src="/field-fits/green-M.jpeg" alt="" /></a>
+        <a class="field-fits-link" href="#" data-filename="black-F.jpg"><img src="/field-fits/black-F.jpg" alt="Black women's tee" /></a>
+        <a class="field-fits-link" href="#" data-filename="green-F.jpg"><img src="/field-fits/green-F.jpg" alt="Green women's tee" /></a>
+        <a class="field-fits-link" href="#" data-filename="yellow-F.jpg"><img src="/field-fits/yellow-F.jpg" alt="Yellow women's tee" /></a>
+        <a class="field-fits-link" href="#" data-filename="black-M.jpg"><img src="/field-fits/black-M.jpg" alt="Black men's tee" /></a>
+        <a class="field-fits-link" href="#" data-filename="green-M.jpg"><img src="/field-fits/green-M.jpg" alt="Green men's tee" /></a>
+        <a class="field-fits-link" href="#" data-filename="yellow-M.jpg"><img src="/field-fits/yellow-M.jpg" alt="Yellow men's tee" /></a>
       </div>
     </section>
   </main>
@@ -89,18 +174,14 @@
       };
       document.querySelectorAll('.field-fits-link').forEach(function (a) {
         var name = (a.getAttribute('data-filename') || '').toLowerCase();
-        if (name === 'green-m.jpeg') {
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener noreferrer');
+        if (name === 'green-m.jpg' || name === 'green-m.jpeg') {
           a.href = FIELD_FITS_LINKS['green-M'];
-          a.setAttribute('target', '_blank');
-          a.setAttribute('rel', 'noopener noreferrer');
-        } else if (name.endsWith('-f.jpeg')) {
+        } else if (name.endsWith('-f.jpg') || name.endsWith('-f.jpeg')) {
           a.href = FIELD_FITS_LINKS.F;
-          a.setAttribute('target', '_blank');
-          a.setAttribute('rel', 'noopener noreferrer');
-        } else if (name.endsWith('-m.jpeg')) {
+        } else if (name.endsWith('-m.jpg') || name.endsWith('-m.jpeg')) {
           a.href = FIELD_FITS_LINKS.M;
-          a.setAttribute('target', '_blank');
-          a.setAttribute('rel', 'noopener noreferrer');
         }
       });
     })();
@@ -130,7 +211,7 @@
             'DTSTAMP:' + formatIcsDateLocal(2026, 1, 1, 12, 0) + 'Z',
             'DTSTART;TZID=' + tz + ':' + formatIcsDateLocal(start[0], start[1], start[2], start[3], start[4]),
             'DTEND;TZID=' + tz + ':' + formatIcsDateLocal(end[0], end[1], end[2], end[3], end[4]),
-            'SUMMARY:' + escapeIcs('Sports Theme Grad Party – Ananda'),
+            'SUMMARY:' + escapeIcs('Tournament Theme Grad Party – Ananda'),
             'LOCATION:' + escapeIcs('La Casa de Ananda, 46 Parker Avenue, New City, NY 10956'),
             'DESCRIPTION:' + escapeIcs('Grad Party in NY. Gradzilla Palooza.'),
             'END:VEVENT',

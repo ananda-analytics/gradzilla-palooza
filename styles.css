@@ -763,6 +763,18 @@ button {
   margin: 0 0 1.25rem;
 }
 
+.page-content .olympics-team-list {
+  margin: 0 0 1.25rem 1.5rem;
+  padding: 0;
+  font-size: 1.125rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+.page-content .olympics-team-list li {
+  margin-bottom: 0.35rem;
+}
+
 .page-content .back-link {
   display: inline-flex;
   align-items: center;
@@ -952,6 +964,13 @@ button {
 .bday-coord-add-section:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.bday-coord-loading-msg {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin: 1.5rem 0;
+  text-align: center;
 }
 
 .bday-coord-offline-msg {

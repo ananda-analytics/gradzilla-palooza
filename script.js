@@ -109,6 +109,104 @@ function initGradweekRsvpModal() {
   }
 }
 
+function initNyGradPartyRsvpModal() {
+  var modal = document.getElementById('ny-grad-rsvp-modal');
+  var btn = document.getElementById('ny-grad-rsvp-btn');
+  var form = document.getElementById('ny-grad-rsvp-form');
+  var wheelWrap = document.getElementById('ny-grad-wheel-wrap');
+  var wheelResult = document.getElementById('ny-grad-wheel-result');
+  if (!btn || !modal) return;
+  var closeBtn = modal.querySelector('.ny-grad-rsvp-close');
+  function openModal(e) {
+    if (e) e.preventDefault();
+    if (wheelWrap) wheelWrap.setAttribute('hidden', '');
+    if (wheelResult) wheelResult.textContent = '';
+    modal.removeAttribute('hidden');
+  }
+  function closeModal() { modal.setAttribute('hidden', ''); }
+  btn.replaceWith(btn.cloneNode(true));
+  var newBtn = document.getElementById('ny-grad-rsvp-btn');
+  newBtn.addEventListener('click', openModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  if (form) {
+    form.onsubmit = null;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var firstName = (form.querySelector('input[name="firstName"]') || {}).value;
+      var lastName = (form.querySelector('input[name="lastName"]') || {}).value;
+      var rsvpEl = form.querySelector('input[name="rsvp"]:checked');
+      var rsvpResponse = rsvpEl ? rsvpEl.value : '';
+      var bringingChild = !!form.querySelector('input[name="bringingChild"]:checked');
+      var bringingPet = !!form.querySelector('input[name="bringingPet"]:checked');
+      var whoEl = form.querySelector('input[name="who"]');
+      var who = whoEl ? whoEl.value.trim() : '';
+      var familyEl = form.querySelector('input[name="family"]:checked');
+      var familySelection = familyEl ? familyEl.value : '';
+      if (!firstName || !lastName || !rsvpResponse || !familySelection) {
+        alert('Please fill in first name, last name, attendance, and family.');
+        return;
+      }
+      var userId = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_id') : '';
+      var phone = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_phone') : '';
+      if (!userId && !phone) {
+        alert('Please sign in first (refresh and complete the welcome form).');
+        return;
+      }
+      var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
+      var apiBase = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
+      var teams = ['Francis', 'Smith-Rickard', 'Parker'];
+      function doPost(team) {
+        var payload = {
+          firstName: firstName,
+          lastName: lastName,
+          rsvpResponse: rsvpResponse,
+          bringingChild: bringingChild,
+          bringingPet: bringingPet,
+          who: who,
+          familySelection: familySelection,
+          team: team,
+        };
+        if (userId) payload.userId = userId;
+        else payload.phone = phone;
+        fetch(apiBase + '/api/ny-grad-party-rsvp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            if (data && data.ok) {
+              alert('Thanks for RSVPing! Ananda will be in touch.');
+              closeModal();
+            } else {
+              alert((data && data.error) || 'Something went wrong. Try again.');
+            }
+          })
+          .catch(function () { alert('Network error. Try again.'); });
+      }
+      if (familySelection === 'Friend') {
+        if (!wheelWrap || !wheelResult) { doPost(teams[Math.floor(Math.random() * 3)]); return; }
+        wheelWrap.removeAttribute('hidden');
+        var chosenTeam = teams[Math.floor(Math.random() * 3)];
+        wheelResult.textContent = "You're on Team " + chosenTeam + "!";
+        var wheelEl = document.getElementById('ny-grad-wheel');
+        if (wheelEl) {
+          wheelEl.style.transition = 'transform 1.5s cubic-bezier(0.2, 0.8, 0.3, 1)';
+          var spins = 4 + Math.random() * 2;
+          var idx = teams.indexOf(chosenTeam);
+          var finalAngle = 360 * spins + (1 - idx) * 120;
+          wheelEl.style.transform = 'rotate(-' + finalAngle + 'deg)';
+        }
+        setTimeout(function () { doPost(chosenTeam); }, 1500);
+      } else {
+        var team = familySelection === 'Smith-Rickards' ? 'Smith-Rickard' : familySelection;
+        doPost(team);
+      }
+    });
+  }
+}
+
 // Plan checklists (Birthday Party, Photoshoots, NY Grad Party, Boston Trip, NEU) — works after full load and soft nav
 var BDAY_PLAN_DEFAULTS = {
   ambiance: [
@@ -183,6 +281,7 @@ function runPlanChecklistsForContainer(container) {
   if (!planPrefix) return;
   var apiConfig = getPlanTodoApiConfig();
   var defaults = PLAN_DEFAULTS[planPrefix] || {};
+  var loadInProgress = false;
 
   function ensureAccordions() {
     if (!apiConfig.apiBase) return Promise.resolve(null);
@@ -201,7 +300,7 @@ function runPlanChecklistsForContainer(container) {
 
   function fetchTodos() {
     if (!apiConfig.apiBase) return Promise.resolve({ ok: false, todos: [] });
-    return fetch(apiConfig.apiBase + '/api/plan-todos?planPrefix=' + encodeURIComponent(planPrefix), { cache: 'no-store' })
+    return fetch(apiConfig.apiBase + '/api/plan-todos?planPrefix=' + encodeURIComponent(planPrefix) + '&_=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); });
   }
 
@@ -360,16 +459,36 @@ function runPlanChecklistsForContainer(container) {
     addBtn.addEventListener('click', function () {
       var text = (prompt('New todo:') || '').trim();
       if (!text || !apiConfig.apiBase) return;
+      addBtn.disabled = true;
+      addBtn.textContent = 'Adding…';
       fetch(apiConfig.apiBase + '/api/plan-todos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ planPrefix: planPrefix, accordionId: accId, text: text, checked: false }),
-      }).then(function (r) { return r.json(); }).then(function (data) {
-        if (data && data.ok && data.todo) {
-          if (refreshAll) refreshAll();
-          else { currentTodos.push(data.todo); refreshList(); }
-        }
-      });
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.ok) {
+            if (refreshAll) {
+              refreshAll();
+            } else {
+              if (data.todo) currentTodos.push(data.todo);
+              refreshList();
+              addBtn.disabled = false;
+              addBtn.textContent = 'Add todo';
+            }
+          } else {
+            addBtn.disabled = false;
+            addBtn.textContent = 'Add todo';
+            alert((data && data.error) || 'Could not add todo. Try again.');
+          }
+        })
+        .catch(function (err) {
+          addBtn.disabled = false;
+          addBtn.textContent = 'Add todo';
+          console.error('Add todo failed:', err);
+          alert('Network error. Could not add todo. Try again.');
+        });
     });
 
     sectionActions.querySelector('.bday-coord-edit-section').addEventListener('click', function (e) {
@@ -441,6 +560,21 @@ function runPlanChecklistsForContainer(container) {
   }
 
   function loadAndRender() {
+    if (loadInProgress) return;
+    loadInProgress = true;
+    var staticClones = [];
+    var staticNodes = container.querySelectorAll('.bday-coord-accordion[data-section]');
+    if (staticNodes.length) {
+      staticClones = Array.from(staticNodes).map(function (el) { return el.cloneNode(true); });
+    }
+    container.innerHTML = '';
+    container.appendChild((function () {
+      var p = document.createElement('p');
+      p.className = 'bday-coord-loading-msg';
+      p.textContent = 'Loading plan…';
+      return p;
+    })());
+
     ensureAccordions()
       .then(function () { return fetchAccordions(); })
       .then(function (accData) {
@@ -460,30 +594,28 @@ function runPlanChecklistsForContainer(container) {
         });
       })
       .then(function (payload) {
+        loadInProgress = false;
         if (!payload) payload = { accordions: [], todos: [] };
         if (!payload.accordions || payload.accordions.length === 0) {
-          var staticAccordions = container.querySelectorAll('.bday-coord-accordion[data-section]');
-          if (staticAccordions.length) {
-            var clones = Array.from(staticAccordions).map(function (el) { return el.cloneNode(true); });
-            container.innerHTML = '';
-            clones.forEach(function (c) { container.appendChild(c); });
-            var addWrap = document.createElement('div');
-            addWrap.className = 'bday-coord-add-section-wrap';
-            addWrap.innerHTML = '<p class="bday-coord-offline-msg">Connect to the server to manage sections and todos.</p>';
-            container.appendChild(addWrap);
-          }
+          container.innerHTML = '';
+          staticClones.forEach(function (c) { container.appendChild(c); });
+          var addWrap = document.createElement('div');
+          addWrap.className = 'bday-coord-add-section-wrap';
+          addWrap.innerHTML = '<p class="bday-coord-offline-msg">Connect to the server to manage sections and todos.</p>';
+          container.appendChild(addWrap);
           return;
         }
         render(payload.accordions, payload.todos);
       })
       .catch(function (err) {
+        loadInProgress = false;
         console.error('Plan checklists load error:', err);
-        var staticAccordions = container.querySelectorAll('.bday-coord-accordion[data-section]');
-        if (staticAccordions.length) {
-          var clones = Array.from(staticAccordions).map(function (el) { return el.cloneNode(true); });
-          container.innerHTML = '';
-          clones.forEach(function (c) { container.appendChild(c); });
-        }
+        container.innerHTML = '';
+        staticClones.forEach(function (c) { container.appendChild(c); });
+        var addWrap = document.createElement('div');
+        addWrap.className = 'bday-coord-add-section-wrap';
+        addWrap.innerHTML = '<p class="bday-coord-offline-msg">Could not load plan. Check connection and try again.</p>';
+        container.appendChild(addWrap);
       });
   }
 
@@ -631,6 +763,7 @@ if (document.readyState === 'loading') {
     fireNyOlympicsEmojiFall();
     initBdayRsvpModal();
     initGradweekRsvpModal();
+    initNyGradPartyRsvpModal();
     initPlanChecklists();
   });
 } else {
@@ -639,6 +772,7 @@ if (document.readyState === 'loading') {
   fireNyOlympicsEmojiFall();
   initBdayRsvpModal();
   initGradweekRsvpModal();
+  initNyGradPartyRsvpModal();
   initPlanChecklists();
 }
 window.addEventListener('gradzilla-soft-nav-done', function (e) {
@@ -653,6 +787,7 @@ window.addEventListener('gradzilla-soft-nav-done', function (e) {
   }
   if (url.indexOf('ny-grad-party') !== -1 && url.indexOf('ny-grad-party-plan') === -1) {
     fireNyOlympicsEmojiFall();
+    initNyGradPartyRsvpModal();
   }
   initPlanChecklists();
 });

@@ -8,6 +8,7 @@ const PagePassword = require('./models/PagePassword');
 const PageUnlock = require('./models/PageUnlock');
 const BirthdayRsvp = require('./models/BirthdayRsvp');
 const GradweekRsvp = require('./models/GradweekRsvp');
+const NyGradPartyRsvp = require('./models/NyGradPartyRsvp');
 const NoPasswordClick = require('./models/NoPasswordClick');
 const PlanAccordion = require('./models/PlanAccordion');
 const PlanTodo = require('./models/PlanTodo');
@@ -249,6 +250,56 @@ app.post('/api/gradweek-rsvp', async (req, res) => {
   }
 });
 
+app.post('/api/ny-grad-party-rsvp', async (req, res) => {
+  try {
+    const { userId, phone, firstName, lastName, rsvpResponse, bringingChild, bringingPet, who, familySelection, team } = req.body || {};
+    const firstStr = firstName != null ? String(firstName).trim() : '';
+    const lastStr = lastName != null ? String(lastName).trim() : '';
+    if (!firstStr || !lastStr) {
+      return res.status(400).json({ ok: false, error: 'First name and last name are required' });
+    }
+    const rsvpStr = (rsvpResponse != null ? String(rsvpResponse).trim() : '').toLowerCase();
+    if (!['yes', 'no', 'maybe'].includes(rsvpStr)) {
+      return res.status(400).json({ ok: false, error: 'rsvpResponse must be yes, no, or maybe' });
+    }
+    const familyStr = (familySelection != null ? String(familySelection).trim() : '');
+    if (!['Francis', 'Smith-Rickards', 'Parker', 'Friend'].includes(familyStr)) {
+      return res.status(400).json({ ok: false, error: 'familySelection must be Francis, Smith-Rickards, Parker, or Friend' });
+    }
+    const teamStr = (team != null ? String(team).trim() : '');
+    if (!['Francis', 'Smith-Rickard', 'Parker'].includes(teamStr)) {
+      return res.status(400).json({ ok: false, error: 'team must be Francis, Smith-Rickard, or Parker' });
+    }
+    let contactId = null;
+    if (userId && typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {
+      contactId = userId;
+    }
+    if (!contactId && phone && typeof phone === 'string') {
+      const contact = await Contact.findOne({ phone: String(phone).trim() });
+      if (contact) contactId = contact._id.toString();
+    }
+    if (!contactId) {
+      return res.status(400).json({ ok: false, error: 'userId or phone required' });
+    }
+    await NyGradPartyRsvp.create({
+      userId: contactId,
+      firstName: firstStr,
+      lastName: lastStr,
+      rsvpResponse: rsvpStr,
+      bringingChild: Boolean(bringingChild),
+      bringingPet: Boolean(bringingPet),
+      who: who != null ? String(who).trim() : '',
+      familySelection: familyStr,
+      team: teamStr,
+      rsvpAt: new Date(),
+    });
+    return res.status(201).json({ ok: true });
+  } catch (err) {
+    console.error('NY Grad Party RSVP error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not save RSVP' });
+  }
+});
+
 async function resolveUserId(reqBody) {
   const { userId, phone } = reqBody || {};
   if (userId && typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {
@@ -400,7 +451,11 @@ app.post('/api/plan-todos', async (req, res) => {
       checked: Boolean(checked),
       order: todoOrder,
     });
-    return res.status(201).json({ ok: true, todo });
+    const todoObj = todo.toObject ? todo.toObject() : todo;
+    if (todoObj.accordionId && typeof todoObj.accordionId !== 'string') {
+      todoObj.accordionId = todoObj.accordionId.toString();
+    }
+    return res.status(201).json({ ok: true, todo: todoObj });
   } catch (err) {
     console.error('Plan todos POST error:', err);
     return res.status(500).json({ ok: false, error: 'Could not create todo' });
