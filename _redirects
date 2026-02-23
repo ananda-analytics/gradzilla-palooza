@@ -1,2 +1,3 @@
 /invite/*  /index.html  200
 /api/register  /.netlify/functions/register  200
+/api/check-page-password  /.netlify/functions/check-page-password  200

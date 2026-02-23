@@ -3,21 +3,12 @@
   var PAGE_ACCESS_PREFIX = 'gradzilla_page_';
   var USER_PHONE_KEY = 'gradzilla_user_phone';
 
-  var PAGE_PASSWORDS = {
-    'gradweek-boston.html': 'Husky Pride',
-    'grad-trip-zanzibar.html': 'We Going to Africa',
-    'birthday-party.html': 'Golden Girl Bashment',
-    'ny-grad-party.html': 'Let the Games Begin',
-    'ja-grad-party.html': 'Party Shot',
-    'inauguration.html': 'We Did It Joe',
-    'grad-photoshoot.html': 'Mind Your Business',
-    'birthday-photoshoot.html': 'Mind Your Business',
-    'party-coordination.html': 'Mind Your Business',
-    'trip-coordination.html': 'Mind Your Business',
-    'neu-requirements.html': 'Mind Your Business',
-    'grad-trip.html': 'We Going to Africa',
-    'logistics.html': 'Mind Your Business',
-  };
+  var PROTECTED_PAGE_IDS = [
+    'gradweek-boston.html', 'grad-trip-zanzibar.html', 'birthday-party.html',
+    'ny-grad-party.html', 'ja-grad-party.html', 'inauguration.html',
+    'grad-photoshoot.html', 'birthday-photoshoot.html', 'party-coordination.html',
+    'trip-coordination.html', 'neu-requirements.html', 'grad-trip.html', 'logistics.html',
+  ];
 
   var EVENT_PAGE_KEYS = {
     'birthday-party.html': 'invitedToBirthday',
@@ -93,7 +84,12 @@
     }
   }
 
-  function showPasswordModal(pageKey, password) {
+  function getApiBase() {
+    var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) || '';
+    return (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
+  }
+
+  function showPasswordModal(pageKey) {
     var existing = document.getElementById('gradzilla-password-overlay');
     if (existing) existing.remove();
 
@@ -118,16 +114,36 @@
     var btn = document.getElementById(uid + '-unlock');
     var wrongEl = document.getElementById(uid + '-wrong');
     var noPasswordBtn = document.getElementById(uid + '-no-pw');
+
     function submit() {
       var value = (input && input.value) ? input.value.trim() : '';
-      if (value === password) {
-        setPageAccess(pageKey);
-        overlay.remove();
-        document.body.style.overflow = '';
-      } else {
-        if (wrongEl) wrongEl.style.display = '';
-        if (input) input.value = '';
-      }
+      if (!value) return;
+      if (btn) btn.disabled = true;
+      if (wrongEl) wrongEl.style.display = 'none';
+      fetch(getApiBase() + '/api/check-page-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pageId: pageKey, password: value }),
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.ok) {
+            setPageAccess(pageKey);
+            overlay.remove();
+            document.body.style.overflow = '';
+          } else {
+            if (wrongEl) wrongEl.style.display = '';
+            if (input) input.value = '';
+          }
+        })
+        .catch(function () {
+          if (wrongEl) wrongEl.style.display = '';
+          if (wrongEl) wrongEl.textContent = 'Something went wrong. Try again.';
+          if (input) input.value = '';
+        })
+        .finally(function () {
+          if (btn) btn.disabled = false;
+        });
     }
     if (btn) btn.addEventListener('click', submit);
     if (noPasswordBtn) {
@@ -189,15 +205,15 @@
 
     if (hasPageAccess(pageKey)) return Promise.resolve(true);
 
-    var password = PAGE_PASSWORDS[pageKey];
+    var isProtectedPage = PROTECTED_PAGE_IDS.indexOf(pageKey) !== -1;
 
     return checkInvited(pageKey).then(function (isInvited) {
       if (isInvited === true) {
         setPageAccess(pageKey);
         return true;
       }
-      if (password) {
-        showPasswordModal(pageKey, password);
+      if (isProtectedPage) {
+        showPasswordModal(pageKey);
         return false;
       }
       if (isInvited === false) {

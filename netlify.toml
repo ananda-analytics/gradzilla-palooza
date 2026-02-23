@@ -17,3 +17,9 @@
   from = "/api/register"
   to = "/.netlify/functions/register"
   status = 200
+
+# Route /api/check-page-password to MongoDB-backed function
+[[redirects]]
+  from = "/api/check-page-password"
+  to = "/.netlify/functions/check-page-password"
+  status = 200
