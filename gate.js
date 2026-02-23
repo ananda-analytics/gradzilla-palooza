@@ -70,6 +70,7 @@
     }
     overlay.setAttribute('hidden', '');
     document.body.style.overflow = '';
+    window.scrollTo(0, 0);
   }
 
   form.addEventListener('submit', function (e) {
