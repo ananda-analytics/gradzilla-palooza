@@ -191,32 +191,43 @@
     if (noPasswordBtn) {
       noPasswordBtn.addEventListener('click', function () {
         recordNoPasswordClick(pageKey);
-        var homeUrl = window.location.origin + '/';
-        var main = document.querySelector('main');
-        var footer = document.querySelector('.site-footer');
-        overlay.remove();
-        document.body.style.overflow = '';
-        if (main && footer) {
-          fetch(homeUrl, { headers: { 'Accept': 'text/html' } })
-            .then(function (res) { return res.text(); })
-            .then(function (html) {
-              var parser = new DOMParser();
-              var doc = parser.parseFromString(html, 'text/html');
-              var newTitle = doc.querySelector('title');
-              var newMain = doc.querySelector('main');
-              var newFooter = doc.querySelector('.site-footer');
-              if (newTitle && newTitle.textContent) document.title = newTitle.textContent;
-              if (newMain) main.innerHTML = newMain.innerHTML;
-              if (newFooter) footer.innerHTML = newFooter.innerHTML;
-              history.pushState({ softNav: true }, '', homeUrl);
-              window.scrollTo(0, 0);
-              window.dispatchEvent(new CustomEvent('gradzilla-soft-nav-done', { detail: { url: homeUrl } }));
-            })
-            .catch(function () {
-              window.location.href = homeUrl;
+        var box = overlay.querySelector('.gradzilla-password-box');
+        if (box) {
+          box.innerHTML =
+            '<p class="gradzilla-access-msg gradzilla-password-msg">Ananda has been informed that you are interested in this event and will reach out to you with the password!</p>' +
+            '<button type="button" id="' + uid + '-no-pw-ok">OK</button>';
+          var okBtn = document.getElementById(uid + '-no-pw-ok');
+          if (okBtn) {
+            okBtn.addEventListener('click', function () {
+              var homeUrl = window.location.origin + '/';
+              var main = document.querySelector('main');
+              var footer = document.querySelector('.site-footer');
+              overlay.remove();
+              document.body.style.overflow = '';
+              if (main && footer) {
+                fetch(homeUrl, { headers: { 'Accept': 'text/html' } })
+                  .then(function (res) { return res.text(); })
+                  .then(function (html) {
+                    var parser = new DOMParser();
+                    var doc = parser.parseFromString(html, 'text/html');
+                    var newTitle = doc.querySelector('title');
+                    var newMain = doc.querySelector('main');
+                    var newFooter = doc.querySelector('.site-footer');
+                    if (newTitle && newTitle.textContent) document.title = newTitle.textContent;
+                    if (newMain) main.innerHTML = newMain.innerHTML;
+                    if (newFooter) footer.innerHTML = newFooter.innerHTML;
+                    history.pushState({ softNav: true }, '', homeUrl);
+                    window.scrollTo(0, 0);
+                    window.dispatchEvent(new CustomEvent('gradzilla-soft-nav-done', { detail: { url: homeUrl } }));
+                  })
+                  .catch(function () {
+                    window.location.href = homeUrl;
+                  });
+              } else {
+                window.location.href = homeUrl;
+              }
             });
-        } else {
-          window.location.href = homeUrl;
+          }
         }
       });
     }
