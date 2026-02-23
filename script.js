@@ -100,9 +100,8 @@ var PLAN_DEFAULTS = {
   gradzilla_bday_plan: BDAY_PLAN_DEFAULTS,
   gradzilla_photoshoots: { 'grad-photoshoot': [], 'birthday-photoshoot': [] },
   gradzilla_ny_grad_party: {},
-  gradzilla_boston_trip: {},
-  gradzilla_neu_requirements: {
-    graduation: [
+  gradzilla_boston_trip: {
+    'neu-requirements': [
       'Order a cap and gown',
       'Register to graduate',
       'Apply to speak at commencement',
