@@ -70,7 +70,7 @@ exports.handler = async (event) => {
     await client.connect();
     const db = client.db('gradzilla-palooza');
     const collection = db.collection('contacts');
-    await collection.insertOne({
+    const result = await collection.insertOne({
       firstName,
       lastName,
       phone,
@@ -84,11 +84,14 @@ exports.handler = async (event) => {
       invitedToZanzibar: invites.invitedToZanzibar,
       invitedToInauguration: invites.invitedToInauguration,
     });
-    return json({ ok: true, invites }, 201);
+    const userId = result.insertedId ? result.insertedId.toString() : undefined;
+    return json({ ok: true, userId, invites }, 201);
   } catch (err) {
     console.error('MongoDB error:', err);
     if (err.code === 11000) {
-      return json({ ok: true, invites }, 200);
+      const existing = await collection.findOne({ phone });
+      const userId = existing && existing._id ? existing._id.toString() : undefined;
+      return json({ ok: true, userId, invites }, 200);
     }
     const errorMsg =
       'Could not save. In Netlify, set MONGODB_URI. In MongoDB Atlas, open Network Access and add 0.0.0.0/0 (Allow from anywhere), then redeploy.';

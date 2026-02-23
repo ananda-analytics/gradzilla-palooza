@@ -23,3 +23,21 @@
   from = "/api/check-page-password"
   to = "/.netlify/functions/check-page-password"
   status = 200
+
+# Route /api/record-page-unlock to record when a user unlocks a page
+[[redirects]]
+  from = "/api/record-page-unlock"
+  to = "/.netlify/functions/record-page-unlock"
+  status = 200
+
+# Route /api/birthday-rsvp to store RSVP (userId, event, plusOnes, rsvpAt)
+[[redirects]]
+  from = "/api/birthday-rsvp"
+  to = "/.netlify/functions/birthday-rsvp"
+  status = 200
+
+# Route /api/record-no-password when user clicks "I don't know the password"
+[[redirects]]
+  from = "/api/record-no-password"
+  to = "/.netlify/functions/record-no-password"
+  status = 200

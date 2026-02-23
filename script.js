@@ -8,7 +8,7 @@ function fireBirthdayConfetti() {
   if (typeof confetti !== 'function') return;
   var golds = ['#FFD700', '#FFC700', '#FFDF00', '#DAA520', '#B8860B', '#F0E68C', '#E9D084', '#C5B358', '#CFB53B'];
   var count = 0;
-  var maxBursts = 12;
+  var maxBursts = 6;
   var interval = 380;
   function burst() {
     confetti({

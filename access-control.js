@@ -36,11 +36,46 @@
     }
   }
 
+  var USER_ID_KEY = 'gradzilla_user_id';
+
   function setPageAccess(pageKey) {
     try {
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem(PAGE_ACCESS_PREFIX + pageKey, '1');
       }
+    } catch (e) {}
+  }
+
+  function recordPageUnlock(pageKey) {
+    try {
+      var userId = typeof localStorage !== 'undefined' ? localStorage.getItem(USER_ID_KEY) : '';
+      var phone = typeof localStorage !== 'undefined' ? localStorage.getItem(USER_PHONE_KEY) : '';
+      if (!userId && !phone) return;
+      var base = getApiBase();
+      var body = { pageId: pageKey };
+      if (userId) body.userId = userId;
+      else body.phone = phone;
+      fetch(base + '/api/record-page-unlock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function recordNoPasswordClick(pageKey) {
+    try {
+      var base = getApiBase();
+      var body = { pageId: pageKey };
+      var userId = typeof localStorage !== 'undefined' ? localStorage.getItem(USER_ID_KEY) : '';
+      var phone = typeof localStorage !== 'undefined' ? localStorage.getItem(USER_PHONE_KEY) : '';
+      if (userId) body.userId = userId;
+      else if (phone) body.phone = phone;
+      fetch(base + '/api/record-no-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }).catch(function () {});
     } catch (e) {}
   }
 
@@ -129,6 +164,7 @@
         .then(function (data) {
           if (data && data.ok) {
             setPageAccess(pageKey);
+            recordPageUnlock(pageKey);
             overlay.remove();
             document.body.style.overflow = '';
           } else {
@@ -148,6 +184,7 @@
     if (btn) btn.addEventListener('click', submit);
     if (noPasswordBtn) {
       noPasswordBtn.addEventListener('click', function () {
+        recordNoPasswordClick(pageKey);
         var homeUrl = window.location.origin + '/';
         var main = document.querySelector('main');
         var footer = document.querySelector('.site-footer');
@@ -210,6 +247,7 @@
     return checkInvited(pageKey).then(function (isInvited) {
       if (isInvited === true) {
         setPageAccess(pageKey);
+        recordPageUnlock(pageKey);
         return true;
       }
       if (isProtectedPage) {

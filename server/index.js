@@ -5,6 +5,9 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 const Contact = require('./models/Contact');
 const PagePassword = require('./models/PagePassword');
+const PageUnlock = require('./models/PageUnlock');
+const BirthdayRsvp = require('./models/BirthdayRsvp');
+const NoPasswordClick = require('./models/NoPasswordClick');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -56,11 +59,16 @@ app.post('/api/register', async (req, res) => {
       ...invites,
     });
     await contact.save();
-    res.status(201).json({ ok: true, invites });
+    res.status(201).json({ ok: true, userId: contact._id.toString(), invites });
   } catch (err) {
     console.error(err);
     if (err.code === 11000) {
-      return res.status(200).json({ ok: true, invites: parseInviteCode((req.body || {}).inviteCode) });
+      const existing = await Contact.findOne({ phone: String((req.body || {}).phone).trim() });
+      return res.status(200).json({
+        ok: true,
+        userId: existing ? existing._id.toString() : undefined,
+        invites: parseInviteCode((req.body || {}).inviteCode),
+      });
     }
     res.status(500).json({ ok: false, error: 'Could not save. Try again.' });
   }
@@ -126,6 +134,98 @@ app.post('/api/check-page-password', async (req, res) => {
   } catch (err) {
     console.error('Check page password error:', err);
     res.json({ ok: false });
+  }
+});
+
+app.post('/api/record-page-unlock', async (req, res) => {
+  try {
+    const { userId, phone, pageId } = req.body || {};
+    const pageIdStr = pageId != null ? String(pageId).trim() : '';
+    if (!pageIdStr) {
+      return res.status(400).json({ ok: false, error: 'pageId is required' });
+    }
+    let contactId = null;
+    if (userId && typeof userId === 'string') {
+      if (mongoose.Types.ObjectId.isValid(userId)) contactId = userId;
+    }
+    if (!contactId && phone && typeof phone === 'string') {
+      const contact = await Contact.findOne({ phone: String(phone).trim() });
+      if (contact) contactId = contact._id.toString();
+    }
+    if (!contactId) {
+      return res.status(400).json({ ok: false, error: 'userId or phone required to identify user' });
+    }
+    await PageUnlock.create({
+      userId: contactId,
+      pageId: pageIdStr,
+      unlockedAt: new Date(),
+    });
+    return res.status(201).json({ ok: true });
+  } catch (err) {
+    console.error('Record page unlock error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not record unlock' });
+  }
+});
+
+app.post('/api/birthday-rsvp', async (req, res) => {
+  try {
+    const { userId, phone, plusOnes, event } = req.body || {};
+    const plusOnesStr = plusOnes != null ? String(plusOnes).trim().toLowerCase() : '';
+    if (!['yes', 'no', 'maybe'].includes(plusOnesStr)) {
+      return res.status(400).json({ ok: false, error: 'plusOnes must be yes, no, or maybe' });
+    }
+    const eventStr = event != null ? String(event).trim() : '';
+    if (!eventStr) {
+      return res.status(400).json({ ok: false, error: 'event is required' });
+    }
+    let contactId = null;
+    if (userId && typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {
+      contactId = userId;
+    }
+    if (!contactId && phone && typeof phone === 'string') {
+      const contact = await Contact.findOne({ phone: String(phone).trim() });
+      if (contact) contactId = contact._id.toString();
+    }
+    if (!contactId) {
+      return res.status(400).json({ ok: false, error: 'userId or phone required' });
+    }
+    await BirthdayRsvp.create({
+      userId: contactId,
+      event: eventStr,
+      plusOnes: plusOnesStr,
+      rsvpAt: new Date(),
+    });
+    return res.status(201).json({ ok: true });
+  } catch (err) {
+    console.error('Birthday RSVP error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not save RSVP' });
+  }
+});
+
+app.post('/api/record-no-password', async (req, res) => {
+  try {
+    const { userId, phone, pageId } = req.body || {};
+    const pageIdStr = pageId != null ? String(pageId).trim() : '';
+    if (!pageIdStr) {
+      return res.status(400).json({ ok: false, error: 'pageId is required' });
+    }
+    let contactId = null;
+    if (userId && typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {
+      contactId = userId;
+    }
+    if (!contactId && phone && typeof phone === 'string') {
+      const contact = await Contact.findOne({ phone: String(phone).trim() });
+      if (contact) contactId = contact._id.toString();
+    }
+    await NoPasswordClick.create({
+      userId: contactId || undefined,
+      pageId: pageIdStr,
+      clickedAt: new Date(),
+    });
+    return res.status(201).json({ ok: true });
+  } catch (err) {
+    console.error('Record no-password click error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not record' });
   }
 });
 

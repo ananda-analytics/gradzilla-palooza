@@ -357,7 +357,7 @@ button {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 6rem 2rem 4rem;
+  padding: 6rem 2rem 2rem;
   background:
     radial-gradient(ellipse 80% 50% at 50% 0%, var(--accent-soft) 0%, transparent 50%),
     var(--bg);
@@ -539,7 +539,7 @@ button {
 
 /* Section: Events */
 .section-events {
-  padding: 5rem 2rem;
+  padding: 2rem 2rem 5rem;
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -550,7 +550,12 @@ button {
   font-size: clamp(1.75rem, 3vw, 2.25rem);
   letter-spacing: -0.02em;
   margin: 0 0 2.5rem;
+}
+
+.section-events .section-title {
+  font-family: "Reggae One", sans-serif;
   text-align: center;
+  color: #DC161D;
 }
 
 .event-grid {
@@ -798,6 +803,10 @@ button {
 /* Birthday party page: gold heading + floating photos in margins */
 .birthday-party-page .page-hero h1 {
   color: #DC161D;
+}
+
+.bday-tagline {
+  font-family: "Monotype Corsiva", "Apple Chancery", cursive;
 }
 
 .birthday-party-page .page-hero,

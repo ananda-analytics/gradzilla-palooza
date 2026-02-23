@@ -1,5 +1,6 @@
 (function () {
   var STORAGE_KEY = 'gradzilla_contact_done';
+  var USER_ID_KEY = 'gradzilla_user_id';
   var INVITE_CODES_KEY = 'gradzilla_invite_codes';
   var USER_INVITES_KEY = 'gradzilla_user_invites';
   var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) || '';
@@ -55,6 +56,25 @@
   runWhenReady(function () {
     parseInviteFromUrl();
   });
+
+  function getCurrentPageId() {
+    var path = typeof window !== 'undefined' && window.location && window.location.pathname ? window.location.pathname : '';
+    var normalized = path.replace(/\/$/, '') || '/';
+    var page = normalized.split('/').pop() || '';
+    if (page === '' || page === '/') return 'index.html';
+    return page.indexOf('.html') !== -1 ? page : page + '.html';
+  }
+
+  function recordPageUnlock(userId, phone) {
+    var base = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
+    if (base === '{{GRADZILLA_API_URL}}' || base === '') base = '';
+    var url = base + '/api/record-page-unlock';
+    var body = { pageId: getCurrentPageId() };
+    if (userId) body.userId = userId;
+    else if (phone) body.phone = phone;
+    else return;
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(function () {});
+  }
 
   if (typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEY) === '1') {
     var codeFromUrl = parseInviteFromUrl();
@@ -179,6 +199,7 @@
           if (res.ok && data && data.ok) {
             if (typeof localStorage !== 'undefined') {
               localStorage.setItem('gradzilla_user_phone', payload.phone);
+              if (data.userId) localStorage.setItem(USER_ID_KEY, data.userId);
             }
             var invites = (data && data.invites) != null ? data.invites : parseInviteCode(inviteCodeFromStorage);
             if (typeof localStorage !== 'undefined') {
@@ -186,6 +207,7 @@
                 localStorage.setItem(USER_INVITES_KEY, JSON.stringify(invites));
               } catch (ignored) {}
             }
+            recordPageUnlock(data.userId || null, payload.phone);
             hideGate();
           } else {
             errorEl.textContent = (data && data.error) || 'Something went wrong. Try again.';

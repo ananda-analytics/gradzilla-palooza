@@ -53,10 +53,10 @@
     <section class="page-hero">
       <p class="breadcrumb"><a href="index.html">Home</a> / Parties / 24th Birthday Party</p>
       <h1>24th Birthday Party</h1>
-      <p>Let's celebrate the diamond of the season...it is her birthstone after all</p>
+      <p class="bday-tagline">Let's celebrate the diamond of the season...it is her birthstone after all</p>
     </section>
     <section class="page-content">
-      <p>As our diamond turns 24, she officially enters her <span style="color: #E8D083;">GOLDEN YEAR</span>. Pop out in your best gold fit. Accessories. Statement pieces. Gold chains. Everyone is expected to wear some form of gold...the more the merrier. 24 karat magic in the air!</p>
+      <p>As our diamond turns 24, she officially enters her <strong><span style="color: #E8D083;">GOLDEN YEAR</span></strong>. Pop out in your best gold fit. Accessories. Statement pieces. All of it. Everyone is expected to wear some form of gold...the more the merrier. 24 karat magic in the air!</p>
       <p>RSVP to secure your spot or let Ananda know you can't make it!</p>
       <p class="bday-btn-wrap" style="margin-top: 1.25rem;">
         <button type="button" class="cta-hero" id="bday-rsvp-btn" style="border: none; cursor: pointer; font-family: inherit;">RSVP</button>
@@ -189,8 +189,38 @@
       if (form) form.addEventListener('submit', function (e) {
         e.preventDefault();
         var plusOnes = (form.querySelector('input[name="plus-ones"]:checked') || {}).value;
-        if (plusOnes) { alert('Thanks for RSVPing! Ananda will be in touch.'); closeModal(); }
-        else { alert('Please choose Yes, No, or Maybe for the plus ones question.'); }
+        if (!plusOnes) {
+          alert('Please choose Yes, No, or Maybe for the plus ones question.');
+          return;
+        }
+        var userId = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_id') : '';
+        var phone = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_phone') : '';
+        if (!userId && !phone) {
+          alert('Please sign in first (refresh and complete the welcome form).');
+          return;
+        }
+        var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
+        var apiBase = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
+        var payload = { plusOnes: plusOnes, event: '24th Birthday Party' };
+        if (userId) payload.userId = userId;
+        else payload.phone = phone;
+        fetch(apiBase + '/api/birthday-rsvp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            if (data && data.ok) {
+              alert('Thanks for RSVPing! Ananda will be in touch.');
+              closeModal();
+            } else {
+              alert((data && data.error) || 'Something went wrong. Try again.');
+            }
+          })
+          .catch(function () {
+            alert('Network error. Try again.');
+          });
       });
     })();
   </script>
