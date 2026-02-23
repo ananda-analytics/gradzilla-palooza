@@ -61,15 +61,15 @@
           <p class="schedule-date">April 29, 2026 at 9:00 AM</p>
           <p class="schedule-address">Fenway Park<br>4 Jersey St, Boston, MA 02215</p>
         </div>
-        <p style="margin-top: 1.25rem; margin-bottom: 0;">
+        <p class="bday-add-to-cal-wrap" style="margin-top: 1.25rem; margin-bottom: 0;">
           <button type="button" class="cta-hero" id="gradweek-add-to-calendar" style="border: none; cursor: pointer; font-family: inherit;">Add all events to calendar</button>
-          <a href="#" id="gradweek-google-calendar" class="bday-calendar-link" target="_blank" rel="noopener noreferrer" style="margin-left: 0.75rem;">Add to Google Calendar</a>
+          <a href="#" id="gradweek-google-calendar" class="bday-calendar-link" target="_blank" rel="noopener noreferrer">Add to Google Calendar</a>
         </p>
       </div>
     </section>
     <section class="page-content gradweek-content">
-      <p>Northeastern University will be hosting graduations from April 26 to Apr 29, 2026. The dates for Ananda's ceremonies are above. Andrene and Ananda are currently coordinating lodging as well as the itinerary and aim to <span style="font-weight: bold; color: red;">finalize plans by Mar 2</span>. <br>RSVP to secure your spot, even if it's a maybe!</p>
-      <p class="bday-btn-wrap" style="margin-top: 1.25rem;">
+      <p class="gradweek-intro-text">Northeastern University will be hosting graduations from April 26 to Apr 29, 2026. The dates for Ananda's ceremonies are above. Andrene and Ananda are currently coordinating lodging as well as the itinerary and aim to <span style="font-weight: bold; color: red;">finalize plans by Mar 2</span>. <br><br>RSVP to secure your spot, even if it's a maybe!</p>
+      <p class="bday-btn-wrap gradweek-rsvp-btn-wrap" style="margin-top: 1.25rem;">
         <button type="button" class="cta-hero" id="gradweek-join-cta" style="border: none; cursor: pointer; font-family: inherit;">RSVP</button>
       </p>
       <a href="index.html" class="back-link" style="display: inline-block; margin-top: 2rem;">← Back to home</a>
@@ -78,11 +78,11 @@
 
   <div id="gradweek-rsvp-modal" class="gradweek-rsvp-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="gradweek-rsvp-title">
     <div class="gradweek-rsvp-box" role="document">
-      <h2 id="gradweek-rsvp-title">Count me in</h2>
-      <p class="gradweek-rsvp-q">What dates are you interested in being in Boston? (Apr 25 – May 1)</p>
+      <h2 id="gradweek-rsvp-title">RSVP</h2>
       <form id="gradweek-rsvp-form" class="gradweek-rsvp-form">
+        <p class="gradweek-rsvp-q">Which dates are you interested in being in Boston for?</p>
         <div class="gradweek-rsvp-dates" role="group" aria-labelledby="gradweek-rsvp-dates-label">
-          <span id="gradweek-rsvp-dates-label" class="visually-hidden">Select dates</span>
+          <span id="gradweek-rsvp-dates-label" class="visually-hidden">Select dates (Apr 25 – May 1)</span>
           <label class="gradweek-rsvp-check-label"><input type="checkbox" name="dates" value="Apr 25" /> Apr 25</label>
           <label class="gradweek-rsvp-check-label"><input type="checkbox" name="dates" value="Apr 26" /> Apr 26</label>
           <label class="gradweek-rsvp-check-label"><input type="checkbox" name="dates" value="Apr 27" /> Apr 27</label>
@@ -90,6 +90,13 @@
           <label class="gradweek-rsvp-check-label"><input type="checkbox" name="dates" value="Apr 29" /> Apr 29</label>
           <label class="gradweek-rsvp-check-label"><input type="checkbox" name="dates" value="Apr 30" /> Apr 30</label>
           <label class="gradweek-rsvp-check-label"><input type="checkbox" name="dates" value="May 1" /> May 1</label>
+        </div>
+        <p class="gradweek-rsvp-q" style="margin-top: 1rem;">Are you able to attend?</p>
+        <div class="gradweek-rsvp-radios" role="group" aria-labelledby="gradweek-rsvp-attendance-label">
+          <span id="gradweek-rsvp-attendance-label" class="visually-hidden">Attendance</span>
+          <label class="gradweek-rsvp-radio-label"><input type="radio" name="attendance" value="yes" required /> Yes</label>
+          <label class="gradweek-rsvp-radio-label"><input type="radio" name="attendance" value="no" /> No</label>
+          <label class="gradweek-rsvp-radio-label"><input type="radio" name="attendance" value="maybe" /> Maybe</label>
         </div>
         <p style="margin-top: 1.25rem;">
           <button type="submit" class="cta-hero" style="border: none; cursor: pointer; font-family: inherit;">Submit</button>
@@ -130,6 +137,9 @@
     .gradweek-rsvp-dates { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
     .gradweek-rsvp-check-label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-size: 1rem; }
     .gradweek-rsvp-check-label input { margin: 0; }
+    .gradweek-rsvp-radios { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
+    .gradweek-rsvp-radio-label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-size: 1rem; }
+    .gradweek-rsvp-radio-label input { margin: 0; }
     .gradweek-rsvp-close {
       position: absolute;
       top: 0.75rem;

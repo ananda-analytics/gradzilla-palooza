@@ -553,6 +553,14 @@ button {
   text-align: center;
 }
 
+/* Add to calendar: button on top, "Add to Google Calendar" link directly under, center aligned (Birthday, Gradweek Boston, NY Grad Party) */
+.bday-add-to-cal-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .bday-calendar-link {
   font-size: 0.9375rem;
   color: var(--accent);
@@ -1145,7 +1153,15 @@ button {
   text-align: center;
 }
 
+.gradweek-boston-page .gradweek-content .gradweek-intro-text {
+  text-align: center;
+}
+
 .gradweek-boston-page .gradweek-content p:has(#gradweek-join-cta) {
+  text-align: center;
+}
+
+.gradweek-rsvp-btn-wrap {
   text-align: center;
 }
 

@@ -53,6 +53,7 @@
         </div>
         <p class="bday-btn-wrap bday-add-to-cal-wrap" style="margin-top: 1rem;">
           <button type="button" class="cta-hero cta-hero-sm" id="ny-grad-add-to-calendar" style="border: none; cursor: pointer; font-family: inherit;">Add to calendar</button>
+          <a href="#" id="ny-grad-google-calendar" class="bday-calendar-link" target="_blank" rel="noopener noreferrer">Add to Google Calendar</a>
         </p>
       </div>
     </section>
@@ -193,6 +194,13 @@
       }
       function formatIcsDateLocal(y, m, d, h, min) {
         return y + String(m).padStart(2, '0') + String(d).padStart(2, '0') + 'T' + String(h).padStart(2, '0') + String(min).padStart(2, '0') + '00';
+      }
+      var gcalLink = document.getElementById('ny-grad-google-calendar');
+      if (gcalLink) {
+        var title = encodeURIComponent('Tournament Theme Grad Party – Ananda');
+        var location = encodeURIComponent('La Casa de Ananda, 46 Parker Avenue, New City, NY 10956');
+        var details = encodeURIComponent('Grad Party in NY. Gradzilla Palooza.');
+        gcalLink.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=20260531T170000Z/20260531T220000Z&details=' + details + '&location=' + location;
       }
       var btn = document.getElementById('ny-grad-add-to-calendar');
       if (btn) {

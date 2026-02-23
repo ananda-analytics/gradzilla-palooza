@@ -30,7 +30,7 @@
   to = "/.netlify/functions/record-page-unlock"
   status = 200
 
-# Route /api/birthday-rsvp to store RSVP (userId, event, plusOnes, rsvpAt)
+# Route /api/birthday-rsvp to store RSVP (userId, attendance, plusOnesInterest, plusOnesCount, rsvpAt)
 [[redirects]]
   from = "/api/birthday-rsvp"
   to = "/.netlify/functions/birthday-rsvp"

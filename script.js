@@ -15,13 +15,41 @@ function initBdayRsvpModal() {
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
   if (form) {
+    var countWrap = document.getElementById('bday-rsvp-plus-ones-count-wrap');
+    var countInput = document.getElementById('bday-rsvp-plus-ones-count');
+    var interestRadios = form.querySelectorAll('input[name="plus-ones-interest"]');
+    function togglePlusOnesCount() {
+      var interest = (form.querySelector('input[name="plus-ones-interest"]:checked') || {}).value;
+      if (countWrap) countWrap.hidden = interest !== 'yes';
+      if (interest === 'no' && countInput) countInput.value = '0';
+    }
+    interestRadios.forEach(function (r) {
+      r.addEventListener('change', togglePlusOnesCount);
+    });
+    togglePlusOnesCount();
+    var stepBtns = form.querySelectorAll('.bday-rsvp-step');
+    if (countInput && stepBtns.length >= 2) {
+      stepBtns[0].addEventListener('click', function () {
+        var n = parseInt(countInput.value, 10) || 0;
+        countInput.value = Math.max(0, n - 1);
+      });
+      stepBtns[1].addEventListener('click', function () {
+        var n = parseInt(countInput.value, 10) || 0;
+        countInput.value = n + 1;
+      });
+    }
     form.onsubmit = null;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var plusOnes = (form.querySelector('input[name="plus-ones"]:checked') || {}).value;
-      if (!plusOnes) {
-        alert('Please choose Yes, No, or Maybe for the plus ones question.');
+      var attendance = (form.querySelector('input[name="attendance"]:checked') || {}).value;
+      var plusOnesInterest = (form.querySelector('input[name="plus-ones-interest"]:checked') || {}).value;
+      if (!attendance || !plusOnesInterest) {
+        alert('Please answer both questions.');
         return;
+      }
+      var plusOnesCount = 0;
+      if (plusOnesInterest === 'yes' && countInput) {
+        plusOnesCount = Math.max(0, parseInt(countInput.value, 10) || 0);
       }
       var userId = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_id') : '';
       var phone = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_phone') : '';
@@ -31,7 +59,7 @@ function initBdayRsvpModal() {
       }
       var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
       var apiBase = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
-      var payload = { plusOnes: plusOnes, event: '24th Birthday Party' };
+      var payload = { attendance: attendance, plusOnesInterest: plusOnesInterest, plusOnesCount: plusOnesCount };
       if (userId) payload.userId = userId;
       else payload.phone = phone;
       fetch(apiBase + '/api/birthday-rsvp', {
@@ -190,6 +218,12 @@ function initGradweekRsvpModal() {
         alert('Please select at least one date (Apr 25 – May 1).');
         return;
       }
+      var attendanceEl = form.querySelector('input[name="attendance"]:checked');
+      var attendance = attendanceEl ? attendanceEl.value : '';
+      if (!attendance) {
+        alert('Please choose whether you are able to attend (Yes, No, or Maybe).');
+        return;
+      }
       var userId = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_id') : '';
       var phone = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_phone') : '';
       if (!userId && !phone) {
@@ -198,7 +232,7 @@ function initGradweekRsvpModal() {
       }
       var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
       var apiBase = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
-      var payload = { datesInterested: datesInterested };
+      var payload = { datesInterested: datesInterested, attendance: attendance };
       if (userId) payload.userId = userId;
       else payload.phone = phone;
       fetch(apiBase + '/api/gradweek-rsvp', {

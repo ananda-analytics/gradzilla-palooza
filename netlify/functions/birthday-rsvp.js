@@ -37,15 +37,19 @@ exports.handler = async (event) => {
     return json({ ok: false, error: 'Invalid JSON' }, 400);
   }
 
-  const plusOnes = data.plusOnes != null ? String(data.plusOnes).trim().toLowerCase() : '';
-  if (!['yes', 'no', 'maybe'].includes(plusOnes)) {
-    return json({ ok: false, error: 'plusOnes must be yes, no, or maybe' }, 400);
+  const attendance = data.attendance != null ? String(data.attendance).trim().toLowerCase() : '';
+  if (!['yes', 'no', 'maybe'].includes(attendance)) {
+    return json({ ok: false, error: 'attendance must be yes, no, or maybe' }, 400);
   }
 
-  const eventName = data.event != null ? String(data.event).trim() : '';
-  if (!eventName) {
-    return json({ ok: false, error: 'event is required' }, 400);
+  const plusOnesInterest = data.plusOnesInterest != null ? String(data.plusOnesInterest).trim().toLowerCase() : '';
+  if (!['yes', 'no'].includes(plusOnesInterest)) {
+    return json({ ok: false, error: 'plusOnesInterest must be yes or no' }, 400);
   }
+
+  const plusOnesCount = plusOnesInterest === 'yes'
+    ? Math.max(0, parseInt(data.plusOnesCount, 10) || 0)
+    : 0;
 
   let contactId = null;
   if (data.userId && isValidObjectId(data.userId)) {
@@ -72,8 +76,9 @@ exports.handler = async (event) => {
     const db = client.db('gradzilla-palooza');
     await db.collection('birthday-rsvps').insertOne({
       userId: new ObjectId(contactId),
-      event: eventName,
-      plusOnes,
+      attendance,
+      plusOnesInterest,
+      plusOnesCount,
       rsvpAt: new Date(),
     });
     return json({ ok: true }, 201);

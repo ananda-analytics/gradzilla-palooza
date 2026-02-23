@@ -188,15 +188,18 @@ app.post('/api/record-page-unlock', async (req, res) => {
 
 app.post('/api/birthday-rsvp', async (req, res) => {
   try {
-    const { userId, phone, plusOnes, event } = req.body || {};
-    const plusOnesStr = plusOnes != null ? String(plusOnes).trim().toLowerCase() : '';
-    if (!['yes', 'no', 'maybe'].includes(plusOnesStr)) {
-      return res.status(400).json({ ok: false, error: 'plusOnes must be yes, no, or maybe' });
+    const { userId, phone, attendance, plusOnesInterest, plusOnesCount } = req.body || {};
+    const attendanceStr = attendance != null ? String(attendance).trim().toLowerCase() : '';
+    if (!['yes', 'no', 'maybe'].includes(attendanceStr)) {
+      return res.status(400).json({ ok: false, error: 'attendance must be yes, no, or maybe' });
     }
-    const eventStr = event != null ? String(event).trim() : '';
-    if (!eventStr) {
-      return res.status(400).json({ ok: false, error: 'event is required' });
+    const interestStr = plusOnesInterest != null ? String(plusOnesInterest).trim().toLowerCase() : '';
+    if (!['yes', 'no'].includes(interestStr)) {
+      return res.status(400).json({ ok: false, error: 'plusOnesInterest must be yes or no' });
     }
+    const count = interestStr === 'yes'
+      ? Math.max(0, parseInt(plusOnesCount, 10) || 0)
+      : 0;
     let contactId = null;
     if (userId && typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {
       contactId = userId;
@@ -210,8 +213,9 @@ app.post('/api/birthday-rsvp', async (req, res) => {
     }
     await BirthdayRsvp.create({
       userId: contactId,
-      event: eventStr,
-      plusOnes: plusOnesStr,
+      attendance: attendanceStr,
+      plusOnesInterest: interestStr,
+      plusOnesCount: count,
       rsvpAt: new Date(),
     });
     return res.status(201).json({ ok: true });
@@ -223,10 +227,14 @@ app.post('/api/birthday-rsvp', async (req, res) => {
 
 app.post('/api/gradweek-rsvp', async (req, res) => {
   try {
-    const { userId, phone, datesInterested } = req.body || {};
+    const { userId, phone, datesInterested, attendance } = req.body || {};
     const dates = Array.isArray(datesInterested)
       ? datesInterested.map((d) => String(d).trim()).filter(Boolean)
       : [];
+    const attendanceStr = attendance != null ? String(attendance).trim().toLowerCase() : '';
+    if (!['yes', 'no', 'maybe'].includes(attendanceStr)) {
+      return res.status(400).json({ ok: false, error: 'attendance must be yes, no, or maybe' });
+    }
     let contactId = null;
     if (userId && typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {
       contactId = userId;
@@ -241,6 +249,7 @@ app.post('/api/gradweek-rsvp', async (req, res) => {
     await GradweekRsvp.create({
       userId: contactId,
       datesInterested: dates,
+      attendance: attendanceStr,
       rsvpAt: new Date(),
     });
     return res.status(201).json({ ok: true });
