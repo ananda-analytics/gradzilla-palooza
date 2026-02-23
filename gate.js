@@ -51,11 +51,18 @@
       input.classList.remove('gate-field-filled');
     }
   }
-  form.querySelectorAll('input[type="text"], input[type="tel"], input[type="email"]').forEach(function (input) {
+  var inputs = form.querySelectorAll('input[type="text"], input[type="tel"], input[type="email"]');
+  inputs.forEach(function (input) {
     input.addEventListener('input', function () { updateFieldFilled(input); });
     input.addEventListener('change', function () { updateFieldFilled(input); });
     updateFieldFilled(input);
   });
+  setTimeout(function () {
+    inputs.forEach(function (input) { updateFieldFilled(input); });
+  }, 100);
+  setTimeout(function () {
+    inputs.forEach(function (input) { updateFieldFilled(input); });
+  }, 500);
 
   function hideGate() {
     if (typeof localStorage !== 'undefined') {

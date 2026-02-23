@@ -83,8 +83,17 @@
   box-shadow: 0 0 0 2px rgba(220, 22, 29, 0.2);
 }
 
-#gradzilla-gate-form input.gate-field-filled {
-  background-color: #F3FAB6;
+#gradzilla-gate-form input.gate-field-filled,
+#gradzilla-gate-form input:-webkit-autofill,
+#gradzilla-gate-form input:-webkit-autofill:hover,
+#gradzilla-gate-form input:-webkit-autofill:focus,
+#gradzilla-gate-form input:-webkit-autofill:active,
+#gradzilla-gate-form input:autofill,
+#gradzilla-gate-form input:autofill:hover,
+#gradzilla-gate-form input:autofill:focus {
+  background-color: #FAFFBD !important;
+  -webkit-box-shadow: 0 0 0 30px #FAFFBD inset !important;
+  box-shadow: 0 0 0 30px #FAFFBD inset !important;
 }
 
 #gradzilla-gate-form button[type="submit"] {
