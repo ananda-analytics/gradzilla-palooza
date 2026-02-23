@@ -369,6 +369,7 @@ button {
   overflow: hidden;
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  background: transparent;
 }
 
 .hero-gif img {
@@ -402,17 +403,32 @@ button {
   height: 140px;
 }
 
-/* Mobile: top GIF closer to title; left/right GIFs further from title (more space) */
+/* Mobile: smaller GIFs, no white bg, top GIF tighter; left/right lower with more space from title */
 @media (max-width: 599px) {
-  .hero-gif-top {
-    top: 20%;
+  .hero-gif {
+    background: none;
+    box-shadow: none;
   }
-  .hero-gif-left,
-  .hero-gif-right {
-    top: 62%;
+  .hero-gif-top {
+    top: 14%;
+    width: 100px;
+    height: 72px;
+  }
+  .hero-gif-left {
+    left: 4%;
+    right: auto;
+    top: 70%;
     transform: translateY(-50%);
-    left: 2%;
-    right: 2%;
+    width: 88px;
+    height: 100px;
+  }
+  .hero-gif-right {
+    left: auto;
+    right: 4%;
+    top: 70%;
+    transform: translateY(-50%);
+    width: 88px;
+    height: 100px;
   }
 }
 
@@ -453,11 +469,11 @@ button {
   display: inline;
 }
 
-/* Mobile: smaller font, 3 lines, no horizontal scroll */
+/* Mobile: slightly larger font, 3 lines, no horizontal scroll */
 @media (max-width: 599px) {
   .hero-title {
     max-width: 100%;
-    font-size: 1.35rem;
+    font-size: 1.5rem;
   }
   .hero-title .hero-br {
     display: none;
