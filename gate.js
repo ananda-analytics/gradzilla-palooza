@@ -29,18 +29,43 @@
     };
   }
 
-  // Parse invite link: /invite/bday-ny -> store "bday-ny"
-  if (typeof window !== 'undefined' && window.location && window.location.pathname) {
-    var pathname = window.location.pathname;
-    if (pathname.indexOf('/invite/') === 0) {
-      var codeString = pathname.replace(/^\/invite\//, '').trim();
-      if (codeString && typeof sessionStorage !== 'undefined') {
-        sessionStorage.setItem(INVITE_CODES_KEY, codeString);
+  // Parse invite link AFTER page loads
+  function parseInviteFromUrl() {
+    if (typeof window !== 'undefined' && window.location && window.location.pathname) {
+      var pathname = window.location.pathname;
+      var match = pathname.match(/^\/invite\/([a-zA-Z0-9\-]+)/);
+      if (match && match[1]) {
+        var codeString = match[1];
+        try {
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.setItem(INVITE_CODES_KEY, codeString);
+            console.log('Invite code stored:', codeString);
+          }
+        } catch (e) {}
+        return true;
       }
     }
+    return false;
   }
 
+  // Run when the page loads
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', parseInviteFromUrl);
+  } else {
+    parseInviteFromUrl();
+  }
+
+  // Parse invite code first, even if gate is already completed
+  parseInviteFromUrl();
+
   if (typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEY) === '1') {
+    // Still need to make sure we have invite codes in storage
+    // If not, try to parse from URL again
+    try {
+      if (typeof sessionStorage !== 'undefined' && !sessionStorage.getItem(INVITE_CODES_KEY)) {
+        parseInviteFromUrl();
+      }
+    } catch (e) {}
     return;
   }
 
@@ -123,6 +148,13 @@
         inviteCodeFromStorage = sessionStorage.getItem(INVITE_CODES_KEY) || '';
       }
     } catch (ignored) {}
+    // If no invite code in sessionStorage, try parsing from URL again
+    if (!inviteCodeFromStorage) {
+      parseInviteFromUrl();
+      try {
+        inviteCodeFromStorage = sessionStorage.getItem(INVITE_CODES_KEY) || '';
+      } catch (ignored) {}
+    }
     var payload = {
       firstName: (document.getElementById('gradzilla-first').value || '').trim(),
       lastName: (document.getElementById('gradzilla-last').value || '').trim(),
