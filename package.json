@@ -1,0 +1,9 @@
+{
+  "name": "gradzilla-palooza",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gradzilla Palooza — celebration site with contact gate",
+  "dependencies": {
+    "mongodb": "^6.3.0"
+  }
+}
