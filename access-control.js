@@ -6,9 +6,7 @@
   var PROTECTED_PAGE_IDS = [
     'gradweek-boston.html', 'grad-trip-zanzibar.html', 'birthday-party.html',
     'ny-grad-party.html', 'ja-grad-party.html', 'inauguration.html',
-    'grad-photoshoot.html', 'birthday-photoshoot.html',
-    'trip-coordination.html', 'neu-requirements.html', 'grad-trip.html', 'logistics.html',
-    'photoshoots.html', 'ny-grad-party-plan.html',
+    'grad-trip.html', 'logistics.html',
   ];
 
   var EVENT_PAGE_KEYS = {

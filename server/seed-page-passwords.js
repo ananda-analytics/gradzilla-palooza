@@ -14,14 +14,8 @@ const PAGE_PASSWORDS = [
   { pageId: 'ny-grad-party.html', pageName: 'Grad Party in NY', password: 'Let the Games Begin' },
   { pageId: 'ja-grad-party.html', pageName: 'Grad Party in Jamaica', password: 'Party Shot' },
   { pageId: 'inauguration.html', pageName: 'Inauguration in NYC', password: 'We Did It Joe' },
-  { pageId: 'grad-photoshoot.html', pageName: 'Grad Photoshoot', password: 'Mind Your Business' },
-  { pageId: 'birthday-photoshoot.html', pageName: 'Birthday Photoshoot', password: 'Mind Your Business' },
-  { pageId: 'trip-coordination.html', pageName: 'Trip Coordination', password: 'Mind Your Business' },
-  { pageId: 'neu-requirements.html', pageName: 'NEU Requirements', password: 'Mind Your Business' },
   { pageId: 'grad-trip.html', pageName: 'Grad Trip', password: 'We Going to Africa' },
   { pageId: 'logistics.html', pageName: 'Logistics', password: 'L0gHub#2026' },
-  { pageId: 'photoshoots.html', pageName: 'Photoshoots', password: 'Mind Your Business' },
-  { pageId: 'ny-grad-party-plan.html', pageName: 'NY Grad Party Plan', password: 'Mind Your Business' },
 ];
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/gradzilla-palooza';
