@@ -29,18 +29,19 @@
   }
 
   function parseInviteFromUrl() {
-    if (typeof window === 'undefined' || !window.location || !window.location.pathname) return false;
+    if (typeof window === 'undefined' || !window.location || !window.location.pathname) return null;
     var pathname = window.location.pathname;
     var match = pathname.match(/^\/invite\/([a-zA-Z0-9\-]+)/);
     if (match && match[1]) {
+      var codeString = match[1];
       try {
         if (typeof sessionStorage !== 'undefined') {
-          sessionStorage.setItem(INVITE_CODES_KEY, match[1]);
+          sessionStorage.setItem(INVITE_CODES_KEY, codeString);
         }
-        return true;
+        return codeString;
       } catch (e) {}
     }
-    return false;
+    return null;
   }
 
   function runWhenReady(fn) {
@@ -56,11 +57,28 @@
   });
 
   if (typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEY) === '1') {
-    try {
-      if (typeof sessionStorage !== 'undefined' && !sessionStorage.getItem(INVITE_CODES_KEY)) {
-        parseInviteFromUrl();
-      }
-    } catch (e) {}
+    var codeFromUrl = parseInviteFromUrl();
+    if (codeFromUrl) {
+      try {
+        var existingRaw = localStorage.getItem(USER_INVITES_KEY);
+        var existing = null;
+        if (existingRaw) {
+          try {
+            existing = JSON.parse(existingRaw);
+          } catch (e) {}
+        }
+        var parsed = parseInviteCode(codeFromUrl);
+        var keys = [
+          'invitedToBirthday', 'invitedToBoston', 'invitedToNY',
+          'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'
+        ];
+        var merged = existing || {};
+        keys.forEach(function (k) {
+          if (parsed[k]) merged[k] = true;
+        });
+        localStorage.setItem(USER_INVITES_KEY, JSON.stringify(merged));
+      } catch (e) {}
+    }
     return;
   }
 
@@ -139,7 +157,7 @@
     modal.setAttribute('role', 'dialog');
     modal.innerHTML =
       '<div class="gradzilla-welcome-box">' +
-        '<h2>Hey ' + safeName + ', Ananda has invited you to celebrate with her for her</h2>' +
+        '<h2>Hey ' + safeName + '!</h2><p class="gradzilla-welcome-intro">Ananda has invited you to celebrate with her for her</p>' +
         '<ul>' + list + '</ul>' +
         '<p>Continue to the site to learn more!</p>' +
         '<button type="button" id="gradzilla-welcome-continue">Continue</button>' +
@@ -163,10 +181,13 @@
       if (typeof sessionStorage !== 'undefined') inviteCodeFromStorage = sessionStorage.getItem(INVITE_CODES_KEY) || '';
     } catch (ignored) {}
     if (!inviteCodeFromStorage) {
-      parseInviteFromUrl();
-      try {
-        if (typeof sessionStorage !== 'undefined') inviteCodeFromStorage = sessionStorage.getItem(INVITE_CODES_KEY) || '';
-      } catch (ignored) {}
+      var parsedCode = parseInviteFromUrl();
+      if (parsedCode) inviteCodeFromStorage = parsedCode;
+      else {
+        try {
+          if (typeof sessionStorage !== 'undefined') inviteCodeFromStorage = sessionStorage.getItem(INVITE_CODES_KEY) || '';
+        } catch (ignored) {}
+      }
     }
 
     var payload = {

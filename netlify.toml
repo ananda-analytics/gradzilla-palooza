@@ -11,3 +11,9 @@
   from = "/invite/*"
   to = "/index.html"
   status = 200
+
+# Route /api/register to the serverless function (browser URL stays /api/register)
+[[redirects]]
+  from = "/api/register"
+  to = "/.netlify/functions/register"
+  status = 200

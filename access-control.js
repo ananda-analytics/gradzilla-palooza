@@ -3,8 +3,9 @@
   var USER_INVITES_KEY = 'gradzilla_user_invites';
 
   var path = typeof window !== 'undefined' && window.location && window.location.pathname ? window.location.pathname : '';
-  var page = path.split('/').pop() || path;
-  if (page === '' || page === 'index.html' || page === '/') page = 'index.html';
+  var pathNormalized = path.replace(/\/$/, '') || '/';
+  var page = pathNormalized.split('/').pop() || 'index.html';
+  if (page === '' || page === '/') page = 'index.html';
 
   var EVENT_PAGES = {
     'birthday-party.html': 'invitedToBirthday',
@@ -97,7 +98,8 @@
 
     var invites = getUserInvites();
     var inviteKey = EVENT_PAGES[page];
-    if (!invites || !invites[inviteKey]) {
+    var hasInvite = invites && inviteKey && invites[inviteKey] === true;
+    if (!hasInvite) {
       showNoAccessUI(false);
     }
   }
