@@ -139,6 +139,7 @@
         '<p class="gradzilla-access-msg gradzilla-password-msg">This page is locked. Enter the password to continue.</p>' +
         '<p id="' + uid + '-wrong" class="gradzilla-password-wrong" role="alert" style="display:none">Wrong password. Try again.</p>' +
         '<input type="password" id="' + uid + '-input" placeholder="Password" autocomplete="off" />' +
+        '<label class="gradzilla-show-password"><input type="checkbox" id="' + uid + '-show" /> Show password</label>' +
         '<button type="button" id="' + uid + '-unlock">Unlock</button>' +
         '<button type="button" id="' + uid + '-no-pw" class="gradzilla-no-password-btn">I don\'t know the password</button>' +
       '</div>';
@@ -149,6 +150,12 @@
     var btn = document.getElementById(uid + '-unlock');
     var wrongEl = document.getElementById(uid + '-wrong');
     var noPasswordBtn = document.getElementById(uid + '-no-pw');
+    var showCheckbox = document.getElementById(uid + '-show');
+    if (showCheckbox && input) {
+      showCheckbox.addEventListener('change', function () {
+        input.type = showCheckbox.checked ? 'text' : 'password';
+      });
+    }
 
     function submit() {
       var value = (input && input.value) ? input.value.trim() : '';
