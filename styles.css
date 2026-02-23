@@ -919,7 +919,7 @@ button {
   width: 100%;
   padding: 0.75rem 1rem;
 }
-.gradzilla-no-password-btn {
+.gradzilla-password-box .gradzilla-no-password-btn {
   width: 100%;
   margin-top: 0.75rem;
   padding: 0.6rem 1rem;
@@ -931,7 +931,7 @@ button {
   border-radius: 999px;
   cursor: pointer;
 }
-.gradzilla-no-password-btn:hover {
+.gradzilla-password-box .gradzilla-no-password-btn:hover {
   background: rgba(255, 255, 255, 0.95);
   color: #b91218;
 }

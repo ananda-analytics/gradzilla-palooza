@@ -135,41 +135,6 @@
     window.scrollTo(0, 0);
   }
 
-  var EVENT_LABELS = [
-    { key: 'invitedToBirthday', text: '24th Birthday Party on Apr 18, 2026' },
-    { key: 'invitedToBoston', text: 'Grad Week in Boston from Apr 26 to May 1, 2026' },
-    { key: 'invitedToNY', text: 'Grad Party in NY on May 31, 2026' },
-    { key: 'invitedToJamaica', text: 'Grad Party in Jamaica on Jun 19, 2026' },
-    { key: 'invitedToZanzibar', text: 'Grad Trip to Zanzibar in Summer 2026' },
-    { key: 'invitedToInauguration', text: 'Inauguration in NYC in Summer 2026' },
-  ];
-
-  function showWelcomeModal(firstName, invites) {
-    var list = EVENT_LABELS.filter(function (item) {
-      return invites && invites[item.key];
-    }).map(function (item) {
-      return '<li>' + item.text + '</li>';
-    }).join('');
-    var safeName = (firstName || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    var modal = document.createElement('div');
-    modal.id = 'gradzilla-welcome-modal';
-    modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('role', 'dialog');
-    modal.innerHTML =
-      '<div class="gradzilla-welcome-box">' +
-        '<h2>Hey ' + safeName + '!</h2><br /><p class="gradzilla-welcome-intro">Ananda has invited you to celebrate with her for her</p>' +
-        '<ul>' + list + '</ul>' +
-        '<p>Continue to the site to learn more!</p>' +
-        '<button type="button" id="gradzilla-welcome-continue">Continue</button>' +
-      '</div>';
-    document.body.appendChild(modal);
-    document.body.style.overflow = 'hidden';
-    document.getElementById('gradzilla-welcome-continue').addEventListener('click', function () {
-      if (modal.parentNode) modal.parentNode.removeChild(modal);
-      document.body.style.overflow = '';
-    });
-  }
-
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     errorEl.textContent = '';
@@ -222,7 +187,6 @@
               } catch (ignored) {}
             }
             hideGate();
-            showWelcomeModal(payload.firstName, invites);
           } else {
             errorEl.textContent = (data && data.error) || 'Something went wrong. Try again.';
           }

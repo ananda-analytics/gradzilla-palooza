@@ -128,7 +128,33 @@
     var noPasswordBtn = document.getElementById('gradzilla-no-password');
     if (noPasswordBtn) {
       noPasswordBtn.addEventListener('click', function () {
-        window.location.href = 'https://anandathegrad.netlify.app/';
+        var homeUrl = window.location.origin + '/';
+        var main = document.querySelector('main');
+        var footer = document.querySelector('.site-footer');
+        overlay.remove();
+        document.body.style.overflow = '';
+        if (main && footer) {
+          fetch(homeUrl, { headers: { 'Accept': 'text/html' } })
+            .then(function (res) { return res.text(); })
+            .then(function (html) {
+              var parser = new DOMParser();
+              var doc = parser.parseFromString(html, 'text/html');
+              var newTitle = doc.querySelector('title');
+              var newMain = doc.querySelector('main');
+              var newFooter = doc.querySelector('.site-footer');
+              if (newTitle && newTitle.textContent) document.title = newTitle.textContent;
+              if (newMain) main.innerHTML = newMain.innerHTML;
+              if (newFooter) footer.innerHTML = newFooter.innerHTML;
+              history.pushState({ softNav: true }, '', homeUrl);
+              window.scrollTo(0, 0);
+              window.dispatchEvent(new CustomEvent('gradzilla-soft-nav-done', { detail: { url: homeUrl } }));
+            })
+            .catch(function () {
+              window.location.href = homeUrl;
+            });
+        } else {
+          window.location.href = homeUrl;
+        }
       });
     }
     if (input) {
