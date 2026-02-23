@@ -860,6 +860,13 @@ button {
   -webkit-backdrop-filter: blur(8px);
   padding: 1.5rem;
 }
+.gradzilla-password-overlay .gradzilla-password-msg,
+.gradzilla-password-overlay .gradzilla-access-msg {
+  color: #fff;
+}
+.gradzilla-password-overlay .gradzilla-password-wrong {
+  color: #ffb3b3;
+}
 .gradzilla-access-block {
   display: flex;
   align-items: center;
@@ -911,6 +918,22 @@ button {
 .gradzilla-password-box button {
   width: 100%;
   padding: 0.75rem 1rem;
+}
+.gradzilla-no-password-btn {
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.6rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.gradzilla-no-password-btn:hover {
+  background: rgba(255, 255, 255, 0.95);
+  color: #b91218;
 }
 .gradzilla-password-wrong {
   font-size: 0.875rem;

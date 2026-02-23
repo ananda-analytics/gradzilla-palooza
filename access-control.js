@@ -101,10 +101,11 @@
     overlay.setAttribute('role', 'dialog');
     overlay.innerHTML =
       '<div class="gradzilla-access-box gradzilla-password-box">' +
-        '<p class="gradzilla-access-msg">This page is locked. Enter the password to continue.</p>' +
+        '<p class="gradzilla-access-msg gradzilla-password-msg">This page is locked. Enter the password to continue.</p>' +
         '<p id="gradzilla-password-wrong" class="gradzilla-password-wrong" role="alert" style="display:none">Wrong password. Try again.</p>' +
         '<input type="password" id="gradzilla-page-password" placeholder="Password" autocomplete="off" />' +
         '<button type="button" id="gradzilla-page-unlock">Unlock</button>' +
+        '<button type="button" id="gradzilla-no-password" class="gradzilla-no-password-btn">I don\'t know the password</button>' +
       '</div>';
     document.body.appendChild(overlay);
     document.body.style.overflow = 'hidden';
@@ -124,6 +125,12 @@
       }
     }
     if (btn) btn.addEventListener('click', submit);
+    var noPasswordBtn = document.getElementById('gradzilla-no-password');
+    if (noPasswordBtn) {
+      noPasswordBtn.addEventListener('click', function () {
+        window.location.href = 'https://anandathegrad.netlify.app/';
+      });
+    }
     if (input) {
       input.focus();
       input.addEventListener('keydown', function (e) {
