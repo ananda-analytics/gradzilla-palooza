@@ -63,12 +63,15 @@
         </div>
         <p style="margin-top: 1.25rem; margin-bottom: 0;">
           <button type="button" class="cta-hero" id="gradweek-add-to-calendar" style="border: none; cursor: pointer; font-family: inherit;">Add all events to calendar</button>
+          <a href="#" id="gradweek-google-calendar" class="bday-calendar-link" target="_blank" rel="noopener noreferrer" style="margin-left: 0.75rem;">Add to Google Calendar</a>
         </p>
       </div>
     </section>
     <section class="page-content gradweek-content">
-      <p>Northeastern University will be hosting graduations from April 26 to Apr 29, 2026. The dates for Ananda's ceremonies are below. Andrene and Ananda are currently coordinating lodging as well as the activities/itinerary and aim to finalize plans by Mar 2. Click the button below if you're interested in joining us!</p>
-      <p style="margin-top: 1.25rem;"><a href="#" class="cta-hero" id="gradweek-join-cta">I'm interested — count me in</a></p>
+      <p>Northeastern University will be hosting graduations from April 26 to Apr 29, 2026. The dates for Ananda's ceremonies are above. Andrene and Ananda are currently coordinating lodging as well as the itinerary and aim to <span style="font-weight: bold; color: red;">finalize plans by Mar 2</span>. <br>RSVP to secure your spot, even if it's a maybe!</p>
+      <p class="bday-btn-wrap" style="margin-top: 1.25rem;">
+        <button type="button" class="cta-hero" id="gradweek-join-cta" style="border: none; cursor: pointer; font-family: inherit;">RSVP</button>
+      </p>
       <a href="index.html" class="back-link" style="display: inline-block; margin-top: 2rem;">← Back to home</a>
     </section>
   </main>
@@ -150,71 +153,5 @@
   <script src="/soft-nav.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
   <script src="/script.js?v=2"></script>
-  <script>
-    (function () {
-      function escapeIcs(s) {
-        return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-      }
-      function formatIcsDateLocal(y, m, d, h, min) {
-        return y + String(m).padStart(2, '0') + String(d).padStart(2, '0') + 'T' + String(h).padStart(2, '0') + String(min).padStart(2, '0') + '00';
-      }
-      document.getElementById('gradweek-add-to-calendar').addEventListener('click', function () {
-        var tz = 'America/New_York';
-        var events = [
-          {
-            uid: 'tech-grad-2026@gradzillapalooza',
-            start: [2026, 4, 26, 9, 0],
-            end: [2026, 4, 26, 11, 0],
-            summary: 'Tech Graduation – Ananda',
-            location: 'Leader Bank Pavilion, 290 Northern Ave, Boston, MA 02210',
-            description: 'Northeastern University Tech Graduation. Gradzilla Palooza.'
-          },
-          {
-            uid: 'black-grad-2026@gradzillapalooza',
-            start: [2026, 4, 27, 10, 0],
-            end: [2026, 4, 27, 12, 0],
-            summary: 'Black Graduation – Ananda',
-            location: '360 Huntington Ave, Boston, MA 02115',
-            description: 'Black Graduation. Date TBD (between April 26–29, 2026). Confirm date with organizers. Gradzilla Palooza.'
-          },
-          {
-            uid: 'fenway-grad-2026@gradzillapalooza',
-            start: [2026, 4, 29, 9, 0],
-            end: [2026, 4, 29, 11, 0],
-            summary: 'Fenway Graduation – Ananda',
-            location: 'Fenway Park, 4 Jersey St, Boston, MA 02215',
-            description: 'Northeastern University Fenway graduation. Gradzilla Palooza.'
-          }
-        ];
-        var ics = [
-          'BEGIN:VCALENDAR',
-          'VERSION:2.0',
-          'PRODID:-//Gradzilla Palooza//EN',
-          'CALSCALE:GREGORIAN',
-          'METHOD:PUBLISH'
-        ];
-        events.forEach(function (e) {
-          var startStr = formatIcsDateLocal(e.start[0], e.start[1], e.start[2], e.start[3], e.start[4]);
-          var endStr = formatIcsDateLocal(e.end[0], e.end[1], e.end[2], e.end[3], e.end[4]);
-          ics.push('BEGIN:VEVENT');
-          ics.push('UID:' + e.uid);
-          ics.push('DTSTAMP:' + formatIcsDateLocal(2026, 1, 1, 12, 0) + 'Z');
-          ics.push('DTSTART;TZID=' + tz + ':' + startStr);
-          ics.push('DTEND;TZID=' + tz + ':' + endStr);
-          ics.push('SUMMARY:' + escapeIcs(e.summary));
-          ics.push('LOCATION:' + escapeIcs(e.location));
-          ics.push('DESCRIPTION:' + escapeIcs(e.description));
-          ics.push('END:VEVENT');
-        });
-        ics.push('END:VCALENDAR');
-        var blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'gradzilla-boston-events.ics';
-        a.click();
-        URL.revokeObjectURL(a.href);
-      });
-    })();
-  </script>
 </body>
 </html>

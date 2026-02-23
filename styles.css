@@ -553,6 +553,16 @@ button {
   text-align: center;
 }
 
+.bday-calendar-link {
+  font-size: 0.9375rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.bday-calendar-link:hover {
+  text-decoration: underline;
+}
+
 @media (min-width: 600px) {
   .cta-hero {
     margin-top: 2rem;
