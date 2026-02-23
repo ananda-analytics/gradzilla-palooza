@@ -127,10 +127,10 @@ function runPlanChecklistsForContainer(container) {
   if (!accordions.length) return;
 
   var apiConfig = getPlanTodoApiConfig();
+  var sectionNames = Array.from(accordions).map(function (a) { return a.getAttribute('data-section'); });
   var sectionCache = {};
-  var isLoadingFromServer = false;
 
-  function loadFromStorage(section) {
+  function readFromLocalStorage(section) {
     try {
       var raw = localStorage.getItem(storagePrefix + section);
       if (raw) {
@@ -141,48 +141,42 @@ function runPlanChecklistsForContainer(container) {
     return null;
   }
 
-  function load(section) {
-    // If we have server data in cache, use that first
-    if (sectionCache[section] !== undefined) return sectionCache[section];
-
-    // Otherwise try local storage as fallback
-    var stored = loadFromStorage(section);
-    if (stored) {
-      sectionCache[section] = stored;
-      return stored;
-    }
-
-    // Finally use defaults
+  function getDefaultItems(section) {
     var def = defaults[section];
     if (!def) return [];
-    var defaultItems = def.map(function (text) { return { text: text, checked: false }; });
-    sectionCache[section] = defaultItems;
-    return defaultItems;
+    return def.map(function (text) { return { text: text, checked: false }; });
+  }
+
+  function getItems(section) {
+    return sectionCache[section] || [];
+  }
+
+  function saveToLocalStorage(section, items) {
+    try {
+      localStorage.setItem(storagePrefix + section, JSON.stringify(items));
+    } catch (e) {}
+  }
+
+  function saveToServer(section, items) {
+    if (!apiConfig.apiBase || (!apiConfig.userId && !apiConfig.phone)) return;
+    var payload = {
+      planPrefix: prefixAttr,
+      section: section,
+      items: items,
+      userId: apiConfig.userId || undefined,
+      phone: apiConfig.phone || undefined,
+    };
+    fetch(apiConfig.apiBase + '/api/plan-todos', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).catch(function (err) { console.error('Save to server failed:', err); });
   }
 
   function save(section, items) {
     sectionCache[section] = items;
-
-    // Always update local storage as backup
-    try {
-      localStorage.setItem(storagePrefix + section, JSON.stringify(items));
-    } catch (e) {}
-
-    // Send to server if logged in
-    if (apiConfig.apiBase && (apiConfig.userId || apiConfig.phone)) {
-      var payload = {
-        planPrefix: prefixAttr,
-        section: section,
-        items: items,
-        userId: apiConfig.userId || undefined,
-        phone: apiConfig.phone || undefined,
-      };
-      fetch(apiConfig.apiBase + '/api/plan-todos', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      }).catch(function () {});
-    }
+    saveToLocalStorage(section, items);
+    saveToServer(section, items);
   }
 
   function escapeHtml(s) {
@@ -255,88 +249,68 @@ function runPlanChecklistsForContainer(container) {
     });
   }
 
-  function getItems(section) {
-    var items = load(section);
-    return items || [];
-  }
-
   function renderAll() {
     accordions.forEach(function (accordion) {
       var section = accordion.getAttribute('data-section');
       renderSection(accordion);
 
-      // Setup add button
       var addBtn = accordion.querySelector('.bday-coord-add');
       if (addBtn) {
-        // Remove old listener by cloning
         var newAddBtn = addBtn.cloneNode(true);
         addBtn.parentNode.replaceChild(newAddBtn, addBtn);
-
         newAddBtn.addEventListener('click', function () {
+          var sectionKey = accordion.getAttribute('data-section');
           var text = (prompt('New todo:') || '').trim();
           if (!text) return;
-          var items = getItems(section);
-          items.push({ text: text, checked: false });
-          save(section, items);
+          var currentItems = getItems(sectionKey);
+          currentItems.push({ text: text, checked: false });
+          save(sectionKey, currentItems);
           renderSection(accordion);
         });
       }
     });
   }
 
-  // Load from server first, then render
-  if (apiConfig.apiBase && (apiConfig.userId || apiConfig.phone)) {
-    isLoadingFromServer = true;
+  function populateCacheFromServerThenRender(sectionsObj) {
+    sectionNames.forEach(function (section) {
+      if (sectionsObj[section] != null && Array.isArray(sectionsObj[section])) {
+        sectionCache[section] = sectionsObj[section];
+      } else {
+        sectionCache[section] = getDefaultItems(section);
+      }
+      saveToLocalStorage(section, sectionCache[section]);
+    });
+    renderAll();
+  }
 
-    var sectionNames = Array.from(accordions).map(function (a) { return a.getAttribute('data-section'); });
+  function populateCacheFromLocalThenRender() {
+    sectionNames.forEach(function (section) {
+      var stored = readFromLocalStorage(section);
+      sectionCache[section] = stored != null ? stored : getDefaultItems(section);
+    });
+    renderAll();
+  }
+
+  if (apiConfig.apiBase && (apiConfig.userId || apiConfig.phone)) {
     var allUrl = apiConfig.apiBase + '/api/plan-todos/all?planPrefix=' + encodeURIComponent(prefixAttr) +
-      '&userId=' + encodeURIComponent(apiConfig.userId) + '&phone=' + encodeURIComponent(apiConfig.phone);
+      '&userId=' + encodeURIComponent(apiConfig.userId) + '&phone=' + encodeURIComponent(apiConfig.phone) +
+      '&_=' + Date.now();
 
     fetch(allUrl, { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data && data.ok && data.sections && typeof data.sections === 'object') {
-          var sectionsObj = data.sections;
-          var hasServerData = false;
-
-          // First, update cache with server data
-          sectionNames.forEach(function (section) {
-            if (sectionsObj[section] != null && Array.isArray(sectionsObj[section])) {
-              sectionCache[section] = sectionsObj[section];
-              try {
-                localStorage.setItem(storagePrefix + section, JSON.stringify(sectionsObj[section]));
-              } catch (e) {}
-              hasServerData = true;
-            }
-          });
-
-          // If server had data for any section, use it
-          if (hasServerData) {
-            // For sections without server data, use defaults
-            sectionNames.forEach(function (section) {
-              if (sectionCache[section] === undefined) {
-                var def = defaults[section];
-                if (def) {
-                  sectionCache[section] = def.map(function (text) { return { text: text, checked: false }; });
-                } else {
-                  sectionCache[section] = [];
-                }
-              }
-            });
-          }
+          populateCacheFromServerThenRender(data.sections);
+        } else {
+          populateCacheFromLocalThenRender();
         }
-        isLoadingFromServer = false;
       })
       .catch(function (err) {
         console.error('Failed to load from server:', err);
-        isLoadingFromServer = false;
-      })
-      .then(function () {
-        renderAll();
+        populateCacheFromLocalThenRender();
       });
   } else {
-    // Not logged in, just render from local storage/defaults
-    renderAll();
+    populateCacheFromLocalThenRender();
   }
 }
 
