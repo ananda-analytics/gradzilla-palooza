@@ -148,11 +148,11 @@
 }
 
 .gradzilla-welcome-box h2 {
-  font-family: "Reggae One", sans-serif;
-  font-weight: 800;
+  font-family: var(--font-display, "Computer Modern Serif", serif);
+  font-weight: 600;
   font-size: 1.35rem;
   margin: 0 0 1rem;
-  color: #DC161D;
+  color: var(--text, #0a0a0b);
   line-height: 1.4;
 }
 
