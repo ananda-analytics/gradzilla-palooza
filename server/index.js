@@ -105,22 +105,6 @@ app.post('/api/check-access', async (req, res) => {
   }
 });
 
-const PAGE_PASSWORDS_SEED = [
-  { pageId: 'gradweek-boston.html', pageName: 'Gradweek in Boston', password: 'Husky Pride' },
-  { pageId: 'grad-trip-zanzibar.html', pageName: 'Grad Trip to Zanzibar', password: 'We Going to Africa' },
-  { pageId: 'birthday-party.html', pageName: '24th Birthday Party', password: 'Golden Girl Bashment' },
-  { pageId: 'ny-grad-party.html', pageName: 'Grad Party in NY', password: 'Let the Games Begin' },
-  { pageId: 'ja-grad-party.html', pageName: 'Grad Party in Jamaica', password: 'Party Shot' },
-  { pageId: 'inauguration.html', pageName: 'Inauguration in NYC', password: 'We Did It Joe' },
-  { pageId: 'grad-photoshoot.html', pageName: 'Grad Photoshoot', password: 'Mind Your Business' },
-  { pageId: 'birthday-photoshoot.html', pageName: 'Birthday Photoshoot', password: 'Mind Your Business' },
-  { pageId: 'party-coordination.html', pageName: 'Party Coordination', password: 'Mind Your Business' },
-  { pageId: 'trip-coordination.html', pageName: 'Trip Coordination', password: 'Mind Your Business' },
-  { pageId: 'neu-requirements.html', pageName: 'NEU Requirements', password: 'Mind Your Business' },
-  { pageId: 'grad-trip.html', pageName: 'Grad Trip', password: 'We Going to Africa' },
-  { pageId: 'logistics.html', pageName: 'Logistics', password: 'Mind Your Business' },
-];
-
 app.post('/api/check-page-password', async (req, res) => {
   try {
     const { pageId, password } = req.body || {};
@@ -233,14 +217,6 @@ async function start() {
   try {
     await mongoose.connect(MONGODB_URI);
     console.log('MongoDB connected');
-    for (const row of PAGE_PASSWORDS_SEED) {
-      await PagePassword.findOneAndUpdate(
-        { pageId: row.pageId },
-        { $set: { pageName: row.pageName, password: row.password } },
-        { upsert: true, new: true }
-      );
-    }
-    console.log('Page passwords collection seeded');
   } catch (err) {
     console.error('MongoDB connection error:', err.message);
     process.exit(1);

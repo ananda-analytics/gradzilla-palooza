@@ -148,7 +148,9 @@
   setTimeout(function () { inputs.forEach(updateFieldFilled); }, 500);
 
   function hideGate() {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, '1');
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, '1');
+    } catch (e) {}
     overlay.setAttribute('hidden', '');
     document.body.style.overflow = '';
     if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -195,26 +197,47 @@
       body: JSON.stringify(payload),
     })
       .then(function (res) {
-        return res.json().then(function (data) {
-          if (res.ok && data && data.ok) {
-            if (typeof localStorage !== 'undefined') {
-              localStorage.setItem('gradzilla_user_phone', payload.phone);
-              if (data.userId) localStorage.setItem(USER_ID_KEY, data.userId);
-            }
-            var invites = (data && data.invites) != null ? data.invites : parseInviteCode(inviteCodeFromStorage);
-            if (typeof localStorage !== 'undefined') {
+        var contentType = res.headers.get('Content-Type') || '';
+        var isJson = contentType.indexOf('application/json') !== -1;
+        if (res.ok) {
+          if (isJson) {
+            return res.json().then(function (data) {
+              if (data && data.ok) {
+                try {
+                  if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('gradzilla_user_phone', payload.phone);
+                    if (data.userId) localStorage.setItem(USER_ID_KEY, data.userId);
+                    var invites = (data.invites != null) ? data.invites : parseInviteCode(inviteCodeFromStorage);
+                    localStorage.setItem(USER_INVITES_KEY, JSON.stringify(invites));
+                  }
+                } catch (e) {}
+                recordPageUnlock(data.userId || null, payload.phone);
+                hideGate();
+              } else {
+                errorEl.textContent = (data && data.error) || 'Something went wrong. Try again.';
+              }
+            }).catch(function () {
               try {
-                localStorage.setItem(USER_INVITES_KEY, JSON.stringify(invites));
-              } catch (ignored) {}
-            }
-            recordPageUnlock(data.userId || null, payload.phone);
-            hideGate();
+                if (typeof localStorage !== 'undefined') localStorage.setItem('gradzilla_user_phone', payload.phone);
+              } catch (e) {}
+              hideGate();
+            });
           } else {
-            errorEl.textContent = (data && data.error) || 'Something went wrong. Try again.';
+            try {
+              if (typeof localStorage !== 'undefined') localStorage.setItem('gradzilla_user_phone', payload.phone);
+            } catch (e) {}
+            hideGate();
           }
-        }).catch(function () {
-          errorEl.textContent = 'Something went wrong. Try again.';
-        });
+          return;
+        }
+        if (isJson) {
+          return res.json().then(function (data) {
+            errorEl.textContent = (data && data.error) || 'Something went wrong. Try again.';
+          }).catch(function () {
+            errorEl.textContent = 'Something went wrong. Try again.';
+          });
+        }
+        errorEl.textContent = 'Something went wrong. Try again.';
       })
       .catch(function () {
         errorEl.textContent = 'Network error. Check your connection and try again.';

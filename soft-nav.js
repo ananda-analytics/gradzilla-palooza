@@ -34,7 +34,11 @@
         var newMain = doc.querySelector('main');
         var newFooter = doc.querySelector('.site-footer');
         if (newTitle && newTitle.textContent) document.title = newTitle.textContent;
-        if (newMain) main.innerHTML = newMain.innerHTML;
+        if (newMain) {
+          main.innerHTML = newMain.innerHTML;
+          main.className = newMain.className || '';
+          if (newMain.id) main.id = newMain.id; else main.removeAttribute('id');
+        }
         if (newFooter) footer.innerHTML = newFooter.innerHTML;
         if (addToHistory) history.pushState({ softNav: true }, '', fullUrl);
         window.scrollTo(0, 0);
