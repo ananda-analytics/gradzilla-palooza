@@ -8,6 +8,7 @@ const PagePassword = require('./models/PagePassword');
 const PageUnlock = require('./models/PageUnlock');
 const BirthdayRsvp = require('./models/BirthdayRsvp');
 const NoPasswordClick = require('./models/NoPasswordClick');
+const PlanTodo = require('./models/PlanTodo');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -183,6 +184,73 @@ app.post('/api/birthday-rsvp', async (req, res) => {
   } catch (err) {
     console.error('Birthday RSVP error:', err);
     return res.status(500).json({ ok: false, error: 'Could not save RSVP' });
+  }
+});
+
+async function resolveUserId(reqBody) {
+  const { userId, phone } = reqBody || {};
+  if (userId && typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {
+    return userId;
+  }
+  if (phone && typeof phone === 'string') {
+    const contact = await Contact.findOne({ phone: String(phone).trim() });
+    if (contact) return contact._id.toString();
+  }
+  return null;
+}
+
+app.get('/api/plan-todos', async (req, res) => {
+  try {
+    const { planPrefix, section, userId, phone } = req.query || {};
+    const planPrefixStr = planPrefix != null ? String(planPrefix).trim() : '';
+    const sectionStr = section != null ? String(section).trim() : '';
+    if (!planPrefixStr || !sectionStr) {
+      return res.status(400).json({ ok: false, error: 'planPrefix and section are required' });
+    }
+    const resolvedUserId = await resolveUserId({ userId, phone });
+    if (!resolvedUserId) {
+      return res.status(400).json({ ok: false, error: 'userId or phone required' });
+    }
+    const doc = await PlanTodo.findOne({
+      userId: resolvedUserId,
+      planPrefix: planPrefixStr,
+      section: sectionStr,
+    });
+    return res.json({ ok: true, items: doc ? doc.items : null });
+  } catch (err) {
+    console.error('Plan todos GET error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not load todos' });
+  }
+});
+
+app.put('/api/plan-todos', async (req, res) => {
+  try {
+    const { planPrefix, section, items, userId, phone } = req.body || {};
+    const planPrefixStr = planPrefix != null ? String(planPrefix).trim() : '';
+    const sectionStr = section != null ? String(section).trim() : '';
+    if (!planPrefixStr || !sectionStr) {
+      return res.status(400).json({ ok: false, error: 'planPrefix and section are required' });
+    }
+    if (!Array.isArray(items)) {
+      return res.status(400).json({ ok: false, error: 'items must be an array' });
+    }
+    const resolvedUserId = await resolveUserId({ userId, phone });
+    if (!resolvedUserId) {
+      return res.status(400).json({ ok: false, error: 'userId or phone required' });
+    }
+    const normalized = items.map((item) => ({
+      text: item && typeof item.text === 'string' ? item.text.trim() : '',
+      checked: Boolean(item && item.checked),
+    })).filter((item) => item.text !== '');
+    await PlanTodo.findOneAndUpdate(
+      { userId: resolvedUserId, planPrefix: planPrefixStr, section: sectionStr },
+      { items: normalized, updatedAt: new Date() },
+      { upsert: true, new: true }
+    );
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error('Plan todos PUT error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not save todos' });
   }
 });
 

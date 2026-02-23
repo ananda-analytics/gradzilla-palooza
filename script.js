@@ -110,6 +110,14 @@ var PLAN_DEFAULTS = {
   }
 };
 
+function getPlanTodoApiConfig() {
+  var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
+  var apiBase = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
+  var userId = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_id') : '';
+  var phone = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_phone') : '';
+  return { apiBase: apiBase, userId: userId || '', phone: phone || '' };
+}
+
 function runPlanChecklistsForContainer(container) {
   var prefixAttr = container.getAttribute('data-plan-prefix');
   if (!prefixAttr) return;
@@ -118,7 +126,10 @@ function runPlanChecklistsForContainer(container) {
   var accordions = container.querySelectorAll('.bday-coord-accordion[data-section]');
   if (!accordions.length) return;
 
-  function load(section) {
+  var apiConfig = getPlanTodoApiConfig();
+  var sectionCache = {};
+
+  function loadFromStorage(section) {
     try {
       var raw = localStorage.getItem(storagePrefix + section);
       if (raw) {
@@ -129,18 +140,34 @@ function runPlanChecklistsForContainer(container) {
     return null;
   }
 
-  function save(section, items) {
-    try {
-      localStorage.setItem(storagePrefix + section, JSON.stringify(items));
-    } catch (e) {}
-  }
-
-  function getItems(section) {
-    var stored = load(section);
+  function load(section) {
+    if (sectionCache[section] !== undefined) return sectionCache[section];
+    var stored = loadFromStorage(section);
     if (stored) return stored;
     var def = defaults[section];
     if (!def) return [];
     return def.map(function (text) { return { text: text, checked: false }; });
+  }
+
+  function save(section, items) {
+    sectionCache[section] = items;
+    try {
+      localStorage.setItem(storagePrefix + section, JSON.stringify(items));
+    } catch (e) {}
+    if (apiConfig.apiBase && (apiConfig.userId || apiConfig.phone)) {
+      var payload = {
+        planPrefix: prefixAttr,
+        section: section,
+        items: items,
+        userId: apiConfig.userId || undefined,
+        phone: apiConfig.phone || undefined,
+      };
+      fetch(apiConfig.apiBase + '/api/plan-todos', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }).catch(function () {});
+    }
   }
 
   function escapeHtml(s) {
@@ -213,23 +240,55 @@ function runPlanChecklistsForContainer(container) {
     });
   }
 
-  accordions.forEach(function (accordion) {
-    var section = accordion.getAttribute('data-section');
-    renderSection(accordion);
-    var addBtn = accordion.querySelector('.bday-coord-add');
-    if (addBtn) {
-      addBtn.replaceWith(addBtn.cloneNode(true));
-      var newAddBtn = accordion.querySelector('.bday-coord-add');
-      newAddBtn.addEventListener('click', function () {
-        var text = (prompt('New todo:') || '').trim();
-        if (!text) return;
-        var items = getItems(section);
-        items.push({ text: text, checked: false });
-        save(section, items);
-        renderSection(accordion);
-      });
-    }
-  });
+  function getItems(section) {
+    var stored = load(section);
+    if (stored) return stored;
+    var def = defaults[section];
+    if (!def) return [];
+    return def.map(function (text) { return { text: text, checked: false }; });
+  }
+
+  function renderAll() {
+    accordions.forEach(function (accordion) {
+      var section = accordion.getAttribute('data-section');
+      renderSection(accordion);
+      var addBtn = accordion.querySelector('.bday-coord-add');
+      if (addBtn) {
+        addBtn.replaceWith(addBtn.cloneNode(true));
+        var newAddBtn = accordion.querySelector('.bday-coord-add');
+        newAddBtn.addEventListener('click', function () {
+          var text = (prompt('New todo:') || '').trim();
+          if (!text) return;
+          var items = getItems(section);
+          items.push({ text: text, checked: false });
+          save(section, items);
+          renderSection(accordion);
+        });
+      }
+    });
+  }
+
+  if (apiConfig.apiBase && (apiConfig.userId || apiConfig.phone)) {
+    var sections = Array.from(accordions).map(function (a) { return a.getAttribute('data-section'); });
+    var qs = sections.map(function (s) {
+      return 'planPrefix=' + encodeURIComponent(prefixAttr) + '&section=' + encodeURIComponent(s) +
+        '&userId=' + encodeURIComponent(apiConfig.userId) + '&phone=' + encodeURIComponent(apiConfig.phone);
+    });
+    Promise.all(sections.map(function (section, i) {
+      return fetch(apiConfig.apiBase + '/api/plan-todos?' + qs[i]).then(function (r) { return r.json(); });
+    }))
+      .then(function (results) {
+        results.forEach(function (data, i) {
+          if (data && data.ok && data.items != null && Array.isArray(data.items)) {
+            sectionCache[sections[i]] = data.items;
+          }
+        });
+      })
+      .catch(function () {})
+      .then(function () { renderAll(); });
+  } else {
+    renderAll();
+  }
 }
 
 function initPlanChecklists() {
