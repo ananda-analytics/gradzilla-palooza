@@ -109,6 +109,8 @@ const PAGE_PASSWORDS_SEED = [
   { pageId: 'party-coordination.html', pageName: 'Party Coordination', password: 'Mind Your Business' },
   { pageId: 'trip-coordination.html', pageName: 'Trip Coordination', password: 'Mind Your Business' },
   { pageId: 'neu-requirements.html', pageName: 'NEU Requirements', password: 'Mind Your Business' },
+  { pageId: 'grad-trip.html', pageName: 'Grad Trip', password: 'We Going to Africa' },
+  { pageId: 'logistics.html', pageName: 'Logistics', password: 'Mind Your Business' },
 ];
 
 app.post('/api/check-page-password', async (req, res) => {
