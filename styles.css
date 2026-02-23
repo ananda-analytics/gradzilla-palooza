@@ -413,12 +413,12 @@ button {
     box-shadow: none;
   }
   .hero-gif-top {
-    top: 12%;
+    top: 18%;
     width: 116px;
     height: 84px;
   }
   .hero-title {
-    margin-top: -8rem;
+    margin-top: -2rem;
     margin-bottom: 0.35rem;
   }
   .hero-gif-left {
