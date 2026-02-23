@@ -522,6 +522,12 @@ button {
   box-shadow: 0 0 32px var(--accent-soft);
 }
 
+@media (min-width: 600px) {
+  .cta-hero {
+    margin-top: 2rem;
+  }
+}
+
 /* Section: Events */
 .section-events {
   padding: 5rem 2rem;
