@@ -6,7 +6,28 @@ A Spill-inspired website for graduation and celebration events.
 
 On first visit, visitors must submit **first name, last name, phone, and email** before using the site. That data is stored in **MongoDB**. Once submitted, they won’t be asked again (stored in the browser via `localStorage`).
 
-## Run the site (with gate + MongoDB)
+## Deploy on Netlify with MongoDB Atlas (free)
+
+The site is set up to work on **Netlify** (e.g. [anandathegrad.netlify.app](https://anandathegrad.netlify.app/)). The contact form posts to a **Netlify serverless function**, which saves to **MongoDB Atlas** (free tier).
+
+1. **Create a free MongoDB Atlas database**
+   - Go to [cloud.mongodb.com](https://cloud.mongodb.com/) and sign up (or log in).
+   - Create a **free M0 cluster** (e.g. on AWS, region of your choice).
+   - Under **Database Access** → Add Database User (username + password).
+   - Under **Network Access** → Add IP Address → **Allow Access from Anywhere** (`0.0.0.0/0`) so Netlify can connect.
+   - In **Database** → **Connect** → **Connect your application** → copy the connection string (looks like `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority`). Replace `<password>` with your DB user password. Optionally add a database name: `...mongodb.net/gradzilla-palooza?retryWrites=...`.
+
+2. **Add the secret to Netlify**
+   - In Netlify: your site → **Site configuration** (or **Site settings**) → **Environment variables**.
+   - Add a variable: **Key** `MONGODB_URI`, **Value** your Atlas connection string. If your host offers it, mark this variable as **sensitive** or **secret** so it is masked in the UI and logs.
+   - Save. Then trigger a **new deploy** (Deploys → Trigger deploy → Deploy site) so the function gets the new variable.
+
+3. **Deploy the repo**
+   - Push the latest code (including the `netlify/functions` folder and `netlify.toml`). Netlify will build and deploy; the `register` function will be available at `/.netlify/functions/register`.
+
+After that, the contact gate on the live site will save submissions to your Atlas database. You can view contacts in Atlas under **Database** → **Browse Collections** → `gradzilla-palooza` → `contacts`.
+
+## Run the site locally (with gate + MongoDB)
 
 1. **MongoDB**  
    Install MongoDB locally or use [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) and get a connection string.

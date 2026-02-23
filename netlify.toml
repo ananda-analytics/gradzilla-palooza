@@ -1,0 +1,7 @@
+# Gradzilla Palooza — Netlify config
+# Functions are in netlify/functions/ (default)
+# Set MONGODB_URI in Netlify dashboard: Site settings → Environment variables
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
