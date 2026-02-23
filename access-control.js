@@ -1,14 +1,10 @@
 (function () {
   var STORAGE_KEY = 'gradzilla_contact_done';
   var USER_INVITES_KEY = 'gradzilla_user_invites';
-  var LOGISTICS_KEY = 'gradzilla_logistics_access';
-  var PASSWORD = 'UhNoNdAh';
 
   var path = typeof window !== 'undefined' && window.location && window.location.pathname ? window.location.pathname : '';
   var page = path.split('/').pop() || path;
-  if (page === '' || page === 'index.html' || page === '/') {
-    page = 'index.html';
-  }
+  if (page === '' || page === 'index.html' || page === '/') page = 'index.html';
 
   var EVENT_PAGES = {
     'birthday-party.html': 'invitedToBirthday',
@@ -30,7 +26,7 @@
   function getContactDone() {
     try {
       return typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEY) === '1';
-    } catch {
+    } catch (e) {
       return false;
     }
   }
@@ -39,40 +35,27 @@
     try {
       if (typeof localStorage === 'undefined') return null;
       var raw = localStorage.getItem(USER_INVITES_KEY);
-      if (!raw) return null;
-      return JSON.parse(raw);
-    } catch {
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
       return null;
     }
   }
 
-  function getLogisticsAccess() {
-    try {
-      return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(LOGISTICS_KEY) === '1';
-    } catch {
-      return false;
-    }
-  }
-
-  function setLogisticsAccess() {
-    try {
-      if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(LOGISTICS_KEY, '1');
-    } catch (ignored) {}
-  }
-
   function redirectHome() {
-    var base = path.replace(/[^/]+$/, '') || '/';
-    window.location.replace(base + (base.endsWith('/') ? 'index.html' : 'index.html'));
+    window.location.replace('/index.html');
   }
 
-  function showNoAccessUI() {
+  function showNoAccessUI(isLogistics) {
     var main = document.querySelector('main');
+    var msg = isLogistics
+      ? 'You don\'t have access to this area.'
+      : 'You don\'t have access to this event';
     var wrap = document.createElement('div');
     wrap.id = 'gradzilla-access-block';
     wrap.className = 'gradzilla-access-block';
     wrap.innerHTML =
       '<div class="gradzilla-access-box">' +
-        '<p class="gradzilla-access-msg">You don\'t have access to this event</p>' +
+        '<p class="gradzilla-access-msg">' + msg + '</p>' +
         '<button type="button" id="gradzilla-request-access">Request Access</button>' +
         '<p id="gradzilla-request-thanks" class="gradzilla-request-thanks" hidden>Thank you for your interest in this event! Ananda will get back to you shortly about your invitation.</p>' +
       '</div>';
@@ -92,57 +75,20 @@
     }
   }
 
-  function showLogisticsPasswordPrompt(callback) {
-    var pass = window.prompt('This page is locked. Enter the password to continue.');
-    if (pass === PASSWORD) {
-      setLogisticsAccess();
-      callback(true);
-    } else {
-      callback(false);
-    }
-  }
-
-  function showLogisticsLockedUI() {
-    var main = document.querySelector('main');
-    var wrap = document.createElement('div');
-    wrap.id = 'gradzilla-logistics-block';
-    wrap.className = 'gradzilla-access-block';
-    wrap.innerHTML =
-      '<div class="gradzilla-access-box">' +
-        '<p class="gradzilla-access-msg">This area is locked.</p>' +
-        '<button type="button" id="gradzilla-logistics-unlock">Enter password</button>' +
-      '</div>';
-    if (main) {
-      main.innerHTML = '';
-      main.appendChild(wrap);
-    } else {
-      document.body.insertBefore(wrap, document.body.firstChild);
-    }
-    var btn = document.getElementById('gradzilla-logistics-unlock');
-    if (btn) {
-      btn.addEventListener('click', function () {
-        showLogisticsPasswordPrompt(function (ok) {
-          if (ok) window.location.reload();
-        });
-      });
-    }
-  }
-
   function run() {
-    if (LOGISTICS_PAGES.indexOf(page) !== -1) {
+    var isLogistics = LOGISTICS_PAGES.indexOf(page) !== -1;
+    var isEventPage = EVENT_PAGES.hasOwnProperty(page);
+
+    if (isLogistics) {
       if (!getContactDone()) {
         redirectHome();
         return;
       }
-      if (!getLogisticsAccess()) {
-        showLogisticsLockedUI();
-        return;
-      }
+      showNoAccessUI(true);
       return;
     }
 
-    var inviteKey = EVENT_PAGES[page];
-    if (!inviteKey) return;
+    if (!isEventPage) return;
 
     if (!getContactDone()) {
       redirectHome();
@@ -150,8 +96,9 @@
     }
 
     var invites = getUserInvites();
+    var inviteKey = EVENT_PAGES[page];
     if (!invites || !invites[inviteKey]) {
-      showNoAccessUI();
+      showNoAccessUI(false);
     }
   }
 
