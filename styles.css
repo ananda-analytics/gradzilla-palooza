@@ -403,10 +403,10 @@ button {
   height: 140px;
 }
 
-/* Mobile: smaller GIFs, no white bg, top GIF tighter; left/right lower with more space from title */
+/* Mobile: smaller GIFs, no white bg; tight spacing between top GIF, title, and side GIFs */
 @media (max-width: 599px) {
   .hero {
-    padding-top: 1.75rem;
+    padding-top: 0.5rem;
   }
   .hero-gif {
     background: none;
@@ -417,10 +417,14 @@ button {
     width: 116px;
     height: 84px;
   }
+  .hero-title {
+    margin-top: 0.25rem;
+    margin-bottom: 0.5rem;
+  }
   .hero-gif-left {
     left: 4%;
     right: auto;
-    top: 70%;
+    top: 52%;
     transform: translateY(-50%);
     width: 88px;
     height: 100px;
@@ -428,7 +432,7 @@ button {
   .hero-gif-right {
     left: auto;
     right: 4%;
-    top: 70%;
+    top: 52%;
     transform: translateY(-50%);
     width: 88px;
     height: 100px;
