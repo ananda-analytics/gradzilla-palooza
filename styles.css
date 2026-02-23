@@ -406,14 +406,14 @@ button {
 /* Mobile: smaller GIFs, no white bg, top GIF tighter; left/right lower with more space from title */
 @media (max-width: 599px) {
   .hero {
-    padding-top: 2rem;
+    padding-top: 6rem;
   }
   .hero-gif {
     background: none;
     box-shadow: none;
   }
   .hero-gif-top {
-    top: 24%;
+    top: 12%;
     width: 116px;
     height: 84px;
   }
