@@ -74,6 +74,7 @@
   border-radius: 8px;
   margin-bottom: 1rem;
   box-sizing: border-box;
+  background-color: #fff;
 }
 
 #gradzilla-gate-form input:focus {
@@ -83,7 +84,7 @@
 }
 
 #gradzilla-gate-form input.gate-field-filled {
-  background-color: #FCEBEB;
+  background-color: #F3FAB6;
 }
 
 #gradzilla-gate-form button[type="submit"] {
