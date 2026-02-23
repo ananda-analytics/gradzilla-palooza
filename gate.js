@@ -1,9 +1,44 @@
 (function () {
   var STORAGE_KEY = 'gradzilla_contact_done';
+  var INVITE_CODES_KEY = 'gradzilla_invite_codes';
+  var USER_INVITES_KEY = 'gradzilla_user_invites';
   // Node.js backend: set via Netlify env GRADZILLA_API_URL (injected at build), or same-origin
   var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) || '';
   var API_BASE = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
   var API_URL = API_BASE + '/api/register';
+
+  function parseInviteCode(codeString) {
+    if (!codeString || typeof codeString !== 'string') {
+      return {
+        invitedToBirthday: false,
+        invitedToBoston: false,
+        invitedToNY: false,
+        invitedToJamaica: false,
+        invitedToZanzibar: false,
+        invitedToInauguration: false,
+      };
+    }
+    var codes = codeString.split('-');
+    return {
+      invitedToBirthday: codes.includes('bday'),
+      invitedToBoston: codes.includes('bos'),
+      invitedToNY: codes.includes('ny'),
+      invitedToJamaica: codes.includes('ja'),
+      invitedToZanzibar: codes.includes('isla'),
+      invitedToInauguration: codes.includes('xae'),
+    };
+  }
+
+  // Parse invite link: /invite/bday-ny -> store "bday-ny"
+  if (typeof window !== 'undefined' && window.location && window.location.pathname) {
+    var pathname = window.location.pathname;
+    if (pathname.indexOf('/invite/') === 0) {
+      var codeString = pathname.replace(/^\/invite\//, '').trim();
+      if (codeString && typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem(INVITE_CODES_KEY, codeString);
+      }
+    }
+  }
 
   if (typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEY) === '1') {
     return;
@@ -70,6 +105,9 @@
     }
     overlay.setAttribute('hidden', '');
     document.body.style.overflow = '';
+    if (window.location.hash) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
     window.scrollTo(0, 0);
   }
 
@@ -79,11 +117,18 @@
     var btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
 
+    var inviteCodeFromStorage = '';
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        inviteCodeFromStorage = sessionStorage.getItem(INVITE_CODES_KEY) || '';
+      }
+    } catch (ignored) {}
     var payload = {
       firstName: (document.getElementById('gradzilla-first').value || '').trim(),
       lastName: (document.getElementById('gradzilla-last').value || '').trim(),
       phone: (document.getElementById('gradzilla-phone').value || '').trim(),
       email: (document.getElementById('gradzilla-email').value || '').trim(),
+      inviteCode: inviteCodeFromStorage,
     };
 
     if (!payload.firstName || !payload.lastName || !payload.phone || !payload.email) {
@@ -101,7 +146,14 @@
         return res.json()
           .then(function (data) {
             if (res.ok && data && data.ok) {
+              var invites = (data && data.invites) || parseInviteCode(inviteCodeFromStorage);
+              if (typeof localStorage !== 'undefined') {
+                try {
+                  localStorage.setItem(USER_INVITES_KEY, JSON.stringify(invites));
+                } catch (ignored) {}
+              }
               hideGate();
+              showWelcomeModal(payload.firstName, invites);
             } else {
               errorEl.textContent = (data && data.error) || 'Something went wrong. Try again.';
             }
@@ -117,4 +169,40 @@
         btn.disabled = false;
       });
   });
+
+  var EVENT_LABELS = [
+    { key: 'invitedToBirthday', text: '24th Birthday Party on Apr 18, 2026' },
+    { key: 'invitedToBoston', text: 'Grad Week in Boston from Apr 26 to May 1, 2026' },
+    { key: 'invitedToNY', text: 'Grad Party in NY on May 31, 2026' },
+    { key: 'invitedToJamaica', text: 'Grad Party in Jamaica on Jun 19, 2026' },
+    { key: 'invitedToZanzibar', text: 'Grad Trip to Zanzibar in Summer 2026' },
+    { key: 'invitedToInauguration', text: 'Inauguration in NYC in Summer 2026' },
+  ];
+
+  function showWelcomeModal(firstName, invites) {
+    var list = EVENT_LABELS.filter(function (item) {
+      return invites && invites[item.key];
+    }).map(function (item) {
+      return '<li>' + item.text + '</li>';
+    }).join('');
+    var modal = document.createElement('div');
+    modal.id = 'gradzilla-welcome-modal';
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('role', 'dialog');
+    modal.innerHTML =
+      '<div class="gradzilla-welcome-box">' +
+        '<h2>Hey ' + (firstName ? firstName.replace(/</g, '&lt;') : '') + ', Ananda has invited you to celebrate with her for her</h2>' +
+        '<ul>' + list + '</ul>' +
+        '<p>Continue to the site to learn more!</p>' +
+        '<button type="button" id="gradzilla-welcome-continue">Continue</button>' +
+      '</div>';
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+    var continueBtn = document.getElementById('gradzilla-welcome-continue');
+    function closeModal() {
+      if (modal.parentNode) modal.parentNode.removeChild(modal);
+      document.body.style.overflow = '';
+    }
+    continueBtn.addEventListener('click', closeModal);
+  }
 })();

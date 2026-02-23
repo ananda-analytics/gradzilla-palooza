@@ -28,5 +28,15 @@ document.addEventListener('click', function (e) {
   if (btn) {
     e.preventDefault();
     alert('Sign up coming soon! Stay tuned.');
+    return;
+  }
+  var anchor = e.target.closest('a[href="#events"]');
+  if (anchor) {
+    var el = document.getElementById('events');
+    if (el) {
+      e.preventDefault();
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      history.pushState(null, '', '#events');
+    }
   }
 });

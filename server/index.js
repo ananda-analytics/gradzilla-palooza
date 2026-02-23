@@ -13,27 +13,53 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '..')));
 
+function parseInviteCode(codeString) {
+  if (!codeString || typeof codeString !== 'string') {
+    return {
+      invitedToBirthday: false,
+      invitedToBoston: false,
+      invitedToNY: false,
+      invitedToJamaica: false,
+      invitedToZanzibar: false,
+      invitedToInauguration: false,
+    };
+  }
+  const codes = codeString.split('-');
+  return {
+    invitedToBirthday: codes.includes('bday'),
+    invitedToBoston: codes.includes('bos'),
+    invitedToNY: codes.includes('ny'),
+    invitedToJamaica: codes.includes('ja'),
+    invitedToZanzibar: codes.includes('isla'),
+    invitedToInauguration: codes.includes('xae'),
+  };
+}
+
 app.post('/api/register', async (req, res) => {
   try {
-    const { firstName, lastName, phone, email } = req.body || {};
+    const { firstName, lastName, phone, email, inviteCode } = req.body || {};
     if (!firstName || !lastName || !phone || !email) {
       return res.status(400).json({
         ok: false,
         error: 'First name, last name, phone, and email are required.',
       });
     }
+    const inviteCodeStr = inviteCode ? String(inviteCode).trim() : '';
+    const invites = parseInviteCode(inviteCodeStr);
     const contact = new Contact({
       firstName: String(firstName).trim(),
       lastName: String(lastName).trim(),
       phone: String(phone).trim(),
       email: String(email).trim().toLowerCase(),
+      inviteCode: inviteCodeStr || undefined,
+      ...invites,
     });
     await contact.save();
-    res.status(201).json({ ok: true });
+    res.status(201).json({ ok: true, invites });
   } catch (err) {
     console.error(err);
     if (err.code === 11000) {
-      return res.status(200).json({ ok: true });
+      return res.status(200).json({ ok: true, invites: parseInviteCode((req.body || {}).inviteCode) });
     }
     res.status(500).json({ ok: false, error: 'Could not save. Try again.' });
   }

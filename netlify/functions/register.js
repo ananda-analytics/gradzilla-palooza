@@ -10,6 +10,28 @@ function json(body, statusCode = 200) {
   return { statusCode, headers, body: JSON.stringify(body) };
 }
 
+function parseInviteCode(codeString) {
+  if (!codeString || typeof codeString !== 'string') {
+    return {
+      invitedToBirthday: false,
+      invitedToBoston: false,
+      invitedToNY: false,
+      invitedToJamaica: false,
+      invitedToZanzibar: false,
+      invitedToInauguration: false,
+    };
+  }
+  const codes = codeString.split('-');
+  return {
+    invitedToBirthday: codes.includes('bday'),
+    invitedToBoston: codes.includes('bos'),
+    invitedToNY: codes.includes('ny'),
+    invitedToJamaica: codes.includes('ja'),
+    invitedToZanzibar: codes.includes('isla'),
+    invitedToInauguration: codes.includes('xae'),
+  };
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') {
     return { statusCode: 204, headers, body: '' };
@@ -36,6 +58,8 @@ exports.handler = async (event) => {
   const lastName = data.lastName && String(data.lastName).trim();
   const phone = data.phone && String(data.phone).trim();
   const email = data.email && String(data.email).trim().toLowerCase();
+  const inviteCodeStr = data.inviteCode ? String(data.inviteCode).trim() : '';
+  const invites = parseInviteCode(inviteCodeStr);
 
   if (!firstName || !lastName || !phone || !email) {
     return json({ ok: false, error: 'First name, last name, phone, and email are required.' }, 400);
@@ -52,15 +76,20 @@ exports.handler = async (event) => {
       phone,
       email,
       createdAt: new Date(),
+      inviteCode: inviteCodeStr || undefined,
+      invitedToBirthday: invites.invitedToBirthday,
+      invitedToBoston: invites.invitedToBoston,
+      invitedToNY: invites.invitedToNY,
+      invitedToJamaica: invites.invitedToJamaica,
+      invitedToZanzibar: invites.invitedToZanzibar,
+      invitedToInauguration: invites.invitedToInauguration,
     });
-    return json({ ok: true }, 201);
+    return json({ ok: true, invites }, 201);
   } catch (err) {
     console.error('MongoDB error:', err);
-    // Duplicate key (e.g. same email already registered) — treat as success so gate closes
     if (err.code === 11000) {
-      return json({ ok: true }, 200);
+      return json({ ok: true, invites }, 200);
     }
-    // All other MongoDB errors: point to the two most common fixes (Atlas Network Access + MONGODB_URI)
     const errorMsg =
       'Could not save. In Netlify, set MONGODB_URI. In MongoDB Atlas, open Network Access and add 0.0.0.0/0 (Allow from anywhere), then redeploy.';
     return json({ ok: false, error: errorMsg }, 500);

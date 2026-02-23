@@ -5,3 +5,9 @@
   command = "node scripts/inject-api-url.js"
   publish = "."
   functions = "netlify/functions"
+
+# Serve index.html for invite links so pathname stays /invite/[codes]
+[[redirects]]
+  from = "/invite/*"
+  to = "/index.html"
+  status = 200

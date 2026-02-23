@@ -124,3 +124,64 @@
   margin-top: 0.5rem;
   min-height: 1.25em;
 }
+
+/* Welcome modal after gate submit */
+#gradzilla-welcome-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 11, 0.92);
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.gradzilla-welcome-box {
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+.gradzilla-welcome-box h2 {
+  font-family: "Reggae One", sans-serif;
+  font-weight: 800;
+  font-size: 1.35rem;
+  margin: 0 0 1rem;
+  color: #DC161D;
+  line-height: 1.4;
+}
+
+.gradzilla-welcome-box ul {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+  color: #4a4a4e;
+  line-height: 1.7;
+}
+
+.gradzilla-welcome-box p {
+  font-size: 0.9375rem;
+  color: #4a4a4e;
+  margin: 0 0 1.25rem;
+  line-height: 1.65;
+}
+
+#gradzilla-welcome-continue {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: #DC161D;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+#gradzilla-welcome-continue:hover {
+  background: #b91218;
+}
