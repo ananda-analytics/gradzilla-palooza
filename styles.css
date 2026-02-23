@@ -220,9 +220,120 @@ button {
   box-shadow: 0 0 24px var(--accent-soft);
 }
 
+/* Mobile nav: hamburger + slide-down menu (hidden on desktop) */
+.nav-mobile-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  color: var(--text);
+  transition: background 0.2s;
+}
+.nav-mobile-toggle:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+.nav-mobile-toggle svg {
+  width: 24px;
+  height: 24px;
+}
+
+.nav-mobile {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition: max-height 0.25s ease, opacity 0.2s, visibility 0.2s;
+  z-index: 99;
+}
+.site-header.nav-mobile-open .nav-mobile {
+  max-height: 80vh;
+  overflow-y: auto;
+  opacity: 1;
+  visibility: visible;
+}
+
+.nav-mobile-section {
+  border-bottom: 1px solid var(--border);
+}
+.nav-mobile-section:last-child {
+  border-bottom: none;
+}
+.nav-mobile-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s;
+}
+.nav-mobile-trigger:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+.nav-mobile-trigger::after {
+  content: "";
+  width: 0.35em;
+  height: 0.35em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+.nav-mobile-section.is-open .nav-mobile-trigger::after {
+  transform: rotate(-135deg);
+}
+.nav-mobile-links {
+  display: none;
+  padding: 0 0 0.5rem;
+  background: rgba(0, 0, 0, 0.02);
+}
+.nav-mobile-section.is-open .nav-mobile-links {
+  display: block;
+}
+.nav-mobile-links a {
+  display: block;
+  padding: 0.65rem 1.25rem 0.65rem 2rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color 0.2s, background 0.2s;
+}
+.nav-mobile-links a:hover {
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.04);
+}
+
 @media (max-width: 900px) {
   .nav {
-    gap: 0.25rem;
+    display: none;
+  }
+
+  .nav-mobile-toggle {
+    display: flex;
+  }
+
+  .nav-mobile {
+    display: block;
   }
 
   .nav-trigger {
@@ -289,6 +400,15 @@ button {
   height: 140px;
 }
 
+/* Mobile: left/right GIFs a bit lower in hero so they're not too close to top */
+@media (max-width: 599px) {
+  .hero-gif-left,
+  .hero-gif-right {
+    top: 62%;
+    transform: translateY(-50%);
+  }
+}
+
 @media (min-width: 600px) {
   .hero-gif-top {
     top: 15%;
@@ -319,6 +439,21 @@ button {
   margin: 0 0 1rem;
   position: relative;
   z-index: 1;
+}
+
+/* Desktop: lines flow with <br /> */
+.hero-title .hero-line {
+  display: inline;
+}
+
+/* Mobile: force exactly 3 lines, no extra wrapping */
+@media (max-width: 599px) {
+  .hero-title .hero-br {
+    display: none;
+  }
+  .hero-title .hero-line {
+    display: block;
+  }
 }
 
 .hero-title em {

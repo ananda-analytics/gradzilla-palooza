@@ -49,4 +49,21 @@
     audio.muted = true;
     updateIcon();
   });
+
+  function tryStartOnUserGesture() {
+    if (audio.paused || audio.muted) {
+      audio.muted = false;
+      updateIcon();
+      audio.play().catch(function () {
+        audio.muted = true;
+        updateIcon();
+      });
+    }
+    document.removeEventListener('click', tryStartOnUserGesture);
+    document.removeEventListener('touchstart', tryStartOnUserGesture);
+    document.removeEventListener('keydown', tryStartOnUserGesture);
+  }
+  document.addEventListener('click', tryStartOnUserGesture, { once: true, passive: true });
+  document.addEventListener('touchstart', tryStartOnUserGesture, { once: true, passive: true });
+  document.addEventListener('keydown', tryStartOnUserGesture, { once: true });
 })();

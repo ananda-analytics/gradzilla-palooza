@@ -1,0 +1,111 @@
+(function () {
+  var header = document.querySelector('.site-header');
+  if (!header) return;
+
+  var hamburgerSvg = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/></svg>';
+
+  var menuData = [
+    { label: 'Trips', links: [
+      { href: 'gradweek-boston.html', text: 'Gradweek in Boston' },
+      { href: 'grad-trip-zanzibar.html', text: 'Grad Trip to Zanzibar' }
+    ]},
+    { label: 'Parties', links: [
+      { href: 'birthday-party.html', text: '24th Birthday Party' },
+      { href: 'ny-grad-party.html', text: 'Grad Party in NY' },
+      { href: 'ja-grad-party.html', text: 'Grad Party in Jamaica' },
+      { href: 'inauguration.html', text: 'Inauguration in NYC' }
+    ]},
+    { label: 'Logistics', links: [
+      { href: 'grad-photoshoot.html', text: 'Grad Photoshoot' },
+      { href: 'birthday-photoshoot.html', text: 'Birthday Photoshoot' },
+      { href: 'party-coordination.html', text: 'Party Coordination' },
+      { href: 'trip-coordination.html', text: 'Trip Coordination' },
+      { href: 'neu-requirements.html', text: 'NEU Requirements' }
+    ]}
+  ];
+
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'nav-mobile-toggle';
+  btn.setAttribute('aria-label', 'Open menu');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = hamburgerSvg;
+
+  var panel = document.createElement('div');
+  panel.className = 'nav-mobile';
+  panel.setAttribute('aria-hidden', 'true');
+  menuData.forEach(function (section) {
+    var sectionEl = document.createElement('div');
+    sectionEl.className = 'nav-mobile-section';
+    var trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'nav-mobile-trigger';
+    trigger.textContent = section.label;
+    trigger.setAttribute('aria-expanded', 'false');
+    var linksWrap = document.createElement('div');
+    linksWrap.className = 'nav-mobile-links';
+    section.links.forEach(function (link) {
+      var a = document.createElement('a');
+      a.href = link.href;
+      a.textContent = link.text;
+      linksWrap.appendChild(a);
+    });
+    sectionEl.appendChild(trigger);
+    sectionEl.appendChild(linksWrap);
+    panel.appendChild(sectionEl);
+  });
+
+  function closeMenu() {
+    btn.setAttribute('aria-expanded', 'false');
+    panel.setAttribute('aria-hidden', 'true');
+    header.classList.remove('nav-mobile-open');
+    panel.querySelectorAll('.nav-mobile-section.is-open').forEach(function (s) {
+      s.classList.remove('is-open');
+      s.querySelector('.nav-mobile-trigger').setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function openMenu() {
+    btn.setAttribute('aria-expanded', 'true');
+    panel.setAttribute('aria-hidden', 'false');
+    header.classList.add('nav-mobile-open');
+  }
+
+  btn.addEventListener('click', function () {
+    if (header.classList.contains('nav-mobile-open')) {
+      closeMenu();
+    } else {
+      openMenu();
+    }
+  });
+
+  panel.querySelectorAll('.nav-mobile-trigger').forEach(function (trigger) {
+    trigger.addEventListener('click', function () {
+      var section = this.closest('.nav-mobile-section');
+      var isOpen = section.classList.contains('is-open');
+      panel.querySelectorAll('.nav-mobile-section.is-open').forEach(function (s) {
+        s.classList.remove('is-open');
+        s.querySelector('.nav-mobile-trigger').setAttribute('aria-expanded', 'false');
+      });
+      if (!isOpen) {
+        section.classList.add('is-open');
+        this.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  panel.querySelectorAll('.nav-mobile-links a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      closeMenu();
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (header.classList.contains('nav-mobile-open') && !header.contains(e.target)) {
+      closeMenu();
+    }
+  });
+
+  header.appendChild(btn);
+  header.appendChild(panel);
+})();
