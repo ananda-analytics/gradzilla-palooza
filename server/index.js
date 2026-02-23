@@ -32,6 +32,9 @@ app.post('/api/register', async (req, res) => {
     res.status(201).json({ ok: true });
   } catch (err) {
     console.error(err);
+    if (err.code === 11000) {
+      return res.status(200).json({ ok: true });
+    }
     res.status(500).json({ ok: false, error: 'Could not save. Try again.' });
   }
 });

@@ -47,7 +47,7 @@
   font-weight: 800;
   font-size: 1.5rem;
   margin: 0 0 1.25rem;
-  color: #0a0a0b;
+  color: #DC161D;
 }
 
 #gradzilla-gate-box p {
@@ -80,6 +80,10 @@
   outline: none;
   border-color: #DC161D;
   box-shadow: 0 0 0 2px rgba(220, 22, 29, 0.2);
+}
+
+#gradzilla-gate-form input.gate-field-filled {
+  background-color: #FCEBEB;
 }
 
 #gradzilla-gate-form button[type="submit"] {

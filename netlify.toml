@@ -1,7 +1,7 @@
 # Gradzilla Palooza — Netlify config
-# Functions are in netlify/functions/ (default)
-# Set MONGODB_URI in Netlify dashboard: Site settings → Environment variables
+# Frontend on Netlify; backend on Render. Set GRADZILLA_API_URL in Netlify env.
 
 [build]
+  command = "node scripts/inject-api-url.js"
   publish = "."
   functions = "netlify/functions"

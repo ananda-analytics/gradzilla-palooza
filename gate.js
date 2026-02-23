@@ -1,6 +1,9 @@
 (function () {
   var STORAGE_KEY = 'gradzilla_contact_done';
-  var API_URL = '/.netlify/functions/register';
+  // Node.js backend: set via Netlify env GRADZILLA_API_URL (injected at build), or same-origin
+  var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) || '';
+  var API_BASE = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
+  var API_URL = API_BASE + '/api/register';
 
   if (typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEY) === '1') {
     return;
@@ -41,6 +44,19 @@
   var form = document.getElementById('gradzilla-gate-form');
   var errorEl = document.getElementById('gradzilla-gate-error');
 
+  function updateFieldFilled(input) {
+    if ((input.value || '').trim().length > 0) {
+      input.classList.add('gate-field-filled');
+    } else {
+      input.classList.remove('gate-field-filled');
+    }
+  }
+  form.querySelectorAll('input[type="text"], input[type="tel"], input[type="email"]').forEach(function (input) {
+    input.addEventListener('input', function () { updateFieldFilled(input); });
+    input.addEventListener('change', function () { updateFieldFilled(input); });
+    updateFieldFilled(input);
+  });
+
   function hideGate() {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(STORAGE_KEY, '1');
@@ -74,13 +90,17 @@
       body: JSON.stringify(payload),
     })
       .then(function (res) {
-        return res.json().then(function (data) {
-          if (res.ok && data.ok) {
-            hideGate();
-          } else {
-            errorEl.textContent = data.error || 'Something went wrong. Try again.';
-          }
-        });
+        return res.json()
+          .then(function (data) {
+            if (res.ok && data && data.ok) {
+              hideGate();
+            } else {
+              errorEl.textContent = (data && data.error) || 'Something went wrong. Try again.';
+            }
+          })
+          .catch(function () {
+            errorEl.textContent = 'Something went wrong. Try again.';
+          });
       })
       .catch(function () {
         errorEl.textContent = 'Network error. Check your connection and try again.';

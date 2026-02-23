@@ -60,13 +60,9 @@ exports.handler = async (event) => {
     if (err.code === 11000) {
       return json({ ok: true }, 200);
     }
-    // Connection/auth errors — hint for site owner (Atlas: add 0.0.0/0 under Network Access)
-    const isConnectionError =
-      err.name === 'MongoServerSelectionError' ||
-      (err.message && /connection|ECONNREFUSED|ENOTFOUND|timed out/i.test(err.message));
-    const errorMsg = isConnectionError
-      ? 'Could not save. Check MongoDB connection (e.g. Atlas Network Access: allow 0.0.0.0/0).'
-      : 'Could not save. Try again.';
+    // All other MongoDB errors: point to the two most common fixes (Atlas Network Access + MONGODB_URI)
+    const errorMsg =
+      'Could not save. In Netlify, set MONGODB_URI. In MongoDB Atlas, open Network Access and add 0.0.0.0/0 (Allow from anywhere), then redeploy.';
     return json({ ok: false, error: errorMsg }, 500);
   } finally {
     await client.close();
