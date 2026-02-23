@@ -53,6 +53,168 @@ function initBdayRsvpModal() {
   }
 }
 
+// Birthday Party Plan checklists (works after full load and after soft nav)
+var BDAY_PLAN_STORAGE_PREFIX = 'gradzilla_bday_plan_';
+var BDAY_PLAN_DEFAULTS = {
+  ambiance: [
+    'Get custom cake',
+    'Get Ludi board and pieces',
+    'Set up Spades and Spit deck of cards',
+    'Set up Taboo',
+    'Set up Uno',
+    'Set up beer pong',
+    'Create Ananda trivia (and decide the setup will be sporadic like BeReal or a segment)',
+    'Create playlist: RnB, Dancehall, Afrobeats, Lovers Rock, Pop, Reggae, Karaoke vibes',
+    'Finalize menu with Mom',
+    'Get full cardboard cut out of me',
+    'Make rum punch',
+    'Write special note cards to everyone who is invited',
+    'Have bottles and beverages for mixed drinks',
+    'Plan out Bridgerton decor',
+    'Order Bridgerton decor',
+    'Setup Bridgerton decor',
+    'Get additional seating for people'
+  ],
+  photojournalism: [
+    'Make Instagram post with "Shine Bright Like a Diamond" song playing and the diamond of the season caption',
+    'Take fit pics of everyone that attends',
+    'Post the gold fit pics to 4K Bruno Mars',
+    'Practice my poses in my outfit',
+    'Finalize camera Mom will use for cinematography (ask Jamaica film people)',
+    'Create part of website where everyone can upload their pictures and videos'
+  ],
+  'people-management': [
+    'Ask people to bring bottles',
+    'Ask Aunties to prepare different parts of the cuisine',
+    'Talk to neighbors about parking',
+    'Coordinate pickup for city people',
+    'Ask Mom how many people can sleep over and leave in the morning'
+  ],
+  'serving-looks': [
+    'Book hair appointment (Bridgerton-esque updo)',
+    'Book makeup artist',
+    'Mani and pedi (call White)'
+  ]
+};
+
+function initBdayPartyPlanChecklists() {
+  var accordions = document.querySelectorAll('.bday-coord-accordion[data-section]');
+  if (!accordions.length) return;
+
+  function load(section) {
+    try {
+      var raw = localStorage.getItem(BDAY_PLAN_STORAGE_PREFIX + section);
+      if (raw) {
+        var data = JSON.parse(raw);
+        return Array.isArray(data) ? data : null;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function save(section, items) {
+    try {
+      localStorage.setItem(BDAY_PLAN_STORAGE_PREFIX + section, JSON.stringify(items));
+    } catch (e) {}
+  }
+
+  function getItems(section) {
+    var stored = load(section);
+    if (stored) return stored;
+    var def = BDAY_PLAN_DEFAULTS[section];
+    if (!def) return [];
+    return def.map(function (text) { return { text: text, checked: false }; });
+  }
+
+  function escapeHtml(s) {
+    var div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML;
+  }
+
+  function renderSection(accordion) {
+    var section = accordion.getAttribute('data-section');
+    if (!section) return;
+    var listEl = accordion.querySelector('.bday-coord-todo-list');
+    if (!listEl) return;
+    var items = getItems(section);
+    var sorted = items.slice().sort(function (a, b) {
+      return (a.checked ? 1 : 0) - (b.checked ? 1 : 0);
+    });
+    listEl.innerHTML = '';
+    sorted.forEach(function (item) {
+      var row = document.createElement('div');
+      row.className = 'bday-coord-todo-item' + (item.checked ? ' is-checked' : '');
+      row.setAttribute('role', 'listitem');
+      row.innerHTML =
+        '<label class="bday-coord-todo-label">' +
+          '<input type="checkbox" class="bday-coord-todo-cb" ' + (item.checked ? 'checked' : '') + ' />' +
+          '<span class="bday-coord-todo-text">' + escapeHtml(item.text) + '</span>' +
+        '</label>' +
+        '<div class="bday-coord-todo-btns">' +
+          '<button type="button" class="bday-coord-edit" aria-label="Edit">Edit</button>' +
+          '<button type="button" class="bday-coord-delete" aria-label="Delete">Delete</button>' +
+        '</div>';
+      listEl.appendChild(row);
+      var cb = row.querySelector('.bday-coord-todo-cb');
+      var textEl = row.querySelector('.bday-coord-todo-text');
+      var editBtn = row.querySelector('.bday-coord-edit');
+      var deleteBtn = row.querySelector('.bday-coord-delete');
+
+      cb.addEventListener('change', function () {
+        item.checked = cb.checked;
+        save(section, items);
+        renderSection(accordion);
+      });
+
+      editBtn.addEventListener('click', function () {
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'bday-coord-todo-input';
+        input.value = item.text;
+        textEl.replaceWith(input);
+        input.focus();
+        editBtn.style.display = 'none';
+        function commit() {
+          var newText = (input.value || '').trim();
+          if (newText) item.text = newText;
+          save(section, items);
+          renderSection(accordion);
+        }
+        input.addEventListener('blur', commit);
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') input.blur();
+        });
+      });
+
+      deleteBtn.addEventListener('click', function () {
+        var i = items.indexOf(item);
+        if (i !== -1) items.splice(i, 1);
+        save(section, items);
+        renderSection(accordion);
+      });
+    });
+  }
+
+  accordions.forEach(function (accordion) {
+    var section = accordion.getAttribute('data-section');
+    renderSection(accordion);
+    var addBtn = accordion.querySelector('.bday-coord-add');
+    if (addBtn) {
+      addBtn.replaceWith(addBtn.cloneNode(true));
+      var newAddBtn = accordion.querySelector('.bday-coord-add');
+      newAddBtn.addEventListener('click', function () {
+        var text = (prompt('New todo:') || '').trim();
+        if (!text) return;
+        var items = getItems(section);
+        items.push({ text: text, checked: false });
+        save(section, items);
+        renderSection(accordion);
+      });
+    }
+  });
+}
+
 // Gold confetti when viewing the birthday party page — more confetti, longer show
 function fireBirthdayConfetti() {
   var path = (window.location && window.location.pathname) ? window.location.pathname.replace(/\/$/, '') : '';
@@ -97,16 +259,21 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function () {
     fireBirthdayConfetti();
     initBdayRsvpModal();
+    initBdayPartyPlanChecklists();
   });
 } else {
   fireBirthdayConfetti();
   initBdayRsvpModal();
+  initBdayPartyPlanChecklists();
 }
 window.addEventListener('gradzilla-soft-nav-done', function (e) {
   var url = (e && e.detail && e.detail.url) ? e.detail.url : '';
   if (url.indexOf('birthday-party') !== -1) {
     fireBirthdayConfetti();
     initBdayRsvpModal();
+  }
+  if (url.indexOf('birthday-party-coordination') !== -1) {
+    initBdayPartyPlanChecklists();
   }
 });
 
