@@ -15,7 +15,7 @@
   overlay.innerHTML =
     '<div id="gradzilla-gate-box">' +
       '<h2 id="gradzilla-gate-title">Welcome to Ananda\'s Gradzilla Palooza</h2>' +
-      '<p>Sign in below so Ananda can keep you updated with all the exciting info (you will only need to do this once). Your data will NOT be used (Ananda literally built this website herself🦥).</p>' +
+      '<p>Sign in so that Ananda can keep you updated about all the exciting festivities ahead. Note, your data is protected and will not be used for any exploitative purposes. Ananda literally built this website herself 🦥.</p>' +
       '<form id="gradzilla-gate-form" novalidate>' +
         '<label for="gradzilla-first">First name</label>' +
         '<input type="text" id="gradzilla-first" name="firstName" required autocomplete="given-name" />' +

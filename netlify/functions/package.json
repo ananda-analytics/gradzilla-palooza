@@ -1,8 +1,0 @@
-{
-  "name": "gradzilla-netlify-functions",
-  "version": "1.0.0",
-  "description": "Netlify serverless functions for Gradzilla Palooza",
-  "dependencies": {
-    "mongodb": "^6.3.0"
-  }
-}
