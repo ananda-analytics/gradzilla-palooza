@@ -31,9 +31,11 @@
         var parser = new DOMParser();
         var doc = parser.parseFromString(html, 'text/html');
         var newTitle = doc.querySelector('title');
+        var newBody = doc.querySelector('body');
         var newMain = doc.querySelector('main');
         var newFooter = doc.querySelector('.site-footer');
         if (newTitle && newTitle.textContent) document.title = newTitle.textContent;
+        if (newBody) document.body.className = newBody.className || '';
         if (newMain) {
           main.innerHTML = newMain.innerHTML;
           main.className = newMain.className || '';

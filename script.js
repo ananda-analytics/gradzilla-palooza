@@ -192,6 +192,55 @@ function initGradweekAddToCalendar() {
   }
 }
 
+// NY Grad Party: Add to calendar (ICS) + Google link, works after soft nav
+function initNyGradAddToCalendar() {
+  var btn = document.getElementById('ny-grad-add-to-calendar');
+  if (!btn) return;
+  btn.replaceWith(btn.cloneNode(true));
+  var newBtn = document.getElementById('ny-grad-add-to-calendar');
+  newBtn.addEventListener('click', function () {
+    function escapeIcs(s) {
+      return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+    }
+    function formatIcsDateLocal(y, m, d, h, min) {
+      return y + String(m).padStart(2, '0') + String(d).padStart(2, '0') + 'T' + String(h).padStart(2, '0') + String(min).padStart(2, '0') + '00';
+    }
+    var tz = 'America/New_York';
+    var start = [2026, 5, 31, 13, 0];
+    var end = [2026, 5, 31, 18, 0];
+    var ics = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gradzilla Palooza//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:sports-grad-party-2026@gradzillapalooza',
+      'DTSTAMP:' + formatIcsDateLocal(2026, 1, 1, 12, 0) + 'Z',
+      'DTSTART;TZID=' + tz + ':' + formatIcsDateLocal(start[0], start[1], start[2], start[3], start[4]),
+      'DTEND;TZID=' + tz + ':' + formatIcsDateLocal(end[0], end[1], end[2], end[3], end[4]),
+      'SUMMARY:' + escapeIcs('Tournament Theme Grad Party – Ananda'),
+      'LOCATION:' + escapeIcs('La Casa de Ananda, 46 Parker Avenue, New City, NY 10956'),
+      'DESCRIPTION:' + escapeIcs('Grad Party in NY. Gradzilla Palooza.'),
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ];
+    var blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'sports-grad-party-ny.ics';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  });
+  var gcalLink = document.getElementById('ny-grad-google-calendar');
+  if (gcalLink) {
+    var title = encodeURIComponent('Tournament Theme Grad Party – Ananda');
+    var location = encodeURIComponent('La Casa de Ananda, 46 Parker Avenue, New City, NY 10956');
+    var details = encodeURIComponent('Grad Party in NY. Gradzilla Palooza.');
+    gcalLink.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=20260531T170000Z/20260531T220000Z&details=' + details + '&location=' + location;
+  }
+}
+
 function initGradweekRsvpModal() {
   var modal = document.getElementById('gradweek-rsvp-modal');
   var btn = document.getElementById('gradweek-join-cta');
@@ -278,18 +327,17 @@ function initNyGradPartyRsvpModal() {
     form.onsubmit = null;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var firstName = (form.querySelector('input[name="firstName"]') || {}).value;
-      var lastName = (form.querySelector('input[name="lastName"]') || {}).value;
       var rsvpEl = form.querySelector('input[name="rsvp"]:checked');
       var rsvpResponse = rsvpEl ? rsvpEl.value : '';
       var bringingChild = !!form.querySelector('input[name="bringingChild"]:checked');
       var bringingPet = !!form.querySelector('input[name="bringingPet"]:checked');
+      var bringingPlusOne = !!form.querySelector('input[name="bringingPlusOne"]:checked');
       var whoEl = form.querySelector('input[name="who"]');
       var who = whoEl ? whoEl.value.trim() : '';
       var familyEl = form.querySelector('input[name="family"]:checked');
       var familySelection = familyEl ? familyEl.value : '';
-      if (!firstName || !lastName || !rsvpResponse || !familySelection) {
-        alert('Please fill in first name, last name, attendance, and family.');
+      if (!rsvpResponse || !familySelection) {
+        alert('Please choose attendance and family.');
         return;
       }
       var userId = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_id') : '';
@@ -303,11 +351,10 @@ function initNyGradPartyRsvpModal() {
       var teams = ['Francis', 'Smith-Rickard', 'Parker'];
       function doPost(team) {
         var payload = {
-          firstName: firstName,
-          lastName: lastName,
           rsvpResponse: rsvpResponse,
           bringingChild: bringingChild,
           bringingPet: bringingPet,
+          bringingPlusOne: bringingPlusOne,
           who: who,
           familySelection: familySelection,
           team: team,
@@ -604,12 +651,13 @@ function runPlanChecklistsForContainer(container) {
     addBtn.addEventListener('click', function () {
       var text = (prompt('New todo:') || '').trim();
       if (!text || !apiConfig.apiBase) return;
+      var accordionIdStr = (accId != null && typeof accId.toString === 'function') ? accId.toString() : String(accId);
       addBtn.disabled = true;
       addBtn.textContent = 'Adding…';
       fetch(apiConfig.apiBase + '/api/plan-todos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planPrefix: planPrefix, accordionId: accId, text: text, checked: false }),
+        body: JSON.stringify({ planPrefix: planPrefix, accordionId: accordionIdStr, text: text, checked: false }),
       })
         .then(function (r) { return r.json(); })
         .then(function (data) {
@@ -910,6 +958,7 @@ if (document.readyState === 'loading') {
     initBdayAddToCalendar();
     initGradweekRsvpModal();
     initGradweekAddToCalendar();
+    initNyGradAddToCalendar();
     initNyGradPartyRsvpModal();
     initPlanChecklists();
   });
@@ -921,6 +970,7 @@ if (document.readyState === 'loading') {
   initBdayAddToCalendar();
   initGradweekRsvpModal();
   initGradweekAddToCalendar();
+  initNyGradAddToCalendar();
   initNyGradPartyRsvpModal();
   initPlanChecklists();
 }
@@ -938,6 +988,7 @@ window.addEventListener('gradzilla-soft-nav-done', function (e) {
   }
   if (url.indexOf('ny-grad-party') !== -1 && url.indexOf('ny-grad-party-plan') === -1) {
     fireNyOlympicsEmojiFall();
+    initNyGradAddToCalendar();
     initNyGradPartyRsvpModal();
   }
   initPlanChecklists();

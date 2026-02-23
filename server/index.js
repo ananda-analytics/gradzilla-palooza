@@ -261,12 +261,9 @@ app.post('/api/gradweek-rsvp', async (req, res) => {
 
 app.post('/api/ny-grad-party-rsvp', async (req, res) => {
   try {
-    const { userId, phone, firstName, lastName, rsvpResponse, bringingChild, bringingPet, who, familySelection, team } = req.body || {};
+    const { userId, phone, firstName, lastName, rsvpResponse, bringingChild, bringingPet, bringingPlusOne, who, familySelection, team } = req.body || {};
     const firstStr = firstName != null ? String(firstName).trim() : '';
     const lastStr = lastName != null ? String(lastName).trim() : '';
-    if (!firstStr || !lastStr) {
-      return res.status(400).json({ ok: false, error: 'First name and last name are required' });
-    }
     const rsvpStr = (rsvpResponse != null ? String(rsvpResponse).trim() : '').toLowerCase();
     if (!['yes', 'no', 'maybe'].includes(rsvpStr)) {
       return res.status(400).json({ ok: false, error: 'rsvpResponse must be yes, no, or maybe' });
@@ -297,6 +294,7 @@ app.post('/api/ny-grad-party-rsvp', async (req, res) => {
       rsvpResponse: rsvpStr,
       bringingChild: Boolean(bringingChild),
       bringingPet: Boolean(bringingPet),
+      bringingPlusOne: Boolean(bringingPlusOne),
       who: who != null ? String(who).trim() : '',
       familySelection: familyStr,
       team: teamStr,
@@ -442,20 +440,22 @@ app.post('/api/plan-todos', async (req, res) => {
     const { planPrefix, accordionId, text, checked, order } = req.body || {};
     const planPrefixStr = (planPrefix != null && String(planPrefix).trim()) || '';
     const textStr = (text != null && String(text).trim()) || '';
-    if (!planPrefixStr || !accordionId || !mongoose.Types.ObjectId.isValid(accordionId)) {
+    const accordionIdStr = accordionId != null ? String(accordionId).trim() : '';
+    if (!planPrefixStr || !accordionIdStr || !mongoose.Types.ObjectId.isValid(accordionIdStr)) {
       return res.status(400).json({ ok: false, error: 'planPrefix and valid accordionId are required' });
     }
     if (!textStr) {
       return res.status(400).json({ ok: false, error: 'text is required' });
     }
-    const accordion = await PlanAccordion.findOne({ _id: accordionId, planPrefix: planPrefixStr });
+    const accordionIdObj = new mongoose.Types.ObjectId(accordionIdStr);
+    const accordion = await PlanAccordion.findOne({ _id: accordionIdObj, planPrefix: planPrefixStr });
     if (!accordion) {
       return res.status(400).json({ ok: false, error: 'Accordion not found for this plan' });
     }
-    const todoOrder = typeof order === 'number' ? order : (await PlanTodo.countDocuments({ planPrefix: planPrefixStr, accordionId }));
+    const todoOrder = typeof order === 'number' ? order : (await PlanTodo.countDocuments({ planPrefix: planPrefixStr, accordionId: accordionIdObj }));
     const todo = await PlanTodo.create({
       planPrefix: planPrefixStr,
-      accordionId,
+      accordionId: accordionIdObj,
       text: textStr,
       checked: Boolean(checked),
       order: todoOrder,
@@ -467,7 +467,9 @@ app.post('/api/plan-todos', async (req, res) => {
     return res.status(201).json({ ok: true, todo: todoObj });
   } catch (err) {
     console.error('Plan todos POST error:', err);
-    return res.status(500).json({ ok: false, error: 'Could not create todo' });
+    const body = { ok: false, error: 'Could not create todo' };
+    if (process.env.NODE_ENV !== 'production' && err && err.message) body.detail = err.message;
+    return res.status(500).json(body);
   }
 });
 

@@ -1136,6 +1136,33 @@ button {
   color: var(--accent);
 }
 
+/* Grad Party in NY: center-align all text */
+.ny-grad-party-page .page-hero,
+.ny-grad-party-page .page-content {
+  text-align: center;
+}
+
+.ny-grad-party-page .page-hero .breadcrumb,
+.ny-grad-party-page .page-hero .schedule-list,
+.ny-grad-party-page .page-hero .schedule-item,
+.ny-grad-party-page .page-content p,
+.ny-grad-party-page .page-content .back-link {
+  text-align: center;
+}
+
+.ny-grad-party-page .page-content .olympics-team-list {
+  list-style-position: inside;
+  padding-left: 0;
+}
+
+.ny-grad-party-page .page-content .bday-btn-wrap {
+  text-align: center;
+}
+
+.ny-grad-party-page .page-content .bday-btn-wrap .cta-hero {
+  display: inline-block;
+}
+
 .gradweek-boston-page .gradweek-hero .gradweek-schedule {
   text-align: center;
   padding-top: 0.5rem;
@@ -1173,13 +1200,13 @@ button {
   display: inline-block;
 }
 
-/* Falling grad caps on Gradweek in Boston page */
+/* Falling grad caps on Gradweek in Boston page — fall off bottom of screen */
 .grad-cap-fall-container {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 9999;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .grad-cap-fall {
@@ -1199,17 +1226,17 @@ button {
 
 @keyframes grad-cap-fall {
   to {
-    transform: translateY(100vh) rotate(360deg);
+    transform: translateY(calc(100vh + 100px)) rotate(360deg);
   }
 }
 
-/* Falling Olympics emojis on Grad Party in NY page */
+/* Falling Olympics emojis on Grad Party in NY page — fall off bottom of screen */
 .olympics-emoji-fall-container {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 9999;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .olympics-emoji-fall {
@@ -1222,7 +1249,7 @@ button {
 
 @keyframes olympics-emoji-fall {
   to {
-    transform: translateY(100vh) rotate(360deg);
+    transform: translateY(calc(100vh + 100px)) rotate(360deg);
   }
 }
 
