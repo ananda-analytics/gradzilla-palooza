@@ -16,13 +16,7 @@
       { href: 'ja-grad-party.html', text: 'Grad Party in Jamaica' },
       { href: 'inauguration.html', text: 'Inauguration in NYC' }
     ]},
-    { label: 'Logistics', links: [
-      { href: 'grad-photoshoot.html', text: 'Grad Photoshoot' },
-      { href: 'birthday-photoshoot.html', text: 'Birthday Photoshoot' },
-      { href: 'birthday-party-coordination.html', text: 'Birthday Party Plan' },
-      { href: 'trip-coordination.html', text: 'Trip Coordination' },
-      { href: 'neu-requirements.html', text: 'NEU Requirements' }
-    ]}
+    { label: 'Logistics', href: 'logistics.html' }
   ];
 
   var btn = document.createElement('button');
@@ -38,21 +32,29 @@
   menuData.forEach(function (section) {
     var sectionEl = document.createElement('div');
     sectionEl.className = 'nav-mobile-section';
-    var trigger = document.createElement('button');
-    trigger.type = 'button';
-    trigger.className = 'nav-mobile-trigger';
-    trigger.textContent = section.label;
-    trigger.setAttribute('aria-expanded', 'false');
-    var linksWrap = document.createElement('div');
-    linksWrap.className = 'nav-mobile-links';
-    section.links.forEach(function (link) {
+    if (section.href) {
       var a = document.createElement('a');
-      a.href = link.href;
-      a.textContent = link.text;
-      linksWrap.appendChild(a);
-    });
-    sectionEl.appendChild(trigger);
-    sectionEl.appendChild(linksWrap);
+      a.href = section.href;
+      a.className = 'nav-mobile-trigger nav-mobile-link';
+      a.textContent = section.label;
+      sectionEl.appendChild(a);
+    } else {
+      var trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'nav-mobile-trigger';
+      trigger.textContent = section.label;
+      trigger.setAttribute('aria-expanded', 'false');
+      var linksWrap = document.createElement('div');
+      linksWrap.className = 'nav-mobile-links';
+      section.links.forEach(function (link) {
+        var a = document.createElement('a');
+        a.href = link.href;
+        a.textContent = link.text;
+        linksWrap.appendChild(a);
+      });
+      sectionEl.appendChild(trigger);
+      sectionEl.appendChild(linksWrap);
+    }
     panel.appendChild(sectionEl);
   });
 
@@ -95,7 +97,7 @@
     });
   });
 
-  panel.querySelectorAll('.nav-mobile-links a').forEach(function (a) {
+  panel.querySelectorAll('.nav-mobile-links a, .nav-mobile-link').forEach(function (a) {
     a.addEventListener('click', function () {
       closeMenu();
     });

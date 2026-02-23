@@ -19,7 +19,9 @@ const PAGE_PASSWORDS = [
   { pageId: 'trip-coordination.html', pageName: 'Trip Coordination', password: 'Mind Your Business' },
   { pageId: 'neu-requirements.html', pageName: 'NEU Requirements', password: 'Mind Your Business' },
   { pageId: 'grad-trip.html', pageName: 'Grad Trip', password: 'We Going to Africa' },
-  { pageId: 'logistics.html', pageName: 'Logistics', password: 'Mind Your Business' },
+  { pageId: 'logistics.html', pageName: 'Logistics', password: 'L0gHub#2026' },
+  { pageId: 'photoshoots.html', pageName: 'Photoshoots', password: 'Mind Your Business' },
+  { pageId: 'ny-grad-party-plan.html', pageName: 'NY Grad Party Plan', password: 'Mind Your Business' },
 ];
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/gradzilla-palooza';

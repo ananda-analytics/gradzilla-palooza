@@ -53,8 +53,7 @@ function initBdayRsvpModal() {
   }
 }
 
-// Birthday Party Plan checklists (works after full load and after soft nav)
-var BDAY_PLAN_STORAGE_PREFIX = 'gradzilla_bday_plan_';
+// Plan checklists (Birthday Party, Photoshoots, NY Grad Party, Boston Trip, NEU) — works after full load and soft nav
 var BDAY_PLAN_DEFAULTS = {
   ambiance: [
     'Get custom cake',
@@ -97,13 +96,32 @@ var BDAY_PLAN_DEFAULTS = {
   ]
 };
 
-function initBdayPartyPlanChecklists() {
-  var accordions = document.querySelectorAll('.bday-coord-accordion[data-section]');
+var PLAN_DEFAULTS = {
+  gradzilla_bday_plan: BDAY_PLAN_DEFAULTS,
+  gradzilla_photoshoots: { 'grad-photoshoot': [], 'birthday-photoshoot': [] },
+  gradzilla_ny_grad_party: {},
+  gradzilla_boston_trip: {},
+  gradzilla_neu_requirements: {
+    graduation: [
+      'Order a cap and gown',
+      'Register to graduate',
+      'Apply to speak at commencement',
+      'Black Grad'
+    ]
+  }
+};
+
+function runPlanChecklistsForContainer(container) {
+  var prefixAttr = container.getAttribute('data-plan-prefix');
+  if (!prefixAttr) return;
+  var storagePrefix = prefixAttr + '_';
+  var defaults = PLAN_DEFAULTS[prefixAttr] || {};
+  var accordions = container.querySelectorAll('.bday-coord-accordion[data-section]');
   if (!accordions.length) return;
 
   function load(section) {
     try {
-      var raw = localStorage.getItem(BDAY_PLAN_STORAGE_PREFIX + section);
+      var raw = localStorage.getItem(storagePrefix + section);
       if (raw) {
         var data = JSON.parse(raw);
         return Array.isArray(data) ? data : null;
@@ -114,14 +132,14 @@ function initBdayPartyPlanChecklists() {
 
   function save(section, items) {
     try {
-      localStorage.setItem(BDAY_PLAN_STORAGE_PREFIX + section, JSON.stringify(items));
+      localStorage.setItem(storagePrefix + section, JSON.stringify(items));
     } catch (e) {}
   }
 
   function getItems(section) {
     var stored = load(section);
     if (stored) return stored;
-    var def = BDAY_PLAN_DEFAULTS[section];
+    var def = defaults[section];
     if (!def) return [];
     return def.map(function (text) { return { text: text, checked: false }; });
   }
@@ -215,6 +233,10 @@ function initBdayPartyPlanChecklists() {
   });
 }
 
+function initPlanChecklists() {
+  document.querySelectorAll('.bday-coord-accordions[data-plan-prefix]').forEach(runPlanChecklistsForContainer);
+}
+
 // Gold confetti when viewing the birthday party page — more confetti, longer show
 function fireBirthdayConfetti() {
   var path = (window.location && window.location.pathname) ? window.location.pathname.replace(/\/$/, '') : '';
@@ -259,22 +281,20 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function () {
     fireBirthdayConfetti();
     initBdayRsvpModal();
-    initBdayPartyPlanChecklists();
+    initPlanChecklists();
   });
 } else {
   fireBirthdayConfetti();
   initBdayRsvpModal();
-  initBdayPartyPlanChecklists();
+  initPlanChecklists();
 }
 window.addEventListener('gradzilla-soft-nav-done', function (e) {
   var url = (e && e.detail && e.detail.url) ? e.detail.url : '';
-  if (url.indexOf('birthday-party') !== -1) {
+  if (url.indexOf('birthday-party') !== -1 && url.indexOf('coordination') === -1) {
     fireBirthdayConfetti();
     initBdayRsvpModal();
   }
-  if (url.indexOf('birthday-party-coordination') !== -1) {
-    initBdayPartyPlanChecklists();
-  }
+  initPlanChecklists();
 });
 
 // Dropdown nav: click to toggle, close on outside click

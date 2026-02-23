@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="/profile-pic.jpeg" type="image/jpeg" />
-  <title>Trip Coordination — Ananda's Festivities</title>
+  <title>Boston Trip — Ananda's Festivities</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
@@ -35,29 +35,43 @@
           <a href="inauguration.html">Inauguration in NYC</a>
         </div>
       </div>
-      <div class="nav-dropdown">
-        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Logistics</button>
-        <div class="dropdown-menu">
-          <a href="grad-photoshoot.html">Grad Photoshoot</a>
-          <a href="birthday-photoshoot.html">Birthday Photoshoot</a>
-          <a href="birthday-party-coordination.html">Birthday Party Plan</a>
-          <a href="trip-coordination.html">Trip Coordination</a>
-          <a href="neu-requirements.html">NEU Requirements</a>
-        </div>
-      </div>
+      <a href="logistics.html" class="nav-link">Logistics</a>
     </nav>
   </header>
 
   <main>
     <section class="page-hero">
-      <p class="breadcrumb"><a href="index.html">Home</a> / Logistics / Trip Coordination</p>
-      <h1>Trip Coordination</h1>
-      <p>From flights to itineraries — we’ve got you.</p>
+      <p class="breadcrumb"><a href="index.html">Home</a> / <a href="logistics.html">Logistics</a> / Boston Trip</p>
+      <h1>Boston Trip</h1>
+      <p>From flights to itineraries — stay on track.</p>
     </section>
     <section class="page-content">
-      <p>Trip coordination for Gradzilla getaways: travel, accommodation, activities, and group logistics. We handle the planning so your crew can focus on the adventure.</p>
-      <p>Packages and booking coming soon. Get updates to be first in the know.</p>
-      <a href="index.html" class="back-link">← Back to home</a>
+      <p>Boston trip to-dos: travel, accommodation, activities, and group logistics. Expand each section to see the list.</p>
+      <div class="bday-coord-accordions" data-plan-prefix="gradzilla_boston_trip">
+        <details class="bday-coord-accordion" data-section="travel">
+          <summary>Travel</summary>
+          <div class="bday-coord-todo-list" role="list"></div>
+          <div class="bday-coord-actions">
+            <button type="button" class="bday-coord-add">Add todo</button>
+          </div>
+        </details>
+        <details class="bday-coord-accordion" data-section="accommodation">
+          <summary>Accommodation</summary>
+          <div class="bday-coord-todo-list" role="list"></div>
+          <div class="bday-coord-actions">
+            <button type="button" class="bday-coord-add">Add todo</button>
+          </div>
+        </details>
+        <details class="bday-coord-accordion" data-section="activities">
+          <summary>Activities</summary>
+          <div class="bday-coord-todo-list" role="list"></div>
+          <div class="bday-coord-actions">
+            <button type="button" class="bday-coord-add">Add todo</button>
+          </div>
+        </details>
+      </div>
+      <a href="logistics.html" class="back-link">← Back to Logistics</a>
+      <a href="index.html" class="back-link" style="margin-left: 1rem;">Back to home</a>
     </section>
   </main>
 
