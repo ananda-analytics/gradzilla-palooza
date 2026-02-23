@@ -406,7 +406,7 @@ button {
 /* Mobile: smaller GIFs, no white bg; tight spacing between top GIF, title, and side GIFs */
 @media (max-width: 599px) {
   .hero {
-    padding-top: 0.5rem;
+    padding-top: 0;
   }
   .hero-gif {
     background: none;
@@ -418,8 +418,8 @@ button {
     height: 84px;
   }
   .hero-title {
-    margin-top: 0.25rem;
-    margin-bottom: 0.5rem;
+    margin-top: -0.5rem;
+    margin-bottom: 0.35rem;
   }
   .hero-gif-left {
     left: 4%;
