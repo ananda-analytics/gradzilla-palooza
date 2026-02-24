@@ -9,6 +9,7 @@ const PageUnlock = require('./models/PageUnlock');
 const BirthdayRsvp = require('./models/BirthdayRsvp');
 const GradweekRsvp = require('./models/GradweekRsvp');
 const NyGradPartyRsvp = require('./models/NyGradPartyRsvp');
+const JaGradPartyRsvp = require('./models/JaGradPartyRsvp');
 const NoPasswordClick = require('./models/NoPasswordClick');
 const PlanAccordion = require('./models/PlanAccordion');
 const PlanTodo = require('./models/PlanTodo');
@@ -328,6 +329,41 @@ app.post('/api/ny-grad-party-rsvp', async (req, res) => {
     return res.status(201).json({ ok: true });
   } catch (err) {
     console.error('NY Grad Party RSVP error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not save RSVP' });
+  }
+});
+
+app.post('/api/ja-grad-party-rsvp', async (req, res) => {
+  try {
+    const { userId, phone, attendance, stayOvernight } = req.body || {};
+    const attendanceStr = (attendance != null ? String(attendance).trim() : '').toLowerCase();
+    if (!['yes', 'no', 'maybe'].includes(attendanceStr)) {
+      return res.status(400).json({ ok: false, error: 'attendance must be yes, no, or maybe' });
+    }
+    const stayStr = (stayOvernight != null ? String(stayOvernight).trim() : '').toLowerCase();
+    if (!['yes', 'no', 'maybe'].includes(stayStr)) {
+      return res.status(400).json({ ok: false, error: 'stayOvernight must be yes, no, or maybe' });
+    }
+    let contactId = null;
+    if (userId && typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {
+      contactId = userId;
+    }
+    if (!contactId && phone && typeof phone === 'string') {
+      const contact = await Contact.findOne({ phone: String(phone).trim() });
+      if (contact) contactId = contact._id.toString();
+    }
+    if (!contactId) {
+      return res.status(400).json({ ok: false, error: 'userId or phone required' });
+    }
+    await JaGradPartyRsvp.create({
+      userId: contactId,
+      attendance: attendanceStr,
+      stayOvernight: stayStr,
+      rsvpAt: new Date(),
+    });
+    return res.status(201).json({ ok: true });
+  } catch (err) {
+    console.error('JA Grad Party RSVP error:', err);
     return res.status(500).json({ ok: false, error: 'Could not save RSVP' });
   }
 });

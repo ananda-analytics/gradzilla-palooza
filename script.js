@@ -278,6 +278,63 @@ function initGradweekRsvpModal() {
   }
 }
 
+function initJaGradPartyRsvpModal() {
+  var modal = document.getElementById('ja-grad-rsvp-modal');
+  var btn = document.getElementById('ja-grad-rsvp-btn');
+  var form = document.getElementById('ja-grad-rsvp-form');
+  if (!btn || !modal) return;
+  var closeBtn = modal.querySelector('.ny-grad-rsvp-close');
+  function openModal(e) {
+    if (e) e.preventDefault();
+    modal.removeAttribute('hidden');
+  }
+  function closeModal() { modal.setAttribute('hidden', ''); }
+  btn.replaceWith(btn.cloneNode(true));
+  var newBtn = document.getElementById('ja-grad-rsvp-btn');
+  newBtn.addEventListener('click', openModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  if (form) {
+    form.onsubmit = null;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var attendanceEl = form.querySelector('input[name="ja-attendance"]:checked');
+      var stayEl = form.querySelector('input[name="ja-stayOvernight"]:checked');
+      var attendance = attendanceEl ? attendanceEl.value : '';
+      var stayOvernight = stayEl ? stayEl.value : '';
+      if (!attendance || !stayOvernight) {
+        alert('Please answer both questions.');
+        return;
+      }
+      var userId = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_id') : '';
+      var phone = typeof localStorage !== 'undefined' ? localStorage.getItem('gradzilla_user_phone') : '';
+      if (!userId && !phone) {
+        alert('Please sign in first (refresh and complete the welcome form).');
+        return;
+      }
+      var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
+      var apiBase = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
+      var payload = { attendance: attendance, stayOvernight: stayOvernight };
+      if (userId) payload.userId = userId; else payload.phone = phone;
+      fetch(apiBase + '/api/ja-grad-party-rsvp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.ok) {
+            alert('Thanks for RSVPing! Ananda will be in touch.');
+            closeModal();
+          } else {
+            alert((data && data.error) || 'Something went wrong. Try again.');
+          }
+        })
+        .catch(function () { alert('Network error. Try again.'); });
+    });
+  }
+}
+
 function initNyGradPartyRsvpModal() {
   var modal = document.getElementById('ny-grad-rsvp-modal');
   var btn = document.getElementById('ny-grad-rsvp-btn');
@@ -831,6 +888,36 @@ function initPlanChecklists() {
   document.querySelectorAll('.bday-coord-accordions[data-plan-prefix]').forEach(runPlanChecklistsForContainer);
 }
 
+// Jamaica emojis falling when viewing the Grad Party in Jamaica page
+var JA_EMOJIS = ['🏝️', '🇯🇲', '🌊', '⛱️', '☀️', '🐚', '🥭'];
+
+function fireJaEmojiFall() {
+  var path = (window.location && window.location.pathname) ? window.location.pathname.replace(/\/$/, '') : '';
+  var page = path.split('/').pop() || '';
+  if (page !== 'ja-grad-party' && page !== 'ja-grad-party.html') return;
+
+  var container = document.createElement('div');
+  container.className = 'ja-emoji-fall-container';
+  var emojiCount = 56;
+  var durationMin = 5;
+  var durationMax = 10;
+
+  for (var i = 0; i < emojiCount; i++) {
+    var el = document.createElement('span');
+    el.className = 'ja-emoji-fall';
+    el.textContent = JA_EMOJIS[Math.floor(Math.random() * JA_EMOJIS.length)];
+    el.style.left = Math.random() * 100 + '%';
+    el.style.animationDuration = (durationMin + Math.random() * (durationMax - durationMin)) + 's';
+    el.style.animationDelay = Math.random() * 3 + 's';
+    container.appendChild(el);
+  }
+
+  document.body.appendChild(container);
+  setTimeout(function () {
+    if (container.parentNode) container.parentNode.removeChild(container);
+  }, (durationMax + 2) * 1000);
+}
+
 // Olympics emojis falling when viewing the Grad Party in NY page
 var NY_OLYMPICS_EMOJIS = ['⚽️', '🏀', '🏈', '⚾️', '🏓', '🥊', '⛳️', '🤺', '🏐', '🎳', '🏆', '🥇', '🥈', '🥉'];
 
@@ -943,6 +1030,9 @@ function runPageEffectsForUrl(url) {
   if (url.indexOf('ny-grad-party') !== -1 && url.indexOf('ny-grad-party-plan') === -1) {
     fireNyOlympicsEmojiFall();
   }
+  if (url.indexOf('ja-grad-party') !== -1) {
+    fireJaEmojiFall();
+  }
 }
 
 if (document.readyState === 'loading') {
@@ -953,6 +1043,7 @@ if (document.readyState === 'loading') {
     initGradweekAddToCalendar();
     initNyGradPartyRsvpModal();
     initNyGradAddToCalendar();
+    initJaGradPartyRsvpModal();
     initPlanChecklists();
   });
 } else {
@@ -962,6 +1053,7 @@ if (document.readyState === 'loading') {
   initGradweekAddToCalendar();
   initNyGradPartyRsvpModal();
   initNyGradAddToCalendar();
+  initJaGradPartyRsvpModal();
   initPlanChecklists();
 }
 
@@ -983,6 +1075,9 @@ window.addEventListener('gradzilla-soft-nav-done', function (e) {
   if (url.indexOf('ny-grad-party') !== -1 && url.indexOf('ny-grad-party-plan') === -1) {
     initNyGradPartyRsvpModal();
     initNyGradAddToCalendar();
+  }
+  if (url.indexOf('ja-grad-party') !== -1) {
+    initJaGradPartyRsvpModal();
   }
   initPlanChecklists();
 });

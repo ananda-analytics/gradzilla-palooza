@@ -1285,6 +1285,32 @@ button {
   }
 }
 
+/* Jamaica page: red title and red italic copy */
+.ja-grad-party-page .ja-grad-title,
+.ja-grad-title { color: #DC161D; }
+.ja-grad-red-copy { color: #DC161D; }
+
+/* Falling Jamaica emojis on Grad Party in Jamaica page */
+.ja-emoji-fall-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: visible;
+}
+.ja-emoji-fall {
+  position: absolute;
+  top: -60px;
+  font-size: 1.5rem;
+  line-height: 1;
+  animation: ja-emoji-fall linear forwards;
+}
+@keyframes ja-emoji-fall {
+  to {
+    transform: translateY(calc(100vh + 100px)) rotate(360deg);
+  }
+}
+
 .bday-tagline {
   font-family: "Style Script", cursive;
   font-weight: 400;
