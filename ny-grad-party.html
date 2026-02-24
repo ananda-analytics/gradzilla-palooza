@@ -107,11 +107,7 @@
             <p class="ny-grad-rsvp-q">Spin to find your team!</p>
             <div class="ny-grad-wheel-outer">
               <div class="ny-grad-wheel-pointer" aria-hidden="true"></div>
-              <div id="ny-grad-wheel" class="ny-grad-wheel" aria-label="Team wheel">
-                <span class="ny-grad-wheel-label ny-grad-wheel-label-parker">Parker</span>
-                <span class="ny-grad-wheel-label ny-grad-wheel-label-smith">Smith-Rickards</span>
-                <span class="ny-grad-wheel-label ny-grad-wheel-label-francis">Francis</span>
-              </div>
+              <div id="ny-grad-wheel" class="ny-grad-wheel" aria-label="Team wheel"></div>
             </div>
             <p id="ny-grad-wheel-result" class="ny-grad-wheel-result"></p>
           </div>
@@ -139,11 +135,7 @@
       .ny-grad-wheel-wrap { margin-top: 1rem; padding: 1rem; background: rgba(0,0,0,0.05); border-radius: 10px; text-align: center; }
       .ny-grad-wheel-outer { position: relative; width: 200px; height: 200px; margin: 0 auto 0.75rem; }
       .ny-grad-wheel-pointer { position: absolute; left: 50%; top: -4px; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 14px solid #0a0a0b; z-index: 2; pointer-events: none; }
-      .ny-grad-wheel { position: relative; width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(#FFBA15 0deg 120deg, #007445 120deg 240deg, #000000 240deg 360deg); transform-origin: center center; box-shadow: 0 2px 12px rgba(0,0,0,0.2); }
-      .ny-grad-wheel-label { position: absolute; left: 50%; top: 50%; transform-origin: center center; font-size: 0.7rem; font-weight: 700; white-space: nowrap; color: #0a0a0b; text-shadow: 0 0 2px rgba(255,255,255,0.8); pointer-events: none; z-index: 1; }
-      .ny-grad-wheel-label-parker { transform: rotate(60deg) translateY(-42%); }
-      .ny-grad-wheel-label-smith { transform: rotate(180deg) translateY(-42%); color: #fff; text-shadow: 0 0 2px rgba(0,0,0,0.5); }
-      .ny-grad-wheel-label-francis { transform: rotate(300deg) translateY(-42%); color: #fff; text-shadow: 0 0 2px rgba(0,0,0,0.5); }
+      .ny-grad-wheel { width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(#FFBA15 0deg 120deg, #007445 120deg 240deg, #000000 240deg 360deg); transform-origin: center center; box-shadow: 0 2px 12px rgba(0,0,0,0.2); }
       .ny-grad-wheel-result { font-weight: 600; margin: 0; font-size: 1rem; }
       .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
     </style>
