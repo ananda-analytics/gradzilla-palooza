@@ -225,6 +225,12 @@ app.post('/api/birthday-rsvp', async (req, res) => {
       plusOnesCount: count,
       rsvpAt: new Date(),
     });
+    await sendPushToContact(
+      contactId,
+      'Thank you for RSVPing for 24th Birthday Party!',
+      'Stay tuned for more information.',
+      '/birthday-party.html'
+    );
     return res.status(201).json({ ok: true });
   } catch (err) {
     console.error('Birthday RSVP error:', err);
@@ -259,6 +265,12 @@ app.post('/api/gradweek-rsvp', async (req, res) => {
       attendance: attendanceStr,
       rsvpAt: new Date(),
     });
+    await sendPushToContact(
+      contactId,
+      'Thank you for RSVPing for Gradweek in Boston!',
+      'Stay tuned for more information.',
+      '/gradweek-boston.html'
+    );
     return res.status(201).json({ ok: true });
   } catch (err) {
     console.error('Gradweek RSVP error:', err);
@@ -307,6 +319,12 @@ app.post('/api/ny-grad-party-rsvp', async (req, res) => {
       team: teamStr,
       rsvpAt: new Date(),
     });
+    await sendPushToContact(
+      contactId,
+      'Thank you for RSVPing for Grad Party in NY!',
+      'Stay tuned for more information.',
+      '/ny-grad-party.html'
+    );
     return res.status(201).json({ ok: true });
   } catch (err) {
     console.error('NY Grad Party RSVP error:', err);
@@ -533,6 +551,30 @@ if (VAPID_PUBLIC && VAPID_PRIVATE) {
   webPush.setVapidDetails(VAPID_EMAIL, VAPID_PUBLIC, VAPID_PRIVATE);
 }
 
+/** Send a push notification to all subscriptions for a contact. No throw; logs errors. */
+async function sendPushToContact(contactId, title, body, url) {
+  if (!contactId || !VAPID_PUBLIC || !VAPID_PRIVATE) return;
+  try {
+    const subs = await PushSubscription.find({ userId: contactId }).lean();
+    const payload = JSON.stringify({ title, body, url: url || '/' });
+    for (const sub of subs) {
+      try {
+        await webPush.sendNotification(
+          { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } },
+          payload,
+          { TTL: 86400 }
+        );
+      } catch (e) {
+        if (e.statusCode === 410 || e.statusCode === 404) {
+          try { await PushSubscription.deleteOne({ endpoint: sub.endpoint }); } catch (_) {}
+        }
+      }
+    }
+  } catch (err) {
+    console.error('sendPushToContact error:', err);
+  }
+}
+
 function requireAdminSecret(req, res, next) {
   const secret = (req.headers['x-admin-secret'] || req.query.adminSecret || '').trim();
   if (!ADMIN_SECRET || secret !== ADMIN_SECRET) {
@@ -571,7 +613,7 @@ app.post('/api/push-subscribe', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'subscription.keys.p256dh and keys.auth required' });
     }
     const userAgent = (req.headers['user-agent'] || '').slice(0, 512);
-    await PushSubscription.findOneAndUpdate(
+    const doc = await PushSubscription.findOneAndUpdate(
       { endpoint },
       {
         userId: contactId,
@@ -582,6 +624,29 @@ app.post('/api/push-subscribe', async (req, res) => {
       },
       { upsert: true, new: true }
     );
+
+    // Send welcome notification: "Your information has been stored. Ananda is excited to celebrate with you!"
+    if (VAPID_PUBLIC && VAPID_PRIVATE && doc) {
+      const contact = await Contact.findById(contactId).select('firstName').lean();
+      const firstName = (contact && contact.firstName) ? String(contact.firstName).trim() : '';
+      const welcomeTitle = "You're in! 🎉";
+      const welcomeBody = firstName
+        ? `${firstName}, your information has been stored. Ananda is excited to celebrate with you!`
+        : 'Your information has been stored. Ananda is excited to celebrate with you!';
+      const welcomePayload = JSON.stringify({ title: welcomeTitle, body: welcomeBody, url: '/' });
+      try {
+        await webPush.sendNotification(
+          { endpoint: doc.endpoint, keys: { p256dh: doc.keys.p256dh, auth: doc.keys.auth } },
+          welcomePayload,
+          { TTL: 86400 }
+        );
+      } catch (e) {
+        if (e.statusCode === 410 || e.statusCode === 404) {
+          try { await PushSubscription.deleteOne({ endpoint: doc.endpoint }); } catch (_) {}
+        }
+      }
+    }
+
     return res.status(201).json({ ok: true });
   } catch (err) {
     console.error('Push subscribe error:', err);

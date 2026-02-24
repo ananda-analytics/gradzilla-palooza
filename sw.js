@@ -21,15 +21,18 @@ self.addEventListener('notificationclick', function (event) {
   event.notification.close();
   var url = event.notification.data && event.notification.data.url;
   if (url) {
+    var fullUrl = (url.indexOf('http') === 0) ? url : (self.location.origin + (url.indexOf('/') === 0 ? url : '/' + url));
     event.waitUntil(
       self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clientList) {
         for (var i = 0; i < clientList.length; i++) {
           if (clientList[i].url && clientList[i].focus) {
-            clientList[i].navigate(url);
-            return clientList[i].focus();
+            if (clientList[i].navigate) {
+              clientList[i].navigate(fullUrl);
+              return clientList[i].focus();
+            }
           }
         }
-        if (self.clients.openWindow) return self.clients.openWindow(url);
+        if (self.clients.openWindow) return self.clients.openWindow(fullUrl);
       })
     );
   }

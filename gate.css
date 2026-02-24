@@ -83,6 +83,27 @@
   box-shadow: 0 0 0 2px rgba(220, 22, 29, 0.2);
 }
 
+#gradzilla-gate-form .gradzilla-gate-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: #4a4a4e;
+  margin-bottom: 1rem;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+#gradzilla-gate-form .gradzilla-gate-checkbox-label input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+  accent-color: #DC161D;
+  cursor: pointer;
+}
+
 #gradzilla-gate-form input.gate-field-filled,
 #gradzilla-gate-form input:-webkit-autofill,
 #gradzilla-gate-form input:-webkit-autofill:hover,

@@ -6,6 +6,61 @@
   var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) || '';
   var API_BASE = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
   var API_URL = API_BASE + '/api/register';
+  var PUSH_SUBSCRIBED_KEY = 'gradzilla_push_subscribed';
+
+  function urlBase64ToUint8Array(base64String) {
+    var padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    var rawData = atob(base64);
+    var outputArray = new Uint8Array(rawData.length);
+    for (var i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+    return outputArray;
+  }
+
+  function subscribeAndSendWelcome(apiBase, userId, email) {
+    if (!apiBase) return;
+    Promise.resolve()
+      .then(function () { return Notification.requestPermission(); })
+      .then(function (permission) {
+        if (permission !== 'granted') return null;
+        return navigator.serviceWorker.register('/sw.js');
+      })
+      .then(function (reg) { return reg ? reg.ready : null; })
+      .then(function (reg) {
+        if (!reg) return null;
+        return fetch(apiBase + '/api/push-vapid-public').then(function (r) { return r.json(); }).then(function (data) {
+          return { reg: reg, data: data };
+        });
+      })
+      .then(function (out) {
+        if (!out || !out.data || !out.data.ok || !out.data.publicKey) return null;
+        return out.reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(out.data.publicKey),
+        }).then(function (subscription) {
+          return { subscription: subscription, out: out };
+        });
+      })
+      .then(function (result) {
+        if (!result || !result.subscription) return null;
+        var sub = result.subscription.toJSON ? result.subscription.toJSON() : {
+          endpoint: result.subscription.endpoint,
+          keys: (result.subscription.getKey && result.subscription.getKey('p256dh')) ? { p256dh: btoa(String.fromCharCode.apply(null, new Uint8Array(result.subscription.getKey('p256dh')))), auth: btoa(String.fromCharCode.apply(null, new Uint8Array(result.subscription.getKey('auth')))) } : {},
+        };
+        if (!sub.keys) sub.keys = {};
+        return fetch(apiBase + '/api/push-subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription: sub, userId: userId, email: email }),
+        }).then(function (r) { return r.json(); });
+      })
+      .then(function (result) {
+        if (result && result.ok && typeof localStorage !== 'undefined') {
+          try { localStorage.setItem(PUSH_SUBSCRIBED_KEY, '1'); } catch (e) {}
+        }
+      })
+      .catch(function () {});
+  }
 
   function parseInviteCode(codeString) {
     if (!codeString || typeof codeString !== 'string') {
@@ -120,6 +175,9 @@
         '<input type="tel" id="gradzilla-phone" name="phone" required autocomplete="tel" />' +
         '<label for="gradzilla-email">Email address</label>' +
         '<input type="email" id="gradzilla-email" name="email" required autocomplete="email" />' +
+        '<label class="gradzilla-gate-checkbox-label">' +
+        '<input type="checkbox" id="gradzilla-allow-notifications" name="allowNotifications" checked />' +
+        ' Send me updates and reminders (you can turn this off anytime in your browser settings)</label>' +
         '<button type="submit">Continue</button>' +
         '<p id="gradzilla-gate-error" role="alert"></p>' +
       '</form>' +
@@ -177,12 +235,15 @@
       }
     }
 
+    var allowNotifsEl = document.getElementById('gradzilla-allow-notifications');
+    var allowNotifications = allowNotifsEl ? !!allowNotifsEl.checked : true;
     var payload = {
       firstName: (document.getElementById('gradzilla-first').value || '').trim(),
       lastName: (document.getElementById('gradzilla-last').value || '').trim(),
       phone: (document.getElementById('gradzilla-phone').value || '').trim(),
       email: (document.getElementById('gradzilla-email').value || '').trim(),
       inviteCode: inviteCodeFromStorage,
+      allowNotifications: allowNotifications,
     };
 
     if (!payload.firstName || !payload.lastName || !payload.phone || !payload.email) {
@@ -213,6 +274,9 @@
                 } catch (e) {}
                 recordPageUnlock(data.userId || null, payload.phone);
                 hideGate();
+                if (payload.allowNotifications && data.userId && ('Notification' in window) && ('serviceWorker' in navigator) && ('PushManager' in window)) {
+                  subscribeAndSendWelcome(API_BASE, data.userId, payload.email);
+                }
               } else {
                 errorEl.textContent = (data && data.error) || 'Something went wrong. Try again.';
               }
