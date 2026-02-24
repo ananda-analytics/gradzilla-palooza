@@ -1288,7 +1288,11 @@ button {
 /* Jamaica page: red title and red italic copy */
 .ja-grad-party-page .ja-grad-title,
 .ja-grad-title { color: #DC161D; }
-.ja-grad-red-copy { color: #DC161D; }
+.ja-grad-rsvp-title { color: #DC161D; }
+.ja-grad-rsvp-options .ny-grad-rsvp-radio-label { display: block; margin-bottom: 0.35rem; }
+.ja-grad-red-copy { color: #DC161D; font-weight: bold; }
+.ja-grad-copy-centered { text-align: center; }
+.ja-grad-copy-centered p { max-width: 42em; margin-left: auto; margin-right: auto; }
 
 /* Falling Jamaica emojis on Grad Party in Jamaica page */
 .ja-emoji-fall-container {

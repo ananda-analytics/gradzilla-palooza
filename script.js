@@ -174,6 +174,48 @@ function initGradweekAddToCalendar() {
   });
 }
 
+// Jamaica Grad Party: Add to calendar (ICS download)
+function initJaGradAddToCalendar() {
+  var btn = document.getElementById('ja-grad-add-to-calendar');
+  if (!btn) return;
+  btn.replaceWith(btn.cloneNode(true));
+  var newBtn = document.getElementById('ja-grad-add-to-calendar');
+  newBtn.addEventListener('click', function () {
+    function escapeIcs(s) {
+      return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+    }
+    function formatIcsDateLocal(y, m, d, h, min) {
+      return y + String(m).padStart(2, '0') + String(d).padStart(2, '0') + 'T' + String(h).padStart(2, '0') + String(min).padStart(2, '0') + '00';
+    }
+    var tz = 'America/Jamaica';
+    var start = [2026, 6, 20, 13, 0];
+    var end = [2026, 6, 20, 18, 0];
+    var ics = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gradzilla Palooza//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:all-white-beach-party-2026@gradzillapalooza',
+      'DTSTAMP:' + formatIcsDateLocal(2026, 1, 1, 12, 0) + 'Z',
+      'DTSTART;TZID=' + tz + ':' + formatIcsDateLocal(start[0], start[1], start[2], start[3], start[4]),
+      'DTEND;TZID=' + tz + ':' + formatIcsDateLocal(end[0], end[1], end[2], end[3], end[4]),
+      'SUMMARY:' + escapeIcs('All White Beach Party – Ananda'),
+      'LOCATION:' + escapeIcs('Sugarman Beach, St. Catherine, Jamaica'),
+      'DESCRIPTION:' + escapeIcs('Grad Party in Jamaica. Gradzilla Palooza.'),
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ];
+    var blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'all-white-beach-party-ja.ics';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  });
+}
+
 // NY Grad Party: Add to calendar (ICS download)
 function initNyGradAddToCalendar() {
   var btn = document.getElementById('ny-grad-add-to-calendar');
@@ -1044,6 +1086,7 @@ if (document.readyState === 'loading') {
     initNyGradPartyRsvpModal();
     initNyGradAddToCalendar();
     initJaGradPartyRsvpModal();
+    initJaGradAddToCalendar();
     initPlanChecklists();
   });
 } else {
@@ -1054,6 +1097,7 @@ if (document.readyState === 'loading') {
   initNyGradPartyRsvpModal();
   initNyGradAddToCalendar();
   initJaGradPartyRsvpModal();
+  initJaGradAddToCalendar();
   initPlanChecklists();
 }
 
@@ -1078,6 +1122,7 @@ window.addEventListener('gradzilla-soft-nav-done', function (e) {
   }
   if (url.indexOf('ja-grad-party') !== -1) {
     initJaGradPartyRsvpModal();
+    initJaGradAddToCalendar();
   }
   initPlanChecklists();
 });

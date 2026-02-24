@@ -341,8 +341,8 @@ app.post('/api/ja-grad-party-rsvp', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'attendance must be yes, no, or maybe' });
     }
     const stayStr = (stayOvernight != null ? String(stayOvernight).trim() : '').toLowerCase();
-    if (!['yes', 'no', 'maybe'].includes(stayStr)) {
-      return res.status(400).json({ ok: false, error: 'stayOvernight must be yes, no, or maybe' });
+    if (!['yes', 'no'].includes(stayStr)) {
+      return res.status(400).json({ ok: false, error: 'stayOvernight must be yes or no' });
     }
     let contactId = null;
     if (userId && typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {

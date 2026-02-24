@@ -51,12 +51,15 @@
           <p class="schedule-date">Jun 20, 2026 at 1:00 PM</p>
           <p class="schedule-address">Sugarman Beach<br>St. Catherine, Jamaica</p>
         </div>
+        <p class="bday-btn-wrap bday-add-to-cal-wrap" style="margin-top: 1rem;">
+          <button type="button" class="cta-hero cta-hero-sm" id="ja-grad-add-to-calendar" style="border: none; cursor: pointer; font-family: inherit;">Add to calendar</button>
+        </p>
       </div>
     </section>
     <section class="page-content">
-      <p>Ananda graduating college isn't just a win for her, but a win for the community and village that raised her and made her the woman she is today. This celebration would not be complete without her family and friends a yaad.</p>
-      <p class="ja-grad-red-copy"><em>Come dressed in your best all white outfit and dance the day away with our Star Girl, Ms. Ananda.</em></p>
-      <p>RSVP to help Ananda & Andrene get a head count and reserve a room at the beachside hotel.</p>
+      <div class="ja-grad-copy-centered">
+        <p>Ananda graduating college isn't just a win for her, but a win for the community and village that raised her and made her the woman she is today. This celebration would not be complete without her family and friends a yaad. <strong class="ja-grad-red-copy">Come dressed in your best all white outfit and dance the day away with our Star Girl, Ms. Ananda.</strong> RSVP to help Ananda & Andrene get a head count and reserve a room at the beachside hotel.</p>
+      </div>
       <p class="bday-btn-wrap" style="margin-top: 1.25rem;">
         <button type="button" class="cta-hero" id="ja-grad-rsvp-btn" style="border: none; cursor: pointer; font-family: inherit;">RSVP</button>
       </p>
@@ -64,21 +67,20 @@
     </section>
     <div id="ja-grad-rsvp-modal" class="ny-grad-rsvp-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="ja-grad-rsvp-title">
       <div class="ny-grad-rsvp-box" role="document">
-        <h2 id="ja-grad-rsvp-title">RSVP — All White Beach Party</h2>
+        <h2 id="ja-grad-rsvp-title" class="ja-grad-rsvp-title">RSVP</h2>
         <form id="ja-grad-rsvp-form" class="ny-grad-rsvp-form">
           <p class="ny-grad-rsvp-q">Will you be in attendance?</p>
-          <div class="ny-grad-rsvp-radios" role="group" aria-labelledby="ja-rsvp-attend-label">
+          <div class="ny-grad-rsvp-radios ja-grad-rsvp-options" role="group" aria-labelledby="ja-rsvp-attend-label">
             <span id="ja-rsvp-attend-label" class="visually-hidden">Yes, No, or Maybe</span>
             <label class="ny-grad-rsvp-radio-label"><input type="radio" name="ja-attendance" value="yes" required /> Yes</label>
             <label class="ny-grad-rsvp-radio-label"><input type="radio" name="ja-attendance" value="no" /> No</label>
             <label class="ny-grad-rsvp-radio-label"><input type="radio" name="ja-attendance" value="maybe" /> Maybe</label>
           </div>
-          <p class="ny-grad-rsvp-q" style="margin-top: 1rem;">Would you like to stay at the Sugarman Hotel overnight?</p>
-          <div class="ny-grad-rsvp-radios" role="group" aria-labelledby="ja-rsvp-hotel-label">
-            <span id="ja-rsvp-hotel-label" class="visually-hidden">Yes, No, or Maybe</span>
+          <p class="ny-grad-rsvp-q" style="margin-top: 1rem;">Are you interested in staying overnight at the Sugarman Hotel?</p>
+          <div class="ny-grad-rsvp-radios ja-grad-rsvp-options" role="group" aria-labelledby="ja-rsvp-hotel-label">
+            <span id="ja-rsvp-hotel-label" class="visually-hidden">Yes or No</span>
             <label class="ny-grad-rsvp-radio-label"><input type="radio" name="ja-stayOvernight" value="yes" required /> Yes</label>
             <label class="ny-grad-rsvp-radio-label"><input type="radio" name="ja-stayOvernight" value="no" /> No</label>
-            <label class="ny-grad-rsvp-radio-label"><input type="radio" name="ja-stayOvernight" value="maybe" /> Maybe</label>
           </div>
           <p style="margin-top: 1.25rem;">
             <button type="submit" class="cta-hero" id="ja-grad-rsvp-submit" style="border: none; cursor: pointer; font-family: inherit;">Submit</button>
