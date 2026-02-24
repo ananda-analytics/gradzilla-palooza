@@ -7,7 +7,7 @@
   --bg-card: #f8f8f8;
   --surface: #f0f0f0;
   --text: #0a0a0b;
-  --text-muted: #4a4a4e;
+  --text-muted: #0a0a0b;
   --accent: #DC161D;
   --accent-soft: rgba(220, 22, 29, 0.12);
   --accent-2: #DC161D;
@@ -756,11 +756,11 @@ button {
   margin: 0 0 0.75rem;
 }
 
-/* Mobile: subpage titles on one line, smaller font so they fit */
+/* Mobile: subpage titles on one line, as large as will fit */
 @media (max-width: 900px) {
   .page-hero h1 {
     white-space: nowrap;
-    font-size: clamp(0.875rem, 4.5vw, 1.75rem);
+    font-size: clamp(1.35rem, 6.5vw, 2.5rem);
   }
 }
 
@@ -1177,6 +1177,13 @@ button {
   padding-left: 0;
 }
 
+@media (max-width: 900px) {
+  .olympics-team-list .olympics-team-desc {
+    display: block;
+    margin-top: 0.2em;
+  }
+}
+
 .ny-grad-party-page .page-content .bday-btn-wrap {
   text-align: center;
 }
@@ -1278,6 +1285,12 @@ button {
 .bday-tagline {
   font-family: "Style Script", cursive;
   font-weight: 400;
+}
+
+@media (min-width: 901px) {
+  .bday-tagline {
+    font-size: 1.75rem;
+  }
 }
 
 .birthday-party-page .page-hero,
