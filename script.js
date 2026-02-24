@@ -81,184 +81,6 @@ function initBdayRsvpModal() {
   }
 }
 
-// On mobile, "Add to Google Calendar" opens the link and prompts user to add in Google Calendar app if needed
-function setupGcalLinkForMobile(link) {
-  if (!link || !link.href || link.href === '#') return;
-  var isMobile = typeof window.matchMedia !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
-  if (!isMobile) return;
-  link.addEventListener('click', function (e) {
-    e.preventDefault();
-    var url = link.getAttribute('href');
-    if (url && url.indexOf('calendar.google.com') !== -1) {
-      window.open(url, '_blank', 'noopener,noreferrer');
-      alert('Opening Google Calendar. If the event doesn\'t appear, open the Google Calendar app and add the event there, or use a computer.');
-    }
-  });
-}
-
-// Birthday party: Add to calendar (ICS download + works after soft nav)
-function initBdayAddToCalendar() {
-  var btn = document.getElementById('bday-add-to-calendar');
-  if (!btn) return;
-  btn.replaceWith(btn.cloneNode(true));
-  var newBtn = document.getElementById('bday-add-to-calendar');
-  newBtn.addEventListener('click', function () {
-    function escapeIcs(s) {
-      return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-    }
-    function formatIcsDateLocal(y, m, d, h, min) {
-      return y + String(m).padStart(2, '0') + String(d).padStart(2, '0') + 'T' + String(h).padStart(2, '0') + String(min).padStart(2, '0') + '00';
-    }
-    var tz = 'America/New_York';
-    var start = [2026, 4, 18, 19, 0];
-    var end = [2026, 4, 18, 23, 0];
-    var ics = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Gradzilla Palooza//EN',
-      'CALSCALE:GREGORIAN',
-      'METHOD:PUBLISH',
-      'BEGIN:VEVENT',
-      'UID:24k-gold-party-2026@gradzillapalooza',
-      'DTSTAMP:' + formatIcsDateLocal(2026, 1, 1, 12, 0) + 'Z',
-      'DTSTART;TZID=' + tz + ':' + formatIcsDateLocal(start[0], start[1], start[2], start[3], start[4]),
-      'DTEND;TZID=' + tz + ':' + formatIcsDateLocal(end[0], end[1], end[2], end[3], end[4]),
-      'SUMMARY:' + escapeIcs('24K Gold Theme Party – Ananda'),
-      'LOCATION:' + escapeIcs('La Casa de Ananda, 46 Parker Avenue, New City, NY 10956'),
-      'DESCRIPTION:' + escapeIcs('24th Birthday Party. Gradzilla Palooza.'),
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ];
-    var blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = '24k-gold-party.ics';
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-  });
-  var gcalLink = document.getElementById('bday-google-calendar');
-  if (gcalLink) {
-    var title = encodeURIComponent('24K Gold Theme Party – Ananda');
-    var location = encodeURIComponent('La Casa de Ananda, 46 Parker Avenue, New City, NY 10956');
-    var details = encodeURIComponent('24th Birthday Party. Gradzilla Palooza.');
-    var startUtc = '20260418T230000Z';
-    var endUtc = '20260419T030000Z';
-    gcalLink.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=' + startUtc + '/' + endUtc + '&details=' + details + '&location=' + location;
-    setupGcalLinkForMobile(gcalLink);
-  }
-}
-
-// Gradweek Boston: Add all events to calendar (ICS download + Google link, works after soft nav)
-function initGradweekAddToCalendar() {
-  var btn = document.getElementById('gradweek-add-to-calendar');
-  if (!btn) return;
-  btn.replaceWith(btn.cloneNode(true));
-  var newBtn = document.getElementById('gradweek-add-to-calendar');
-  newBtn.addEventListener('click', function () {
-    function escapeIcs(s) {
-      return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-    }
-    function formatIcsDateLocal(y, m, d, h, min) {
-      return y + String(m).padStart(2, '0') + String(d).padStart(2, '0') + 'T' + String(h).padStart(2, '0') + String(min).padStart(2, '0') + '00';
-    }
-    var tz = 'America/New_York';
-    var events = [
-      { uid: 'tech-grad-2026@gradzillapalooza', start: [2026, 4, 26, 9, 0], end: [2026, 4, 26, 11, 0], summary: 'Tech Graduation – Ananda', location: 'Leader Bank Pavilion, 290 Northern Ave, Boston, MA 02210', description: 'Northeastern University Tech Graduation. Gradzilla Palooza.' },
-      { uid: 'black-grad-2026@gradzillapalooza', start: [2026, 4, 27, 10, 0], end: [2026, 4, 27, 12, 0], summary: 'Black Graduation – Ananda', location: '360 Huntington Ave, Boston, MA 02115', description: 'Black Graduation. Date TBD (between April 26–29, 2026). Confirm date with organizers. Gradzilla Palooza.' },
-      { uid: 'fenway-grad-2026@gradzillapalooza', start: [2026, 4, 29, 9, 0], end: [2026, 4, 29, 11, 0], summary: 'Fenway Graduation – Ananda', location: 'Fenway Park, 4 Jersey St, Boston, MA 02215', description: 'Northeastern University Fenway graduation. Gradzilla Palooza.' }
-    ];
-    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gradzilla Palooza//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
-    events.forEach(function (e) {
-      var startStr = formatIcsDateLocal(e.start[0], e.start[1], e.start[2], e.start[3], e.start[4]);
-      var endStr = formatIcsDateLocal(e.end[0], e.end[1], e.end[2], e.end[3], e.end[4]);
-      ics.push('BEGIN:VEVENT');
-      ics.push('UID:' + e.uid);
-      ics.push('DTSTAMP:' + formatIcsDateLocal(2026, 1, 1, 12, 0) + 'Z');
-      ics.push('DTSTART;TZID=' + tz + ':' + startStr);
-      ics.push('DTEND;TZID=' + tz + ':' + endStr);
-      ics.push('SUMMARY:' + escapeIcs(e.summary));
-      ics.push('LOCATION:' + escapeIcs(e.location));
-      ics.push('DESCRIPTION:' + escapeIcs(e.description));
-      ics.push('END:VEVENT');
-    });
-    ics.push('END:VCALENDAR');
-    var blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'gradzilla-boston-events.ics';
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-  });
-  var gcalLink = document.getElementById('gradweek-google-calendar');
-  if (gcalLink) {
-    var title = encodeURIComponent('Tech Graduation – Ananda');
-    var location = encodeURIComponent('Leader Bank Pavilion, 290 Northern Ave, Boston, MA 02210');
-    var details = encodeURIComponent('Northeastern University Tech Graduation. Gradzilla Palooza.');
-    var startUtc = '20260426T130000Z';
-    var endUtc = '20260426T150000Z';
-    gcalLink.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=' + startUtc + '/' + endUtc + '&details=' + details + '&location=' + location;
-    setupGcalLinkForMobile(gcalLink);
-  }
-}
-
-// NY Grad Party: Add to calendar (ICS) + Google link, works after soft nav
-function initNyGradAddToCalendar() {
-  var btn = document.getElementById('ny-grad-add-to-calendar');
-  if (!btn) return;
-  btn.replaceWith(btn.cloneNode(true));
-  var newBtn = document.getElementById('ny-grad-add-to-calendar');
-  newBtn.addEventListener('click', function () {
-    function escapeIcs(s) {
-      return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-    }
-    function formatIcsDateLocal(y, m, d, h, min) {
-      return y + String(m).padStart(2, '0') + String(d).padStart(2, '0') + 'T' + String(h).padStart(2, '0') + String(min).padStart(2, '0') + '00';
-    }
-    var tz = 'America/New_York';
-    var start = [2026, 5, 31, 13, 0];
-    var end = [2026, 5, 31, 18, 0];
-    var ics = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gradzilla Palooza//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-      'BEGIN:VEVENT',
-      'UID:sports-grad-party-2026@gradzillapalooza',
-      'DTSTAMP:' + formatIcsDateLocal(2026, 1, 1, 12, 0) + 'Z',
-      'DTSTART;TZID=' + tz + ':' + formatIcsDateLocal(start[0], start[1], start[2], start[3], start[4]),
-      'DTEND;TZID=' + tz + ':' + formatIcsDateLocal(end[0], end[1], end[2], end[3], end[4]),
-      'SUMMARY:' + escapeIcs('Tournament Theme Grad Party – Ananda'),
-      'LOCATION:' + escapeIcs('La Casa de Ananda, 46 Parker Avenue, New City, NY 10956'),
-      'DESCRIPTION:' + escapeIcs('Grad Party in NY. Gradzilla Palooza.'),
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ];
-    var blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'sports-grad-party-ny.ics';
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-  });
-  var gcalLink = document.getElementById('ny-grad-google-calendar');
-  if (gcalLink) {
-    var title = encodeURIComponent('Tournament Theme Grad Party – Ananda');
-    var location = encodeURIComponent('La Casa de Ananda, 46 Parker Avenue, New City, NY 10956');
-    var details = encodeURIComponent('Grad Party in NY. Gradzilla Palooza.');
-    gcalLink.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=20260531T170000Z/20260531T220000Z&details=' + details + '&location=' + location;
-    setupGcalLinkForMobile(gcalLink);
-  }
-}
-
 function initGradweekRsvpModal() {
   var modal = document.getElementById('gradweek-rsvp-modal');
   var btn = document.getElementById('gradweek-join-cta');
@@ -399,16 +221,22 @@ function initNyGradPartyRsvpModal() {
         if (!wheelWrap || !wheelResult) { doPost(teams[Math.floor(Math.random() * 3)]); return; }
         wheelWrap.removeAttribute('hidden');
         var chosenTeam = teams[Math.floor(Math.random() * 3)];
-        wheelResult.textContent = "You're on Team " + chosenTeam + "!";
+        wheelResult.textContent = 'Spinning…';
         var wheelEl = document.getElementById('ny-grad-wheel');
         if (wheelEl) {
-          wheelEl.style.transition = 'transform 1.5s cubic-bezier(0.2, 0.8, 0.3, 1)';
-          var spins = 4 + Math.random() * 2;
-          var idx = teams.indexOf(chosenTeam);
-          var finalAngle = 360 * spins + (1 - idx) * 120;
-          wheelEl.style.transform = 'rotate(-' + finalAngle + 'deg)';
+          wheelEl.style.transition = 'none';
+          wheelEl.style.transform = 'rotate(0deg)';
+          wheelEl.offsetHeight;
+          wheelEl.style.transition = 'transform 2.2s cubic-bezier(0.2, 0.8, 0.3, 1)';
+          var spins = 4 + Math.random() * 3;
+          var baseAngle = chosenTeam === 'Francis' ? 300 : chosenTeam === 'Smith-Rickard' ? 180 : 60;
+          var finalAngle = 360 * spins + baseAngle;
+          wheelEl.style.transform = 'rotate(' + finalAngle + 'deg)';
         }
-        setTimeout(function () { doPost(chosenTeam); }, 1500);
+        setTimeout(function () {
+          wheelResult.textContent = "You're on Team " + chosenTeam + "!";
+          setTimeout(function () { doPost(chosenTeam); }, 400);
+        }, 2300);
       } else {
         var team = familySelection === 'Smith-Rickards' ? 'Smith-Rickard' : familySelection;
         doPost(team);
@@ -985,19 +813,13 @@ function runPageEffectsForUrl(url) {
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function () {
     initBdayRsvpModal();
-    initBdayAddToCalendar();
     initGradweekRsvpModal();
-    initGradweekAddToCalendar();
-    initNyGradAddToCalendar();
     initNyGradPartyRsvpModal();
     initPlanChecklists();
   });
 } else {
   initBdayRsvpModal();
-  initBdayAddToCalendar();
   initGradweekRsvpModal();
-  initGradweekAddToCalendar();
-  initNyGradAddToCalendar();
   initNyGradPartyRsvpModal();
   initPlanChecklists();
 }
@@ -1011,14 +833,11 @@ window.addEventListener('gradzilla-soft-nav-done', function (e) {
   var url = (e && e.detail && e.detail.url) ? e.detail.url : '';
   if (url.indexOf('birthday-party') !== -1 && url.indexOf('coordination') === -1) {
     initBdayRsvpModal();
-    initBdayAddToCalendar();
   }
   if (url.indexOf('gradweek-boston') !== -1) {
     initGradweekRsvpModal();
-    initGradweekAddToCalendar();
   }
   if (url.indexOf('ny-grad-party') !== -1 && url.indexOf('ny-grad-party-plan') === -1) {
-    initNyGradAddToCalendar();
     initNyGradPartyRsvpModal();
   }
   initPlanChecklists();

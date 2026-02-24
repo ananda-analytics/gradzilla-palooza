@@ -1,6 +1,6 @@
 /* Gradzilla Palooza — School colors: White, Black, #DC161D */
 @import url("https://cdn.jsdelivr.net/gh/dreampulse/computer-modern-web-font@master/font/Serif/cmun-serif.css");
-@import url("https://fonts.googleapis.com/css2?family=Lobster+Two:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Style+Script&family=DM+Serif+Display&display=swap");
 
 :root {
   --bg: #ffffff;
@@ -14,8 +14,8 @@
   --accent-2-soft: rgba(220, 22, 29, 0.15);
   --border: rgba(0, 0, 0, 0.08);
   --radius: 16px;
-  --font-display: "Computer Modern Serif", "Latin Modern Roman", serif;
-  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-display: "DM Serif Display", serif;
+  --font-body: "Computer Modern Serif", "Latin Modern Roman", serif;
 }
 
 *,
@@ -756,6 +756,14 @@ button {
   margin: 0 0 0.75rem;
 }
 
+/* Mobile: subpage titles on one line, smaller font so they fit */
+@media (max-width: 900px) {
+  .page-hero h1 {
+    white-space: nowrap;
+    font-size: clamp(0.875rem, 4.5vw, 1.75rem);
+  }
+}
+
 .page-hero .breadcrumb {
   font-size: 0.875rem;
   color: var(--text-muted);
@@ -1268,7 +1276,7 @@ button {
 }
 
 .bday-tagline {
-  font-family: "Lobster Two", cursive;
+  font-family: "Style Script", cursive;
   font-weight: 400;
 }
 

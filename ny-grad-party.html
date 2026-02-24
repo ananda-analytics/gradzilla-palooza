@@ -51,10 +51,6 @@
           <p class="schedule-date">May 31, 2026 at 1:00 PM</p>
           <p class="schedule-address">La Casa de Ananda<br>46 Parker Avenue, New City, NY 10956</p>
         </div>
-        <p class="bday-btn-wrap bday-add-to-cal-wrap" style="margin-top: 1rem;">
-          <button type="button" class="cta-hero cta-hero-sm" id="ny-grad-add-to-calendar" style="border: none; cursor: pointer; font-family: inherit;">Add to calendar</button>
-          <a href="#" id="ny-grad-google-calendar" class="bday-calendar-link" target="_blank" rel="noopener noreferrer">Add to Google Calendar</a>
-        </p>
       </div>
     </section>
     <section class="page-content">
@@ -107,11 +103,8 @@
           <div id="ny-grad-wheel-wrap" class="ny-grad-wheel-wrap" hidden>
             <p class="ny-grad-rsvp-q">Spin to find your team!</p>
             <div class="ny-grad-wheel-outer">
-              <div id="ny-grad-wheel" class="ny-grad-wheel" aria-hidden="true">
-                <div class="ny-grad-wheel-segment ny-grad-wheel-gold" data-team="Parker">Yellow</div>
-                <div class="ny-grad-wheel-segment ny-grad-wheel-green" data-team="Smith-Rickard">Green</div>
-                <div class="ny-grad-wheel-segment ny-grad-wheel-black" data-team="Francis">Black</div>
-              </div>
+              <div class="ny-grad-wheel-pointer" aria-hidden="true"></div>
+              <div id="ny-grad-wheel" class="ny-grad-wheel" aria-hidden="true" role="img" aria-label="Team wheel"></div>
             </div>
             <p id="ny-grad-wheel-result" class="ny-grad-wheel-result"></p>
           </div>
@@ -137,12 +130,9 @@
       .ny-grad-rsvp-close { position: absolute; top: 0.75rem; right: 0.75rem; width: 2rem; height: 2rem; border: none; background: transparent; font-size: 1.5rem; line-height: 1; cursor: pointer; color: #666; }
       .ny-grad-rsvp-close:hover { color: #0a0a0b; }
       .ny-grad-wheel-wrap { margin-top: 1rem; padding: 1rem; background: rgba(0,0,0,0.05); border-radius: 10px; text-align: center; }
-      .ny-grad-wheel-outer { width: 120px; height: 120px; margin: 0 auto 0.75rem; border-radius: 50%; overflow: hidden; }
-      .ny-grad-wheel { display: flex; width: 360px; height: 120px; margin-left: -120px; }
-      .ny-grad-wheel-segment { width: 120px; height: 100%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
-      .ny-grad-wheel-gold { background: #E9D084; color: #1a1a1a; }
-      .ny-grad-wheel-green { background: #2d7d46; }
-      .ny-grad-wheel-black { background: #1a1a1a; }
+      .ny-grad-wheel-outer { position: relative; width: 180px; height: 180px; margin: 0 auto 0.75rem; }
+      .ny-grad-wheel-pointer { position: absolute; left: 50%; top: -4px; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 14px solid #0a0a0b; z-index: 2; pointer-events: none; }
+      .ny-grad-wheel { width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(#000000 0deg 120deg, #007445 120deg 240deg, #FFBA15 240deg 360deg); transform-origin: center center; box-shadow: 0 2px 12px rgba(0,0,0,0.2); }
       .ny-grad-wheel-result { font-weight: 600; margin: 0; font-size: 1rem; }
       .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
     </style>

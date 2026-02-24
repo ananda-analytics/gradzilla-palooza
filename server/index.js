@@ -457,7 +457,9 @@ app.post('/api/plan-todos', async (req, res) => {
     if (!accordion) {
       return res.status(400).json({ ok: false, error: 'Accordion not found for this plan' });
     }
-    const todoOrder = typeof order === 'number' ? order : (await PlanTodo.countDocuments({ planPrefix: planPrefixStr, accordionId: accordionIdObj }));
+    let todoOrder = typeof order === 'number' && Number.isFinite(order) ? order : (await PlanTodo.countDocuments({ planPrefix: planPrefixStr, accordionId: accordionIdObj }));
+    if (!Number.isFinite(todoOrder)) todoOrder = 0;
+    todoOrder = Math.floor(todoOrder);
     const todo = await PlanTodo.create({
       planPrefix: planPrefixStr,
       accordionId: accordionIdObj,
@@ -465,15 +467,22 @@ app.post('/api/plan-todos', async (req, res) => {
       checked: Boolean(checked),
       order: todoOrder,
     });
-    const todoObj = todo.toObject ? todo.toObject() : todo;
-    if (todoObj.accordionId && typeof todoObj.accordionId !== 'string') {
-      todoObj.accordionId = todoObj.accordionId.toString();
-    }
+    const raw = todo.toObject ? todo.toObject() : todo;
+    const todoObj = {
+      _id: raw._id,
+      planPrefix: raw.planPrefix,
+      accordionId: (raw.accordionId && raw.accordionId.toString) ? raw.accordionId.toString() : String(raw.accordionId),
+      text: raw.text,
+      checked: Boolean(raw.checked),
+      order: raw.order,
+      createdAt: raw.createdAt,
+      updatedAt: raw.updatedAt,
+    };
     return res.status(201).json({ ok: true, todo: todoObj });
   } catch (err) {
-    console.error('Plan todos POST error:', err);
+    console.error('Plan todos POST error:', err && err.message, err && err.stack);
     const body = { ok: false, error: 'Could not create todo' };
-    if (process.env.NODE_ENV !== 'production' && err && err.message) body.detail = err.message;
+    if (err && err.message) body.detail = err.message;
     return res.status(500).json(body);
   }
 });
