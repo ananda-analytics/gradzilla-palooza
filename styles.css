@@ -594,7 +594,7 @@ button {
 }
 
 .section-events .section-title {
-  font-family: "Reggae One", sans-serif;
+  font-family: "DM Serif Display", serif;
   text-align: center;
   color: #DC161D;
 }
@@ -1290,9 +1290,27 @@ button {
 .ja-grad-title { color: #DC161D; }
 .ja-grad-rsvp-title { color: #DC161D; }
 .ja-grad-rsvp-options .ny-grad-rsvp-radio-label { display: block; margin-bottom: 0.35rem; }
+.ja-grad-party-page .page-content .bday-btn-wrap { text-align: center; }
+.ja-grad-party-page .page-content .bday-btn-wrap .cta-hero { display: inline-block; }
 .ja-grad-red-copy { color: #DC161D; font-weight: bold; }
+.ja-grad-black-normal { color: #111; font-weight: normal; }
 .ja-grad-copy-centered { text-align: center; }
 .ja-grad-copy-centered p { max-width: 42em; margin-left: auto; margin-right: auto; }
+
+/* RSVP modal popup (Jamaica + NY Grad Party) — overlay and box */
+.ny-grad-rsvp-overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(10, 10, 11, 0.88); padding: 1.5rem; }
+.ny-grad-rsvp-overlay[hidden] { display: none !important; }
+.ny-grad-rsvp-box { position: relative; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 16px; padding: 2rem; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); }
+.ny-grad-rsvp-box h2 { font-family: "Reggae One", sans-serif; font-weight: 800; font-size: 1.35rem; margin: 0 0 1rem; color: var(--accent); }
+.ny-grad-rsvp-q { margin: 0 0 0.6rem; font-size: 0.9375rem; color: #0a0a0b; }
+.ny-grad-rsvp-form > p.ny-grad-rsvp-q { margin-top: 1.25rem; }
+.ny-grad-rsvp-form > p.ny-grad-rsvp-q:first-of-type { margin-top: 0; }
+.ny-grad-rsvp-radios, .ny-grad-rsvp-checks { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-bottom: 1.25rem; }
+.ny-grad-rsvp-radio-label, .ny-grad-rsvp-check-label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-size: 0.9375rem; }
+.ny-grad-rsvp-radio-label input, .ny-grad-rsvp-check-label input { margin: 0; }
+.ny-grad-rsvp-close { position: absolute; top: 0.75rem; right: 0.75rem; width: 2rem; height: 2rem; border: none; background: transparent; font-size: 1.5rem; line-height: 1; cursor: pointer; color: #666; }
+.ny-grad-rsvp-close:hover { color: #0a0a0b; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
 
 /* Falling Jamaica emojis on Grad Party in Jamaica page */
 .ja-emoji-fall-container {
