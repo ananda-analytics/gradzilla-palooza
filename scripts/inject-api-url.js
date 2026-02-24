@@ -24,7 +24,9 @@ const htmlFiles = [
   'grad-photoshoot.html',
   'birthday-photoshoot.html',
   'birthday-party-coordination.html',
+  'ny-grad-party-plan.html',
   'trip-coordination.html',
+  'website.html',
   'neu-requirements.html',
 ];
 

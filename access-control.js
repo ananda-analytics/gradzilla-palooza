@@ -45,6 +45,13 @@
     } catch (e) {}
   }
 
+  function dispatchPageAccessible() {
+    try {
+      var url = typeof window !== 'undefined' && window.location && window.location.href ? window.location.href : '';
+      window.dispatchEvent(new CustomEvent('gradzilla-page-accessible', { detail: { url: url } }));
+    } catch (e) {}
+  }
+
   function recordPageUnlock(pageKey) {
     try {
       var userId = typeof localStorage !== 'undefined' ? localStorage.getItem(USER_ID_KEY) : '';
@@ -173,6 +180,7 @@
             recordPageUnlock(pageKey);
             overlay.remove();
             document.body.style.overflow = '';
+            dispatchPageAccessible();
           } else {
             if (wrongEl) wrongEl.style.display = '';
             if (input) input.value = '';
@@ -257,26 +265,31 @@
       return Promise.resolve(false);
     }
 
-    if (hasPageAccess(pageKey)) return Promise.resolve(true);
+    if (hasPageAccess(pageKey)) {
+        dispatchPageAccessible();
+        return Promise.resolve(true);
+      }
 
-    var isProtectedPage = PROTECTED_PAGE_IDS.indexOf(pageKey) !== -1;
+      var isProtectedPage = PROTECTED_PAGE_IDS.indexOf(pageKey) !== -1;
 
-    return checkInvited(pageKey).then(function (isInvited) {
-      if (isInvited === true) {
-        setPageAccess(pageKey);
-        recordPageUnlock(pageKey);
+      return checkInvited(pageKey).then(function (isInvited) {
+        if (isInvited === true) {
+          setPageAccess(pageKey);
+          recordPageUnlock(pageKey);
+          dispatchPageAccessible();
+          return true;
+        }
+        if (isProtectedPage) {
+          showPasswordModal(pageKey);
+          return false;
+        }
+        if (isInvited === false) {
+          showNoAccessMessage();
+          return false;
+        }
+        dispatchPageAccessible();
         return true;
-      }
-      if (isProtectedPage) {
-        showPasswordModal(pageKey);
-        return false;
-      }
-      if (isInvited === false) {
-        showNoAccessMessage();
-        return false;
-      }
-      return true;
-    });
+      });
   }
 
   function runCheck() {

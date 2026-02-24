@@ -36,6 +36,11 @@ const DEFAULT_ACCORDIONS = {
     { sectionId: 'activities', label: 'Activities' },
     { sectionId: 'neu-requirements', label: 'NEU Requirements' },
   ],
+  gradzilla_website: [
+    { sectionId: 'content', label: 'Content' },
+    { sectionId: 'design', label: 'Design' },
+    { sectionId: 'tech', label: 'Tech' },
+  ],
 };
 
 const app = express();

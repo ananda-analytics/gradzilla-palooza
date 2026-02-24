@@ -81,6 +81,21 @@ function initBdayRsvpModal() {
   }
 }
 
+// On mobile, "Add to Google Calendar" opens the link and prompts user to add in Google Calendar app if needed
+function setupGcalLinkForMobile(link) {
+  if (!link || !link.href || link.href === '#') return;
+  var isMobile = typeof window.matchMedia !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+  if (!isMobile) return;
+  link.addEventListener('click', function (e) {
+    e.preventDefault();
+    var url = link.getAttribute('href');
+    if (url && url.indexOf('calendar.google.com') !== -1) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      alert('Opening Google Calendar. If the event doesn\'t appear, open the Google Calendar app and add the event there, or use a computer.');
+    }
+  });
+}
+
 // Birthday party: Add to calendar (ICS download + works after soft nav)
 function initBdayAddToCalendar() {
   var btn = document.getElementById('bday-add-to-calendar');
@@ -133,6 +148,7 @@ function initBdayAddToCalendar() {
     var startUtc = '20260418T230000Z';
     var endUtc = '20260419T030000Z';
     gcalLink.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=' + startUtc + '/' + endUtc + '&details=' + details + '&location=' + location;
+    setupGcalLinkForMobile(gcalLink);
   }
 }
 
@@ -189,6 +205,7 @@ function initGradweekAddToCalendar() {
     var startUtc = '20260426T130000Z';
     var endUtc = '20260426T150000Z';
     gcalLink.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=' + startUtc + '/' + endUtc + '&details=' + details + '&location=' + location;
+    setupGcalLinkForMobile(gcalLink);
   }
 }
 
@@ -238,6 +255,7 @@ function initNyGradAddToCalendar() {
     var location = encodeURIComponent('La Casa de Ananda, 46 Parker Avenue, New City, NY 10956');
     var details = encodeURIComponent('Grad Party in NY. Gradzilla Palooza.');
     gcalLink.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=20260531T170000Z/20260531T220000Z&details=' + details + '&location=' + location;
+    setupGcalLinkForMobile(gcalLink);
   }
 }
 
@@ -446,6 +464,7 @@ var PLAN_DEFAULTS = {
   gradzilla_bday_plan: BDAY_PLAN_DEFAULTS,
   gradzilla_photoshoots: { 'grad-photoshoot': [], 'birthday-photoshoot': [] },
   gradzilla_ny_grad_party: {},
+  gradzilla_website: {},
   gradzilla_boston_trip: {
     'neu-requirements': [
       'Order a cap and gown',
@@ -949,11 +968,22 @@ function fireBirthdayConfetti() {
   burst();
 }
 
+// Run falling effects (confetti, grad caps, emojis) only when page is accessible (after password if required)
+function runPageEffectsForUrl(url) {
+  if (!url) return;
+  if (url.indexOf('birthday-party') !== -1 && url.indexOf('coordination') === -1) {
+    fireBirthdayConfetti();
+  }
+  if (url.indexOf('gradweek-boston') !== -1) {
+    fireGradCapFall();
+  }
+  if (url.indexOf('ny-grad-party') !== -1 && url.indexOf('ny-grad-party-plan') === -1) {
+    fireNyOlympicsEmojiFall();
+  }
+}
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function () {
-    fireBirthdayConfetti();
-    fireGradCapFall();
-    fireNyOlympicsEmojiFall();
     initBdayRsvpModal();
     initBdayAddToCalendar();
     initGradweekRsvpModal();
@@ -963,9 +993,6 @@ if (document.readyState === 'loading') {
     initPlanChecklists();
   });
 } else {
-  fireBirthdayConfetti();
-  fireGradCapFall();
-  fireNyOlympicsEmojiFall();
   initBdayRsvpModal();
   initBdayAddToCalendar();
   initGradweekRsvpModal();
@@ -974,20 +1001,23 @@ if (document.readyState === 'loading') {
   initNyGradPartyRsvpModal();
   initPlanChecklists();
 }
+
+window.addEventListener('gradzilla-page-accessible', function (e) {
+  var url = (e && e.detail && e.detail.url) ? e.detail.url : '';
+  runPageEffectsForUrl(url);
+});
+
 window.addEventListener('gradzilla-soft-nav-done', function (e) {
   var url = (e && e.detail && e.detail.url) ? e.detail.url : '';
   if (url.indexOf('birthday-party') !== -1 && url.indexOf('coordination') === -1) {
-    fireBirthdayConfetti();
     initBdayRsvpModal();
     initBdayAddToCalendar();
   }
   if (url.indexOf('gradweek-boston') !== -1) {
-    fireGradCapFall();
     initGradweekRsvpModal();
     initGradweekAddToCalendar();
   }
   if (url.indexOf('ny-grad-party') !== -1 && url.indexOf('ny-grad-party-plan') === -1) {
-    fireNyOlympicsEmojiFall();
     initNyGradAddToCalendar();
     initNyGradPartyRsvpModal();
   }
