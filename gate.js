@@ -165,7 +165,7 @@
   overlay.innerHTML =
     '<div id="gradzilla-gate-box">' +
       '<h2 id="gradzilla-gate-title">Welcome to Ananda\'s Gradzilla Palooza</h2>' +
-      '<p>Sign in so that Ananda can keep you updated about all the exciting festivities ahead.<br /><br />Note, your data is protected and will not be used for any exploitative purposes. Ananda literally built this website herself 🦥.</p>' +
+      '<p>Sign in so that Ananda can keep you updated about all the exciting festivities ahead.<br /><br />Your data is secure and will not be sold or used for any exploitative purposes.</p>' +
       '<form id="gradzilla-gate-form" novalidate>' +
         '<label for="gradzilla-first">First name</label>' +
         '<input type="text" id="gradzilla-first" name="firstName" required autocomplete="given-name" />' +
@@ -177,7 +177,7 @@
         '<input type="email" id="gradzilla-email" name="email" required autocomplete="email" />' +
         '<label class="gradzilla-gate-checkbox-label">' +
         '<input type="checkbox" id="gradzilla-allow-notifications" name="allowNotifications" checked />' +
-        ' Send me updates and reminders (you can turn this off anytime in your browser settings)</label>' +
+        ' By checking this box, I agree to receive event updates via SMS or WhatsApp. Uncheck to opt out.</label>' +
         '<button type="submit">Continue</button>' +
         '<p id="gradzilla-gate-error" role="alert"></p>' +
       '</form>' +

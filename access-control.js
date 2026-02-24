@@ -112,7 +112,16 @@
       .catch(function () { return false; });
   }
 
+  function revealContent() {
+    try {
+      if (document.body && document.body.classList) {
+        document.body.classList.remove('gradzilla-content-hidden');
+      }
+    } catch (e) {}
+  }
+
   function showNoAccessMessage() {
+    revealContent();
     var main = document.querySelector('main');
     if (main) {
       main.innerHTML =
@@ -180,6 +189,7 @@
             recordPageUnlock(pageKey);
             overlay.remove();
             document.body.style.overflow = '';
+            revealContent();
             dispatchPageAccessible();
           } else {
             if (wrongEl) wrongEl.style.display = '';
@@ -266,6 +276,7 @@
     }
 
     if (hasPageAccess(pageKey)) {
+        revealContent();
         dispatchPageAccessible();
         return Promise.resolve(true);
       }
@@ -276,6 +287,7 @@
         if (isInvited === true) {
           setPageAccess(pageKey);
           recordPageUnlock(pageKey);
+          revealContent();
           dispatchPageAccessible();
           return true;
         }
@@ -287,6 +299,7 @@
           showNoAccessMessage();
           return false;
         }
+        revealContent();
         dispatchPageAccessible();
         return true;
       });
