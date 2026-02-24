@@ -12,6 +12,8 @@ const NyGradPartyRsvp = require('./models/NyGradPartyRsvp');
 const NoPasswordClick = require('./models/NoPasswordClick');
 const PlanAccordion = require('./models/PlanAccordion');
 const PlanTodo = require('./models/PlanTodo');
+const PushSubscription = require('./models/PushSubscription');
+const webPush = require('web-push');
 
 // Default accordions per plan (sectionId -> label) for seeding
 const DEFAULT_ACCORDIONS = {
@@ -518,6 +520,177 @@ app.delete('/api/plan-todos/:id', async (req, res) => {
   } catch (err) {
     console.error('Plan todos DELETE error:', err);
     return res.status(500).json({ ok: false, error: 'Could not delete todo' });
+  }
+});
+
+// --- Push notifications (VAPID / Web Push) ---
+const VAPID_PUBLIC = process.env.VAPID_PUBLIC_KEY || '';
+const VAPID_PRIVATE = process.env.VAPID_PRIVATE_KEY || '';
+const VAPID_EMAIL = process.env.VAPID_EMAIL || 'mailto:admin@example.com';
+const ADMIN_SECRET = process.env.ADMIN_SECRET || '';
+
+if (VAPID_PUBLIC && VAPID_PRIVATE) {
+  webPush.setVapidDetails(VAPID_EMAIL, VAPID_PUBLIC, VAPID_PRIVATE);
+}
+
+function requireAdminSecret(req, res, next) {
+  const secret = (req.headers['x-admin-secret'] || req.query.adminSecret || '').trim();
+  if (!ADMIN_SECRET || secret !== ADMIN_SECRET) {
+    return res.status(401).json({ ok: false, error: 'Unauthorized' });
+  }
+  next();
+}
+
+app.get('/api/push-vapid-public', (req, res) => {
+  if (!VAPID_PUBLIC) return res.status(503).json({ ok: false, error: 'Push not configured' });
+  res.json({ ok: true, publicKey: VAPID_PUBLIC });
+});
+
+app.post('/api/push-subscribe', async (req, res) => {
+  try {
+    const { subscription, userId, email } = req.body || {};
+    if (!subscription || typeof subscription !== 'object' || !subscription.endpoint) {
+      return res.status(400).json({ ok: false, error: 'subscription with endpoint is required' });
+    }
+    let contactId = null;
+    if (userId && typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {
+      contactId = userId;
+    }
+    if (!contactId && email && typeof email === 'string') {
+      const contact = await Contact.findOne({ email: String(email).trim().toLowerCase() });
+      if (contact) contactId = contact._id.toString();
+    }
+    if (!contactId) {
+      return res.status(400).json({ ok: false, error: 'userId or email required to link subscription' });
+    }
+    const endpoint = String(subscription.endpoint);
+    const keys = subscription.keys || {};
+    const p256dh = keys.p256dh ? String(keys.p256dh) : '';
+    const auth = keys.auth ? String(keys.auth) : '';
+    if (!p256dh || !auth) {
+      return res.status(400).json({ ok: false, error: 'subscription.keys.p256dh and keys.auth required' });
+    }
+    const userAgent = (req.headers['user-agent'] || '').slice(0, 512);
+    await PushSubscription.findOneAndUpdate(
+      { endpoint },
+      {
+        userId: contactId,
+        endpoint,
+        keys: { p256dh, auth },
+        userAgent,
+        updatedAt: new Date(),
+      },
+      { upsert: true, new: true }
+    );
+    return res.status(201).json({ ok: true });
+  } catch (err) {
+    console.error('Push subscribe error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not save subscription' });
+  }
+});
+
+app.get('/api/push-stats', requireAdminSecret, async (req, res) => {
+  try {
+    const total = await PushSubscription.countDocuments();
+    const byUser = await PushSubscription.distinct('userId');
+    res.json({ ok: true, totalSubscriptions: total, uniqueUsers: byUser.length });
+  } catch (err) {
+    console.error('Push stats error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not load stats' });
+  }
+});
+
+const CAMPAIGN_TEMPLATES = {
+  'rsvp-reminder': {
+    title: '🎉 Birthday Party Reminder',
+    body: 'Hey [firstName], we\'re 2 weeks away! Can you confirm your attendance?',
+    url: '/birthday-party.html#rsvp',
+  },
+  'team-change': {
+    title: '🎨 Team Assignment Updated',
+    body: 'Hey [firstName], you\'re now on TEAM PARKER (Yellow)!',
+    url: '/ny-grad-party.html',
+  },
+  custom: null,
+};
+
+app.post('/api/push-send', requireAdminSecret, async (req, res) => {
+  try {
+    if (!VAPID_PUBLIC || !VAPID_PRIVATE) {
+      return res.status(503).json({ ok: false, error: 'VAPID keys not configured' });
+    }
+    const { campaign, filters = {}, titleTemplate, bodyTemplate, url: payloadUrl, testEmail } = req.body || {};
+    let title = titleTemplate && String(titleTemplate).trim();
+    let body = bodyTemplate && String(bodyTemplate).trim();
+    let url = payloadUrl && String(payloadUrl).trim();
+    if (campaign && CAMPAIGN_TEMPLATES[campaign]) {
+      const t = CAMPAIGN_TEMPLATES[campaign];
+      if (t) {
+        if (!title) title = t.title;
+        if (!body) body = t.body;
+        if (!url) url = t.url;
+      }
+    }
+    if (!title || !body) {
+      return res.status(400).json({ ok: false, error: 'title and body (or campaign template) required' });
+    }
+    const eventFilter = filters.eventType; // e.g. 'birthday', 'boston', 'ny'
+    const hasSubscriptionOnly = filters.hasSubscription === true;
+    let contactIds = null;
+    if (testEmail && typeof testEmail === 'string') {
+      const contact = await Contact.findOne({ email: String(testEmail).trim().toLowerCase() });
+      if (!contact) return res.status(400).json({ ok: false, error: 'Test contact not found' });
+      contactIds = [contact._id.toString()];
+    } else {
+      const query = {};
+      if (eventFilter === 'birthday') query.invitedToBirthday = true;
+      else if (eventFilter === 'boston') query.invitedToBoston = true;
+      else if (eventFilter === 'ny') query.invitedToNY = true;
+      else if (eventFilter === 'jamaica') query.invitedToJamaica = true;
+      else if (eventFilter === 'zanzibar') query.invitedToZanzibar = true;
+      else if (eventFilter === 'inauguration') query.invitedToInauguration = true;
+      if (Object.keys(query).length > 0) {
+        const contacts = await Contact.find(query).select('_id').lean();
+        contactIds = contacts.map((c) => c._id.toString());
+      }
+    }
+    const subQuery = contactIds ? { userId: { $in: contactIds } } : {};
+    const subs = await PushSubscription.find(subQuery).lean();
+    const contactIdsWithSubs = [...new Set(subs.map((s) => s.userId.toString()))];
+    const contacts = await Contact.find({ _id: { $in: contactIdsWithSubs } }).select('firstName').lean();
+    const nameBy = {};
+    contacts.forEach((c) => { nameBy[c._id.toString()] = (c.firstName || '').trim() || 'there'; });
+    let sent = 0;
+    let failed = 0;
+    const payload = { url: url || '/' };
+    for (const sub of subs) {
+      const firstName = nameBy[sub.userId.toString()] || 'there';
+      const payloadTitle = title.replace(/\[firstName\]/gi, firstName);
+      const payloadBody = body.replace(/\[firstName\]/gi, firstName);
+      const pushPayload = JSON.stringify({ ...payload, title: payloadTitle, body: payloadBody });
+      try {
+        await webPush.sendNotification(
+          {
+            endpoint: sub.endpoint,
+            keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth },
+          },
+          pushPayload,
+          { TTL: 86400 }
+        );
+        sent++;
+      } catch (e) {
+        failed++;
+        if (e.statusCode === 410 || e.statusCode === 404) {
+          try {
+            await PushSubscription.deleteOne({ endpoint: sub.endpoint });
+          } catch (_) {}
+        }
+      }
+    }
+    res.json({ ok: true, sent, failed });
+  } catch (err) {
+    console.error('Push send error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not send' });
   }
 });
 

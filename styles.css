@@ -1628,3 +1628,49 @@ button {
   color: var(--accent);
   margin: 0 0 0.75rem;
 }
+
+/* Push notification opt-in banner */
+.gradzilla-push-banner {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  right: 1rem;
+  max-width: 420px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  z-index: 9998;
+}
+.gradzilla-push-banner-text {
+  flex: 1;
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+.gradzilla-push-banner-btn {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.gradzilla-push-banner-btn:hover { opacity: 0.95; }
+.gradzilla-push-banner-dismiss {
+  padding: 0 0.35rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.gradzilla-push-banner-dismiss:hover { color: var(--text); }

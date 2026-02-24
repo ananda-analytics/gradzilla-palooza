@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/profile-pic.jpeg" type="image/jpeg" />
+  <title>Push Notifications — Ananda's Festivities</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .push-admin-gate { max-width: 360px; margin: 2rem auto; padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius); }
+    .push-admin-gate h2 { margin: 0 0 1rem; font-size: 1.25rem; }
+    .push-admin-gate input { width: 100%; padding: 0.5rem; margin-bottom: 1rem; box-sizing: border-box; }
+    .push-admin-gate button { padding: 0.5rem 1rem; cursor: pointer; }
+    .push-admin-content { display: none; }
+    .push-admin-content.unlocked { display: block; }
+    .push-stats { display: flex; gap: 1.5rem; margin-bottom: 1.5rem; padding: 1rem; background: var(--bg-card); border-radius: var(--radius); }
+    .push-stats p { margin: 0; font-size: 0.9375rem; }
+    .push-stats strong { font-size: 1.25rem; }
+    .push-form label { display: block; margin: 0.5rem 0 0.25rem; font-size: 0.9375rem; font-weight: 600; }
+    .push-form input, .push-form select, .push-form textarea { width: 100%; max-width: 480px; padding: 0.5rem; margin-bottom: 0.5rem; box-sizing: border-box; }
+    .push-form textarea { min-height: 80px; resize: vertical; }
+    .push-form .hint { font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem; }
+    .push-send-wrap { margin-top: 1.5rem; }
+    .push-send-wrap button { padding: 0.6rem 1.25rem; font-weight: 600; cursor: pointer; background: var(--accent); color: #fff; border: none; border-radius: 6px; }
+    .push-send-wrap button:disabled { opacity: 0.7; cursor: not-allowed; }
+    .push-result { margin-top: 1rem; padding: 1rem; background: var(--surface); border-radius: var(--radius); font-size: 0.9375rem; }
+    .push-result.error { background: rgba(220, 22, 29, 0.08); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <script>window.GRADZILLA_API_URL = '{{GRADZILLA_API_URL}}';</script>
+  <script src="/gate.js"></script>
+  <script src="/access-control.js"></script>
+  <script src="/music.js"></script>
+  <script src="/mobile-nav.js"></script>
+  <header class="site-header">
+    <a href="index.html" class="logo">Gradzilla Palooza</a>
+    <nav class="nav">
+      <div class="nav-dropdown">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Trips</button>
+        <div class="dropdown-menu">
+          <a href="gradweek-boston.html">Gradweek in Boston</a>
+          <a href="grad-trip-zanzibar.html">Grad Trip to Zanzibar</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Parties</button>
+        <div class="dropdown-menu">
+          <a href="birthday-party.html">24th Birthday Party</a>
+          <a href="ny-grad-party.html">Grad Party in NY</a>
+          <a href="ja-grad-party.html">Grad Party in Jamaica</a>
+          <a href="inauguration.html">Inauguration in NYC</a>
+        </div>
+      </div>
+      <a href="logistics.html" class="nav-link">Logistics</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <p class="breadcrumb"><a href="index.html">Home</a> / <a href="logistics.html">Logistics</a> / Push Notifications</p>
+      <h1>Push Notifications</h1>
+      <p>Compose and send notifications to contacts who have enabled push.</p>
+    </section>
+    <section class="page-content">
+      <div id="push-admin-gate" class="push-admin-gate">
+        <h2>Admin access</h2>
+        <p>Enter the admin secret to manage push notifications.</p>
+        <input type="password" id="push-admin-secret-input" placeholder="Admin secret" autocomplete="off" />
+        <button type="button" id="push-admin-unlock">Unlock</button>
+      </div>
+
+      <div id="push-admin-content" class="push-admin-content">
+        <div class="push-stats">
+          <p><strong id="push-stat-total">—</strong> push subscriptions</p>
+          <p><strong id="push-stat-users">—</strong> unique users</p>
+        </div>
+
+        <form id="push-send-form" class="push-form">
+          <h2 style="margin-top: 0;">Compose notification</h2>
+          <label for="push-campaign">Template</label>
+          <select id="push-campaign">
+            <option value="">Custom (use fields below)</option>
+            <option value="rsvp-reminder">RSVP Reminder</option>
+            <option value="team-change">Team Change</option>
+          </select>
+          <p class="hint">Templates prefill title and body. Use [firstName] in title/body to personalize.</p>
+
+          <label for="push-title">Title</label>
+          <input type="text" id="push-title" placeholder="e.g. 🎉 Birthday Party Reminder" />
+          <label for="push-body">Body</label>
+          <textarea id="push-body" placeholder="e.g. Hey [firstName], we're 2 weeks away!"></textarea>
+          <label for="push-url">Click-through URL (optional)</label>
+          <input type="text" id="push-url" placeholder="/birthday-party.html" />
+
+          <h3 style="margin-top: 1.5rem;">Audience</h3>
+          <label for="push-event">Filter by event</label>
+          <select id="push-event">
+            <option value="">All subscribers</option>
+            <option value="birthday">Invited to Birthday</option>
+            <option value="boston">Invited to Boston</option>
+            <option value="ny">Invited to NY Grad Party</option>
+            <option value="jamaica">Invited to Jamaica</option>
+            <option value="zanzibar">Invited to Zanzibar</option>
+            <option value="inauguration">Invited to Inauguration</option>
+          </select>
+          <label for="push-test-email">Test send to one email (optional)</label>
+          <input type="email" id="push-test-email" placeholder="your@email.com" />
+          <p class="hint">If set, only this contact receives the notification (for testing).</p>
+
+          <div class="push-send-wrap">
+            <button type="submit" id="push-send-btn">Send now</button>
+          </div>
+          <div id="push-result" class="push-result" style="display: none;"></div>
+        </form>
+      </div>
+
+      <a href="logistics.html" class="back-link">← Back to Logistics</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-copy">© 2026 DeepYaad, Inc. All rights reserved. Made by Ananda Francis.</p>
+  </footer>
+  <script src="/soft-nav.js"></script>
+  <script>
+(function () {
+  var API_BASE = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
+  if (API_BASE === '{{GRADZILLA_API_URL}}' || API_BASE === '') API_BASE = '';
+
+  var ADMIN_STORAGE_KEY = 'gradzilla_push_admin_secret';
+
+  function getSecret() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var fromUrl = params.get('adminSecret') || params.get('admin_secret');
+      if (fromUrl) return fromUrl.trim();
+      return sessionStorage.getItem(ADMIN_STORAGE_KEY) || '';
+    } catch (e) { return ''; }
+  }
+
+  function setSecret(s) {
+    try { sessionStorage.setItem(ADMIN_STORAGE_KEY, s); } catch (e) {}
+  }
+
+  function showContent() {
+    document.getElementById('push-admin-gate').style.display = 'none';
+    document.getElementById('push-admin-content').classList.add('unlocked');
+    loadStats();
+  }
+
+  if (getSecret()) showContent();
+
+  document.getElementById('push-admin-unlock').addEventListener('click', function () {
+    var input = document.getElementById('push-admin-secret-input');
+    var val = (input && input.value) ? input.value.trim() : '';
+    if (!val) { alert('Enter the admin secret.'); return; }
+    setSecret(val);
+    showContent();
+  });
+
+  var campaignTitles = {
+    'rsvp-reminder': "🎉 Birthday Party Reminder",
+    'team-change': "🎨 Team Assignment Updated"
+  };
+  var campaignBodies = {
+    'rsvp-reminder': "Hey [firstName], we're 2 weeks away! Can you confirm your attendance?",
+    'team-change': "Hey [firstName], you're now on TEAM PARKER (Yellow)!"
+  };
+  var campaignUrls = {
+    'rsvp-reminder': '/birthday-party.html#rsvp',
+    'team-change': '/ny-grad-party.html'
+  };
+
+  document.getElementById('push-campaign').addEventListener('change', function () {
+    var v = this.value;
+    if (campaignTitles[v]) document.getElementById('push-title').value = campaignTitles[v];
+    if (campaignBodies[v]) document.getElementById('push-body').value = campaignBodies[v];
+    if (campaignUrls[v]) document.getElementById('push-url').value = campaignUrls[v];
+  });
+
+  function loadStats() {
+    if (!API_BASE) return;
+    var secret = getSecret();
+    fetch(API_BASE + '/api/push-stats', { headers: { 'X-Admin-Secret': secret } })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          document.getElementById('push-stat-total').textContent = data.totalSubscriptions != null ? data.totalSubscriptions : '—';
+          document.getElementById('push-stat-users').textContent = data.uniqueUsers != null ? data.uniqueUsers : '—';
+        }
+      })
+      .catch(function () {});
+  }
+
+  document.getElementById('push-send-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!API_BASE) { alert('API URL not set.'); return; }
+    var secret = getSecret();
+    var title = (document.getElementById('push-title').value || '').trim();
+    var body = (document.getElementById('push-body').value || '').trim();
+    if (!title || !body) { alert('Title and body are required.'); return; }
+    var url = (document.getElementById('push-url').value || '').trim();
+    var eventType = (document.getElementById('push-event').value || '').trim() || undefined;
+    var testEmail = (document.getElementById('push-test-email').value || '').trim() || undefined;
+    var btn = document.getElementById('push-send-btn');
+    var resultEl = document.getElementById('push-result');
+    btn.disabled = true;
+    resultEl.style.display = 'block';
+    resultEl.className = 'push-result';
+    resultEl.textContent = 'Sending…';
+    fetch(API_BASE + '/api/push-send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Secret': secret },
+      body: JSON.stringify({
+        titleTemplate: title,
+        bodyTemplate: body,
+        url: url || undefined,
+        filters: eventType ? { eventType: eventType } : {},
+        testEmail: testEmail
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          resultEl.textContent = 'Sent to ' + (data.sent || 0) + ' users' + ((data.failed || 0) > 0 ? ', ' + data.failed + ' failed' : '') + '.';
+          loadStats();
+        } else {
+          resultEl.className = 'push-result error';
+          resultEl.textContent = (data && data.error) || 'Send failed.';
+        }
+      })
+      .catch(function () {
+        resultEl.className = 'push-result error';
+        resultEl.textContent = 'Network error.';
+      })
+      .finally(function () { btn.disabled = false; });
+  });
+})();
+  </script>
+</body>
+</html>
