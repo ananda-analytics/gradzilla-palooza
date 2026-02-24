@@ -128,8 +128,8 @@ button {
 .nav-link {
   padding: 0.5rem 0.75rem;
   font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--text-muted);
+  font-weight: 700;
+  color: #0a0a0b;
   border-radius: var(--radius);
   transition: color 0.2s, background 0.2s;
 }
@@ -149,8 +149,8 @@ button {
   gap: 0.35rem;
   padding: 0.5rem 0.75rem;
   font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--text-muted);
+  font-weight: 700;
+  color: #0a0a0b;
   background: none;
   border: none;
   border-radius: var(--radius);
@@ -760,7 +760,7 @@ button {
 @media (max-width: 900px) {
   .page-hero h1 {
     white-space: nowrap;
-    font-size: clamp(1.35rem, 6.5vw, 2.5rem);
+    font-size: clamp(1.5rem, 7.5vw, 2.75rem);
   }
 }
 
@@ -805,14 +805,17 @@ button {
 
 .page-content .olympics-team-list li.olympics-team-black {
   color: #000000;
+  font-weight: 700;
 }
 
 .page-content .olympics-team-list li.olympics-team-green {
   color: #007445;
+  font-weight: 700;
 }
 
 .page-content .olympics-team-list li.olympics-team-yellow {
   color: #FFBA15;
+  font-weight: 700;
 }
 
 .page-content .back-link {
@@ -1442,6 +1445,21 @@ button {
   color: var(--text-muted);
   font-style: italic;
   margin-top: 0.25rem;
+}
+
+@media (min-width: 901px) {
+  .schedule-item h3 {
+    font-size: 1.5rem;
+  }
+  .schedule-item .schedule-date {
+    font-size: 1.125rem;
+  }
+  .schedule-item .schedule-address {
+    font-size: 1.125rem;
+  }
+  .schedule-item .schedule-note {
+    font-size: 1rem;
+  }
 }
 
 /* Checklist (e.g. NEU Requirements) */
