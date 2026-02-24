@@ -463,7 +463,7 @@ function initNyGradPartyRsvpModal() {
           wheelEl.offsetHeight;
           wheelEl.style.transition = 'transform 2.2s cubic-bezier(0.2, 0.8, 0.3, 1)';
           var spins = 4 + Math.random() * 3;
-          var baseAngle = chosenTeam === 'Francis' ? 300 : chosenTeam === 'Smith-Rickard' ? 180 : 60;
+          var baseAngle = chosenTeam === 'Francis' ? 60 : chosenTeam === 'Smith-Rickard' ? 180 : 300;
           var finalAngle = 360 * spins + baseAngle;
           wheelEl.style.transform = 'rotate(' + finalAngle + 'deg)';
         }
