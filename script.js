@@ -859,7 +859,7 @@ function fireNyOlympicsEmojiFall() {
 
   var container = document.createElement('div');
   container.className = 'olympics-emoji-fall-container';
-  var emojiCount = 28;
+  var emojiCount = 56;
   var durationMin = 5;
   var durationMax = 10;
 
@@ -889,7 +889,7 @@ function fireGradCapFall() {
 
   var container = document.createElement('div');
   container.className = 'grad-cap-fall-container';
-  var capCount = 28;
+  var capCount = 56;
   var durationMin = 4;
   var durationMax = 8;
 

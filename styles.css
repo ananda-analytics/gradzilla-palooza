@@ -1,5 +1,6 @@
 /* Gradzilla Palooza — School colors: White, Black, #DC161D */
 @import url("https://cdn.jsdelivr.net/gh/dreampulse/computer-modern-web-font@master/font/Serif/cmun-serif.css");
+@import url("https://fonts.googleapis.com/css2?family=Lobster+Two:ital,wght@0,400;0,700;1,400;1,700&display=swap");
 
 :root {
   --bg: #ffffff;
@@ -794,6 +795,18 @@ button {
   margin-bottom: 0.35rem;
 }
 
+.page-content .olympics-team-list li.olympics-team-black {
+  color: #000000;
+}
+
+.page-content .olympics-team-list li.olympics-team-green {
+  color: #007445;
+}
+
+.page-content .olympics-team-list li.olympics-team-yellow {
+  color: #FFBA15;
+}
+
 .page-content .back-link {
   display: inline-flex;
   align-items: center;
@@ -1255,7 +1268,7 @@ button {
 }
 
 .bday-tagline {
-  font-family: "Monotype Corsiva", "Apple Chancery", cursive;
+  font-family: "Lobster Two", cursive;
   font-weight: bold;
 }
 
