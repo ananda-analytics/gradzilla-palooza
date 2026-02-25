@@ -109,7 +109,7 @@ function initBdayAddToCalendar() {
       'DTSTART;TZID=' + tz + ':' + formatIcsDateLocal(start[0], start[1], start[2], start[3], start[4]),
       'DTEND;TZID=' + tz + ':' + formatIcsDateLocal(end[0], end[1], end[2], end[3], end[4]),
       'SUMMARY:' + escapeIcs('24K Gold Theme Party – Ananda'),
-      'LOCATION:' + escapeIcs('La Casa de Ananda, 46 Parker Avenue, New City, NY 10956'),
+      'LOCATION:' + escapeIcs('La Casa de Ananda, New City, NY 10956'),
       'DESCRIPTION:' + escapeIcs('24th Birthday Party. Gradzilla Palooza.'),
       'END:VEVENT',
       'END:VCALENDAR'
@@ -142,9 +142,9 @@ function initGradweekAddToCalendar() {
     }
     var tz = 'America/New_York';
     var events = [
-      { uid: 'tech-grad-2026@gradzillapalooza', start: [2026, 4, 26, 9, 0], end: [2026, 4, 26, 11, 0], summary: 'Tech Graduation – Ananda', location: 'Leader Bank Pavilion, 290 Northern Ave, Boston, MA 02210', description: 'Northeastern University Tech Graduation. Gradzilla Palooza.' },
-      { uid: 'black-grad-2026@gradzillapalooza', start: [2026, 4, 27, 10, 0], end: [2026, 4, 27, 12, 0], summary: 'Black Graduation – Ananda', location: '360 Huntington Ave, Boston, MA 02115', description: 'Black Graduation. Date TBD (between April 26–29, 2026). Confirm date with organizers. Gradzilla Palooza.' },
-      { uid: 'fenway-grad-2026@gradzillapalooza', start: [2026, 4, 29, 9, 0], end: [2026, 4, 29, 11, 0], summary: 'Fenway Graduation – Ananda', location: 'Fenway Park, 4 Jersey St, Boston, MA 02215', description: 'Northeastern University Fenway graduation. Gradzilla Palooza.' }
+      { uid: 'tech-grad-2026@gradzillapalooza', start: [2026, 4, 26, 9, 0], end: [2026, 4, 26, 11, 0], summary: 'Tech Graduation – Ananda', location: 'Leader Bank Pavilion, Boston, MA 02210', description: 'Northeastern University Tech Graduation. Gradzilla Palooza.' },
+      { uid: 'black-grad-2026@gradzillapalooza', start: [2026, 4, 27, 10, 0], end: [2026, 4, 27, 12, 0], summary: 'Black Graduation – Ananda', location: 'Boston, MA 02115', description: 'Black Graduation. Date TBD (between April 26–29, 2026). Confirm date with organizers. Gradzilla Palooza.' },
+      { uid: 'fenway-grad-2026@gradzillapalooza', start: [2026, 4, 29, 9, 0], end: [2026, 4, 29, 11, 0], summary: 'Fenway Graduation – Ananda', location: 'Fenway Park, Boston, MA 02215', description: 'Northeastern University Fenway graduation. Gradzilla Palooza.' }
     ];
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gradzilla Palooza//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
     events.forEach(function (e) {
@@ -198,7 +198,7 @@ function initJaGradAddToCalendar() {
       'DTSTART;TZID=' + tz + ':' + formatIcsDateLocal(start[0], start[1], start[2], start[3], start[4]),
       'DTEND;TZID=' + tz + ':' + formatIcsDateLocal(end[0], end[1], end[2], end[3], end[4]),
       'SUMMARY:' + escapeIcs('All White Beach Party – Ananda'),
-      'LOCATION:' + escapeIcs('Sugarman Beach, St. Catherine, Jamaica'),
+      'LOCATION:' + escapeIcs('St. Catherine, Jamaica'),
       'DESCRIPTION:' + escapeIcs('Grad Party in Jamaica. Gradzilla Palooza.'),
       'END:VEVENT',
       'END:VCALENDAR'
@@ -240,7 +240,7 @@ function initNyGradAddToCalendar() {
       'DTSTART;TZID=' + tz + ':' + formatIcsDateLocal(start[0], start[1], start[2], start[3], start[4]),
       'DTEND;TZID=' + tz + ':' + formatIcsDateLocal(end[0], end[1], end[2], end[3], end[4]),
       'SUMMARY:' + escapeIcs('Tournament Theme Grad Party – Ananda'),
-      'LOCATION:' + escapeIcs('La Casa de Ananda, 46 Parker Avenue, New City, NY 10956'),
+      'LOCATION:' + escapeIcs('La Casa de Ananda, New City, NY 10956'),
       'DESCRIPTION:' + escapeIcs('Grad Party in NY. Gradzilla Palooza.'),
       'END:VEVENT',
       'END:VCALENDAR'

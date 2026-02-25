@@ -19,6 +19,7 @@ const htmlFiles = [
   'ja-grad-party.html',
   'inauguration.html',
   'logistics.html',
+  'people.html',
   'grad-trip.html',
   'grad-trip-zanzibar.html',
   'grad-photoshoot.html',
