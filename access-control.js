@@ -6,7 +6,7 @@
   var PROTECTED_PAGE_IDS = [
     'gradweek-boston.html', 'grad-trip-zanzibar.html', 'birthday-party.html',
     'ny-grad-party.html', 'ja-grad-party.html', 'inauguration.html',
-    'grad-trip.html', 'logistics.html',
+    'grad-trip.html', 'logistics.html', 'people.html',
   ];
 
   var EVENT_PAGE_KEYS = {
@@ -276,6 +276,12 @@
     }
 
     if (hasPageAccess(pageKey)) {
+        revealContent();
+        dispatchPageAccessible();
+        return Promise.resolve(true);
+      }
+    if (pageKey === 'people.html' && hasPageAccess('logistics.html')) {
+        setPageAccess(pageKey);
         revealContent();
         dispatchPageAccessible();
         return Promise.resolve(true);

@@ -213,6 +213,9 @@
     document.body.style.overflow = '';
     if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
     window.scrollTo(0, 0);
+    try {
+      window.dispatchEvent(new CustomEvent('gradzilla-gate-complete'));
+    } catch (e) {}
   }
 
   form.addEventListener('submit', function (e) {

@@ -584,6 +584,77 @@ app.post('/api/record-no-password', async (req, res) => {
   }
 });
 
+app.get('/api/contacts', async (req, res) => {
+  try {
+    const page = Math.max(0, parseInt(req.query.page, 10) || 0);
+    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 12));
+    const skip = page * limit;
+    const [contacts, total] = await Promise.all([
+      Contact.find().sort({ lastName: 1, firstName: 1 }).skip(skip).limit(limit).lean(),
+      Contact.countDocuments(),
+    ]);
+    return res.json({ ok: true, contacts, total, page, limit });
+  } catch (err) {
+    console.error('Contacts list error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not load contacts' });
+  }
+});
+
+app.get('/api/contacts/:id', async (req, res) => {
+  try {
+    const id = req.params.id;
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ ok: false, error: 'Invalid contact id' });
+    }
+    const contact = await Contact.findById(id).lean();
+    if (!contact) return res.status(404).json({ ok: false, error: 'Contact not found' });
+    const contactId = contact._id.toString();
+    const [birthdayRsvp, gradweekRsvp, nyRsvp, jaRsvp, noPasswordClicks] = await Promise.all([
+      BirthdayRsvp.findOne({ userId: contactId }).lean(),
+      GradweekRsvp.findOne({ userId: contactId }).lean(),
+      NyGradPartyRsvp.findOne({ userId: contactId }).lean(),
+      JaGradPartyRsvp.findOne({ userId: contactId }).lean(),
+      NoPasswordClick.find({ userId: contactId }).sort({ clickedAt: -1 }).lean(),
+    ]);
+    return res.json({
+      ok: true,
+      contact,
+      birthdayRsvp: birthdayRsvp || null,
+      gradweekRsvp: gradweekRsvp || null,
+      nyGradPartyRsvp: nyRsvp || null,
+      jaGradPartyRsvp: jaRsvp || null,
+      noPasswordClicks: (noPasswordClicks || []).map((c) => ({ pageId: c.pageId, clickedAt: c.clickedAt })),
+    });
+  } catch (err) {
+    console.error('Contact detail error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not load contact' });
+  }
+});
+
+app.patch('/api/contacts/:id', async (req, res) => {
+  try {
+    const id = req.params.id;
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ ok: false, error: 'Invalid contact id' });
+    }
+    const body = req.body || {};
+    const updates = {};
+    const boolFields = ['invitedToBirthday', 'invitedToBoston', 'invitedToNY', 'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'];
+    for (const f of boolFields) {
+      if (typeof body[f] === 'boolean') updates[f] = body[f];
+    }
+    if (Object.keys(updates).length === 0) {
+      return res.json({ ok: true });
+    }
+    const contact = await Contact.findByIdAndUpdate(id, { $set: updates }, { new: true }).lean();
+    if (!contact) return res.status(404).json({ ok: false, error: 'Contact not found' });
+    return res.json({ ok: true, contact });
+  } catch (err) {
+    console.error('Contact update error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not update contact' });
+  }
+});
+
 async function start() {
   try {
     await mongoose.connect(MONGODB_URI);

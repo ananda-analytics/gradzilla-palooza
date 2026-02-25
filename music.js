@@ -35,14 +35,7 @@
     }
   });
 
-  function init() {
-    document.body.appendChild(audio);
-    var header = document.querySelector('.site-header');
-    if (header) {
-      header.appendChild(btn);
-    } else {
-      document.body.appendChild(btn);
-    }
+  function startPlayback() {
     audio.muted = false;
     updateIcon();
     audio.play().catch(function () {
@@ -65,6 +58,27 @@
     document.addEventListener('click', tryStartOnUserGesture, { once: true, passive: true });
     document.addEventListener('touchstart', tryStartOnUserGesture, { once: true, passive: true });
     document.addEventListener('keydown', tryStartOnUserGesture, { once: true });
+  }
+
+  function init() {
+    document.body.appendChild(audio);
+    var header = document.querySelector('.site-header');
+    if (header) {
+      header.appendChild(btn);
+    } else {
+      document.body.appendChild(btn);
+    }
+    var gateDone = false;
+    try {
+      gateDone = typeof localStorage !== 'undefined' && localStorage.getItem('gradzilla_contact_done') === '1';
+    } catch (e) {}
+    if (gateDone) {
+      startPlayback();
+    } else {
+      window.addEventListener('gradzilla-gate-complete', function () {
+        startPlayback();
+      }, { once: true });
+    }
   }
 
   if (document.readyState === 'loading') {
