@@ -9,13 +9,17 @@
   var currentPage = 0;
   var totalContacts = 0;
 
-  var gridEl = document.getElementById('people-grid');
-  var infoEl = document.getElementById('people-page-info');
-  var prevBtn = document.querySelector('.people-carousel-prev');
-  var nextBtn = document.querySelector('.people-carousel-next');
-  var modalEl = document.getElementById('people-modal');
-  var modalContent = document.getElementById('people-modal-content');
-  var modalClose = document.querySelector('.people-modal-close');
+  function getEls() {
+    return {
+      grid: document.getElementById('people-grid'),
+      info: document.getElementById('people-page-info'),
+      prevBtn: document.querySelector('.people-carousel-prev'),
+      nextBtn: document.querySelector('.people-carousel-next'),
+      modal: document.getElementById('people-modal'),
+      modalContent: document.getElementById('people-modal-content'),
+      modalClose: document.querySelector('.people-modal-close'),
+    };
+  }
 
   var INVITE_LABELS = {
     invitedToBirthday: 'Birthday Party',
@@ -57,7 +61,7 @@
       });
   }
 
-  function renderGrid(contacts) {
+  function renderGrid(contacts, gridEl) {
     if (!gridEl) return;
     gridEl.innerHTML = '';
     for (var i = 0; i < contacts.length; i++) {
@@ -81,7 +85,7 @@
     return div.innerHTML;
   }
 
-  function updatePageInfo() {
+  function updatePageInfo(infoEl) {
     if (!infoEl) return;
     var start = currentPage * PER_PAGE + 1;
     var end = Math.min((currentPage + 1) * PER_PAGE, totalContacts);
@@ -92,27 +96,30 @@
     }
   }
 
-  function updateArrows() {
+  function updateArrows(prevBtn, nextBtn) {
     if (prevBtn) prevBtn.disabled = currentPage <= 0;
     if (nextBtn) nextBtn.disabled = (currentPage + 1) * PER_PAGE >= totalContacts;
   }
 
   function loadPage() {
+    var els = getEls();
+    if (!els.grid || !els.info) return;
     fetchContacts(currentPage).then(function (data) {
       totalContacts = data.total || 0;
-      renderGrid(data.contacts || []);
-      updatePageInfo();
-      updateArrows();
+      renderGrid(data.contacts || [], els.grid);
+      updatePageInfo(els.info);
+      updateArrows(els.prevBtn, els.nextBtn);
     }).catch(function (err) {
-      if (infoEl) infoEl.textContent = 'Could not load contacts.';
+      els.info.textContent = 'Could not load contacts.';
       console.error(err);
     });
   }
 
   function openModal(contactId) {
-    if (!modalEl || !modalContent) return;
-    modalContent.innerHTML = '<p class="people-modal-loading">Loading…</p>';
-    modalEl.removeAttribute('hidden');
+    var els = getEls();
+    if (!els.modal || !els.modalContent) return;
+    els.modalContent.innerHTML = '<p class="people-modal-loading">Loading…</p>';
+    els.modal.removeAttribute('hidden');
 
     fetchContactDetail(contactId).then(function (data) {
       var contact = data.contact;
@@ -158,10 +165,11 @@
         html += '</ul></div>';
       }
 
-      modalContent.innerHTML = html;
-      document.querySelector('#people-modal-title').textContent = name;
+      els.modalContent.innerHTML = html;
+      var titleEl = document.getElementById('people-modal-title');
+      if (titleEl) titleEl.textContent = name;
 
-      modalContent.querySelectorAll('.people-toggle-cb').forEach(function (cb) {
+      els.modalContent.querySelectorAll('.people-toggle-cb').forEach(function (cb) {
         cb.addEventListener('change', function () {
           var field = this.getAttribute('data-field');
           patchContact(contactId, { [field]: this.checked }).catch(function () {
@@ -170,32 +178,37 @@
         });
       });
     }).catch(function (err) {
-      modalContent.innerHTML = '<p class="people-modal-error">Could not load contact.</p>';
+      els.modalContent.innerHTML = '<p class="people-modal-error">Could not load contact.</p>';
       console.error(err);
     });
   }
 
   function closeModal() {
-    if (modalEl) modalEl.setAttribute('hidden', '');
+    var els = getEls();
+    if (els.modal) els.modal.setAttribute('hidden', '');
   }
 
-  if (prevBtn) prevBtn.addEventListener('click', function () {
-    if (currentPage > 0) {
-      currentPage--;
-      loadPage();
+  document.addEventListener('click', function (e) {
+    var prev = e.target.closest('.people-carousel-prev');
+    if (prev && !prev.disabled) {
+      if (currentPage > 0) {
+        currentPage--;
+        loadPage();
+      }
+      return;
     }
-  });
-
-  if (nextBtn) nextBtn.addEventListener('click', function () {
-    if ((currentPage + 1) * PER_PAGE < totalContacts) {
-      currentPage++;
-      loadPage();
+    var next = e.target.closest('.people-carousel-next');
+    if (next && !next.disabled) {
+      if ((currentPage + 1) * PER_PAGE < totalContacts) {
+        currentPage++;
+        loadPage();
+      }
+      return;
     }
-  });
-
-  if (modalClose) modalClose.addEventListener('click', closeModal);
-  if (modalEl) modalEl.addEventListener('click', function (e) {
-    if (e.target === modalEl) closeModal();
+    var close = e.target.closest('.people-modal-close');
+    if (close) { closeModal(); return; }
+    var modal = document.getElementById('people-modal');
+    if (modal && e.target === modal) closeModal();
   });
 
   function maybeLoad() {
