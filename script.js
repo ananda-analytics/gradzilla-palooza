@@ -109,7 +109,7 @@ function initBdayAddToCalendar() {
       'DTSTART;TZID=' + tz + ':' + formatIcsDateLocal(start[0], start[1], start[2], start[3], start[4]),
       'DTEND;TZID=' + tz + ':' + formatIcsDateLocal(end[0], end[1], end[2], end[3], end[4]),
       'SUMMARY:' + escapeIcs('24K Gold Theme Party – Ananda'),
-      'LOCATION:' + escapeIcs('New City, NY 10956'),
+      'LOCATION:' + escapeIcs('New City, NY'),
       'DESCRIPTION:' + escapeIcs('24th Birthday Party. Gradzilla Palooza.'),
       'END:VEVENT',
       'END:VCALENDAR'
