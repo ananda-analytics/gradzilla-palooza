@@ -4,16 +4,11 @@
   var USER_PHONE_KEY = 'gradzilla_user_phone';
 
   var PROTECTED_PAGE_IDS = [
-    'gradweek-boston.html', 'grad-trip-zanzibar.html', 'birthday-party.html',
-    'ny-grad-party.html', 'ja-grad-party.html', 'inauguration.html',
+    'grad-trip-zanzibar.html', 'inauguration.html',
     'grad-trip.html', 'logistics.html', 'people.html',
   ];
 
   var EVENT_PAGE_KEYS = {
-    'birthday-party.html': 'invitedToBirthday',
-    'gradweek-boston.html': 'invitedToBoston',
-    'ny-grad-party.html': 'invitedToNY',
-    'ja-grad-party.html': 'invitedToJamaica',
     'grad-trip-zanzibar.html': 'invitedToZanzibar',
     'inauguration.html': 'invitedToInauguration',
   };

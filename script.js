@@ -143,7 +143,6 @@ function initGradweekAddToCalendar() {
     var tz = 'America/New_York';
     var events = [
       { uid: 'tech-grad-2026@gradzillapalooza', start: [2026, 4, 26, 9, 0], end: [2026, 4, 26, 11, 0], summary: 'Tech Graduation – Ananda', location: 'Leader Bank Pavilion, Boston, MA 02210', description: 'Northeastern University Tech Graduation. Gradzilla Palooza.' },
-      { uid: 'black-grad-2026@gradzillapalooza', start: [2026, 4, 27, 10, 0], end: [2026, 4, 27, 12, 0], summary: 'Black Graduation – Ananda', location: 'Boston, MA 02115', description: 'Black Graduation. Date TBD (between April 26–29, 2026). Confirm date with organizers. Gradzilla Palooza.' },
       { uid: 'fenway-grad-2026@gradzillapalooza', start: [2026, 4, 29, 9, 0], end: [2026, 4, 29, 11, 0], summary: 'Fenway Graduation – Ananda', location: 'Fenway Park, Boston, MA 02215', description: 'Northeastern University Fenway graduation. Gradzilla Palooza.' }
     ];
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gradzilla Palooza//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
