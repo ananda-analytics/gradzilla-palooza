@@ -1,6 +1,6 @@
 /* Gradzilla Palooza — School colors: White, Black, #DC161D */
 @import url("https://cdn.jsdelivr.net/gh/dreampulse/computer-modern-web-font@master/font/Serif/cmun-serif.css");
-@import url("https://fonts.googleapis.com/css2?family=Style+Script&family=DM+Serif+Display&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Amaranth:wght@400;700&family=Style+Script&family=DM+Serif+Display&display=swap");
 
 :root {
   --bg: #ffffff;
@@ -534,6 +534,7 @@ button {
   padding: 0.875rem 1.75rem;
   font-size: 1rem;
   font-weight: 600;
+  font-family: "Amaranth", sans-serif;
   color: #fff;
   background: var(--accent);
   border-radius: 999px;
