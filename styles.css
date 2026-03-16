@@ -1872,53 +1872,72 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(10, 10, 11, 0.88);
+  background: rgba(0, 0, 0, 0.5);
   padding: 1.5rem;
 }
 .people-modal-overlay[hidden] { display: none !important; }
 .people-modal-box {
   position: relative;
   width: 100%;
-  max-width: 520px;
+  max-width: 36rem;
   max-height: 90vh;
   overflow-y: auto;
   background: #fff;
-  border-radius: 16px;
-  padding: 2rem;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+.people-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
 }
 .people-modal-title {
-  font-family: "Reggae One", sans-serif;
-  font-weight: 800;
-  font-size: 1.25rem;
-  margin: 0 0 1.25rem;
-  color: var(--accent);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+  color: #111827;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
 }
 .people-modal-close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  width: 2rem;
-  height: 2rem;
+  flex-shrink: 0;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-family: inherit;
+  font-weight: 500;
   border: none;
-  background: transparent;
-  font-size: 1.5rem;
-  line-height: 1;
+  border-radius: 0.5rem;
+  background: #e5e7eb;
+  color: #374151;
   cursor: pointer;
-  color: #666;
+  transition: background 0.15s;
 }
-.people-modal-close:hover { color: #0a0a0b; }
+.people-modal-close:hover {
+  background: #d1d5db;
+}
+.people-modal-body {
+  padding: 0;
+}
 .people-modal-section {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.people-modal-section:last-child {
+  margin-bottom: 0;
 }
 .people-modal-section h3 {
-  font-size: 0.9375rem;
+  font-size: 1.125rem;
+  font-weight: 600;
   margin: 0 0 0.5rem;
-  color: var(--text);
+  color: #1f2937;
 }
 .people-modal-details p {
   margin: 0 0 0.75rem;
   font-size: 0.9375rem;
+  color: #374151;
 }
 .people-modal-details p:last-child {
   margin-bottom: 0;
@@ -1926,14 +1945,15 @@ button {
 .people-modal-details strong {
   display: block;
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--text-muted);
-  margin-bottom: 0.2rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #6b7280;
+  margin-bottom: 0.15rem;
 }
 .people-invite-hint {
   font-size: 0.8125rem;
-  color: var(--text-muted);
+  color: #6b7280;
   margin: 0 0 0.5rem;
 }
 .people-modal-toggles {
@@ -1945,13 +1965,23 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+  color: #374151;
   cursor: pointer;
 }
-.people-modal-section p { margin: 0; font-size: 0.9375rem; }
-.people-no-pw-list { margin: 0; padding-left: 1.25rem; font-size: 0.9375rem; }
+.people-modal-section p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: #374151;
+}
+.people-no-pw-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+  color: #374151;
+}
 .people-modal-loading,
 .people-modal-error {
-  color: var(--text-muted);
+  color: #6b7280;
   font-size: 0.9375rem;
 }

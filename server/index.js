@@ -590,7 +590,7 @@ app.get('/api/contacts', async (req, res) => {
     const limit = Math.min(1000, Math.max(1, parseInt(req.query.limit, 10) || 100));
     const skip = page * limit;
     const [contacts, total] = await Promise.all([
-      Contact.find().sort({ lastName: 1, firstName: 1 }).skip(skip).limit(limit).lean(),
+      Contact.find().sort({ firstName: 1, lastName: 1 }).skip(skip).limit(limit).lean(),
       Contact.countDocuments(),
     ]);
     return res.json({ ok: true, contacts, total, page, limit });

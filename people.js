@@ -54,12 +54,22 @@
   }
 
   function fetchAllContacts() {
-    return fetch(apiBase + '/api/contacts?page=0&limit=1000')
-      .then(function (r) { return r.json(); })
-      .then(function (data) {
-        if (data && data.ok && Array.isArray(data.contacts)) return data.contacts;
-        throw new Error(data && data.error ? data.error : 'Failed to load');
-      });
+    var page = 0;
+    var limit = 100;
+    var all = [];
+    function next() {
+      return fetch(apiBase + '/api/contacts?page=' + page + '&limit=' + limit)
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.ok || !Array.isArray(data.contacts)) throw new Error(data && data.error ? data.error : 'Failed to load');
+          all = all.concat(data.contacts);
+          var total = data.total != null ? data.total : 0;
+          if (data.contacts.length < limit || all.length >= total) return all;
+          page += 1;
+          return next();
+        });
+    }
+    return next();
   }
 
   function fetchContactDetail(id) {
@@ -185,7 +195,15 @@
     els.info.textContent = 'Loading…';
     fetchAllContacts()
       .then(function (contacts) {
-        allContacts = contacts;
+        allContacts = contacts.slice().sort(function (a, b) {
+          var fa = (a.firstName || '').trim().toLowerCase();
+          var fb = (b.firstName || '').trim().toLowerCase();
+          var c = fa.localeCompare(fb, undefined, { sensitivity: 'base' });
+          if (c !== 0) return c;
+          var la = (a.lastName || '').trim().toLowerCase();
+          var lb = (b.lastName || '').trim().toLowerCase();
+          return la.localeCompare(lb, undefined, { sensitivity: 'base' });
+        });
         if (els.search) searchQuery = els.search.value || '';
         buildInviteFiltersUI();
         renderGrid();
