@@ -1,40 +1,54 @@
 (function () {
-  var ROWS = 4;
-  var COLS = 3;
-  var PER_PAGE = ROWS * COLS;
-
   var apiBase = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
   if (apiBase === '{{GRADZILLA_API_URL}}' || apiBase === '') apiBase = '';
 
-  var currentPage = 0;
-  var totalContacts = 0;
+  var allContacts = [];
+  var searchQuery = '';
+
+  var INVITE_LABELS = {
+    invitedToBirthday: '24th Birthday Party',
+    invitedToBoston: 'Gradweek in Boston',
+    invitedToNY: 'Grad Party in NY',
+    invitedToJamaica: 'Grad Party in Jamaica',
+    invitedToZanzibar: 'Grad Trip to Zanzibar',
+    invitedToInauguration: 'Inauguration in NYC',
+  };
 
   function getEls() {
     return {
       grid: document.getElementById('people-grid'),
       info: document.getElementById('people-page-info'),
-      prevBtn: document.querySelector('.people-carousel-prev'),
-      nextBtn: document.querySelector('.people-carousel-next'),
+      search: document.getElementById('people-search'),
       modal: document.getElementById('people-modal'),
       modalContent: document.getElementById('people-modal-content'),
       modalClose: document.querySelector('.people-modal-close'),
     };
   }
 
-  var INVITE_LABELS = {
-    invitedToBirthday: 'Birthday Party',
-    invitedToBoston: 'Boston Trip',
-    invitedToNY: 'NY Grad Party',
-    invitedToJamaica: 'Jamaica Grad Party',
-    invitedToZanzibar: 'Zanzibar Trip',
-    invitedToInauguration: 'Inauguration',
-  };
+  function escapeHtml(s) {
+    var div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML;
+  }
 
-  function fetchContacts(page) {
-    return fetch(apiBase + '/api/contacts?page=' + page + '&limit=' + PER_PAGE)
+  function getDisplayName(c) {
+    return ((c.firstName || '') + ' ' + (c.lastName || '')).trim() || 'No name';
+  }
+
+  function getInitials(c) {
+    var first = (c.firstName || '').trim().charAt(0);
+    var last = (c.lastName || '').trim().charAt(0);
+    if (first && last) return (first + last).toUpperCase();
+    if (first) return first.toUpperCase();
+    if (last) return last.toUpperCase();
+    return '?';
+  }
+
+  function fetchAllContacts() {
+    return fetch(apiBase + '/api/contacts?page=0&limit=1000')
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        if (data && data.ok) return data;
+        if (data && data.ok && Array.isArray(data.contacts)) return data.contacts;
         throw new Error(data && data.error ? data.error : 'Failed to load');
       });
   }
@@ -61,58 +75,62 @@
       });
   }
 
-  function renderGrid(contacts, gridEl) {
-    if (!gridEl) return;
-    gridEl.innerHTML = '';
-    for (var i = 0; i < contacts.length; i++) {
-      var c = contacts[i];
-      var name = ((c.firstName || '') + ' ' + (c.lastName || '')).trim() || 'No name';
-      var circle = document.createElement('button');
-      circle.type = 'button';
-      circle.className = 'people-circle';
-      circle.setAttribute('data-contact-id', c._id);
-      circle.innerHTML = '<span class="people-circle-label">' + escapeHtml(name) + '</span>';
-      circle.addEventListener('click', function () {
+  function contactMatchesSearch(c, q) {
+    if (!q || !q.trim()) return true;
+    var lower = q.trim().toLowerCase();
+    var first = (c.firstName || '').toLowerCase();
+    var last = (c.lastName || '').toLowerCase();
+    var email = (c.email || '').toLowerCase();
+    var phone = (c.phone || '').trim();
+    var name = first + ' ' + last;
+    return name.indexOf(lower) !== -1 || first.indexOf(lower) !== -1 || last.indexOf(lower) !== -1 ||
+           email.indexOf(lower) !== -1 || phone.indexOf(lower) !== -1;
+  }
+
+  function renderGrid() {
+    var els = getEls();
+    if (!els.grid || !els.info) return;
+    var filtered = allContacts.filter(function (c) { return contactMatchesSearch(c, searchQuery); });
+    els.grid.innerHTML = '';
+    for (var i = 0; i < filtered.length; i++) {
+      var c = filtered[i];
+      var name = getDisplayName(c);
+      var initials = getInitials(c);
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'people-square';
+      card.setAttribute('data-contact-id', c._id);
+      card.innerHTML =
+        '<span class="people-square-initial">' + escapeHtml(initials) + '</span>' +
+        '<span class="people-square-label">' + escapeHtml(name) + '</span>';
+      card.addEventListener('click', function () {
         openModal(this.getAttribute('data-contact-id'));
       });
-      gridEl.appendChild(circle);
+      els.grid.appendChild(card);
     }
-  }
-
-  function escapeHtml(s) {
-    var div = document.createElement('div');
-    div.textContent = s;
-    return div.innerHTML;
-  }
-
-  function updatePageInfo(infoEl) {
-    if (!infoEl) return;
-    var start = currentPage * PER_PAGE + 1;
-    var end = Math.min((currentPage + 1) * PER_PAGE, totalContacts);
-    if (totalContacts === 0) {
-      infoEl.textContent = 'No contacts yet.';
+    if (allContacts.length === 0) {
+      els.info.textContent = 'No contacts yet.';
+    } else if (filtered.length === allContacts.length) {
+      els.info.textContent = allContacts.length + ' contact' + (allContacts.length === 1 ? '' : 's');
     } else {
-      infoEl.textContent = 'Showing ' + start + '–' + end + ' of ' + totalContacts + ' contacts';
+      els.info.textContent = filtered.length + ' of ' + allContacts.length + ' contacts';
     }
-  }
-
-  function updateArrows(prevBtn, nextBtn) {
-    if (prevBtn) prevBtn.disabled = currentPage <= 0;
-    if (nextBtn) nextBtn.disabled = (currentPage + 1) * PER_PAGE >= totalContacts;
   }
 
   function loadPage() {
     var els = getEls();
     if (!els.grid || !els.info) return;
-    fetchContacts(currentPage).then(function (data) {
-      totalContacts = data.total || 0;
-      renderGrid(data.contacts || [], els.grid);
-      updatePageInfo(els.info);
-      updateArrows(els.prevBtn, els.nextBtn);
-    }).catch(function (err) {
-      els.info.textContent = 'Could not load contacts.';
-      console.error(err);
-    });
+    els.info.textContent = 'Loading…';
+    fetchAllContacts()
+      .then(function (contacts) {
+        allContacts = contacts;
+        if (els.search) searchQuery = els.search.value || '';
+        renderGrid();
+      })
+      .catch(function (err) {
+        els.info.textContent = 'Could not load contacts.';
+        console.error(err);
+      });
   }
 
   function openModal(contactId) {
@@ -123,11 +141,36 @@
 
     fetchContactDetail(contactId).then(function (data) {
       var contact = data.contact;
-      var name = ((contact.firstName || '') + ' ' + (contact.lastName || '')).trim() || 'No name';
+      var name = getDisplayName(contact);
 
       var html = '';
 
+      html += '<div class="people-modal-section people-modal-details">';
+      html += '<p><strong>First name</strong><br />' + escapeHtml((contact.firstName || '').trim() || '—') + '</p>';
+      html += '<p><strong>Last name</strong><br />' + escapeHtml((contact.lastName || '').trim() || '—') + '</p>';
+      html += '<p><strong>Email</strong><br />' + escapeHtml((contact.email || '').trim() || '—') + '</p>';
+      html += '<p><strong>Phone</strong><br />' + escapeHtml((contact.phone || '').trim() || '—') + '</p>';
+      html += '</div>';
+
+      html += '<div class="people-modal-section"><h3>RSVPs</h3>';
+      var rsvpParts = [];
+      if (data.birthdayRsvp) {
+        rsvpParts.push('<strong>24th Birthday Party:</strong> ' + (data.birthdayRsvp.attendance || '') + ', Plus ones: ' + (data.birthdayRsvp.plusOnesInterest || '') + (data.birthdayRsvp.plusOnesCount ? ' (' + data.birthdayRsvp.plusOnesCount + ')' : ''));
+      }
+      if (data.gradweekRsvp) {
+        rsvpParts.push('<strong>Gradweek in Boston:</strong> ' + (data.gradweekRsvp.attendance || '') + (data.gradweekRsvp.datesInterested && data.gradweekRsvp.datesInterested.length ? ', Dates: ' + data.gradweekRsvp.datesInterested.join(', ') : ''));
+      }
+      if (data.nyGradPartyRsvp) {
+        rsvpParts.push('<strong>Grad Party in NY:</strong> ' + (data.nyGradPartyRsvp.rsvpResponse || '') + ', Family: ' + (data.nyGradPartyRsvp.familySelection || '') + ', Team: ' + (data.nyGradPartyRsvp.team || ''));
+      }
+      if (data.jaGradPartyRsvp) {
+        rsvpParts.push('<strong>Grad Party in Jamaica:</strong> ' + (data.jaGradPartyRsvp.attendance || '') + ', Stay overnight: ' + (data.jaGradPartyRsvp.stayOvernight || ''));
+      }
+      html += rsvpParts.length ? '<p>' + rsvpParts.join('<br />') + '</p>' : '<p>No RSVPs yet.</p>';
+      html += '</div>';
+
       html += '<div class="people-modal-section"><h3>Invitations</h3>';
+      html += '<p class="people-invite-hint">Toggle whether this person is invited to each event.</p>';
       html += '<div class="people-modal-toggles">';
       ['invitedToBirthday', 'invitedToBoston', 'invitedToNY', 'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'].forEach(function (key) {
         var label = INVITE_LABELS[key] || key;
@@ -138,23 +181,6 @@
         html += '</label>';
       });
       html += '</div></div>';
-
-      html += '<div class="people-modal-section"><h3>RSVPs</h3>';
-      var rsvpParts = [];
-      if (data.birthdayRsvp) {
-        rsvpParts.push('<strong>Birthday:</strong> ' + (data.birthdayRsvp.attendance || '') + ', Plus ones: ' + (data.birthdayRsvp.plusOnesInterest || '') + (data.birthdayRsvp.plusOnesCount ? ' (' + data.birthdayRsvp.plusOnesCount + ')' : ''));
-      }
-      if (data.gradweekRsvp) {
-        rsvpParts.push('<strong>Boston:</strong> ' + (data.gradweekRsvp.attendance || '') + (data.gradweekRsvp.datesInterested && data.gradweekRsvp.datesInterested.length ? ', Dates: ' + data.gradweekRsvp.datesInterested.join(', ') : ''));
-      }
-      if (data.nyGradPartyRsvp) {
-        rsvpParts.push('<strong>NY Grad Party:</strong> ' + (data.nyGradPartyRsvp.rsvpResponse || '') + ', Family: ' + (data.nyGradPartyRsvp.familySelection || '') + ', Team: ' + (data.nyGradPartyRsvp.team || ''));
-      }
-      if (data.jaGradPartyRsvp) {
-        rsvpParts.push('<strong>Jamaica:</strong> ' + (data.jaGradPartyRsvp.attendance || '') + ', Stay overnight: ' + (data.jaGradPartyRsvp.stayOvernight || ''));
-      }
-      html += rsvpParts.length ? '<p>' + rsvpParts.join('<br />') + '</p>' : '<p>No RSVPs yet.</p>';
-      html += '</div>';
 
       if (data.noPasswordClicks && data.noPasswordClicks.length > 0) {
         html += '<div class="people-modal-section"><h3>No-password clicks</h3>';
@@ -172,9 +198,14 @@
       els.modalContent.querySelectorAll('.people-toggle-cb').forEach(function (cb) {
         cb.addEventListener('change', function () {
           var field = this.getAttribute('data-field');
-          patchContact(contactId, { [field]: this.checked }).catch(function () {
-            this.checked = !this.checked;
-          }.bind(this));
+          patchContact(contactId, { [field]: this.checked })
+            .then(function () {
+              var idx = allContacts.findIndex(function (c) { return c._id === contactId; });
+              if (idx !== -1) allContacts[idx][field] = this.checked;
+            }.bind(this))
+            .catch(function () {
+              this.checked = !this.checked;
+            }.bind(this));
         });
       });
     }).catch(function (err) {
@@ -189,35 +220,38 @@
   }
 
   document.addEventListener('click', function (e) {
-    var prev = e.target.closest('.people-carousel-prev');
-    if (prev && !prev.disabled) {
-      if (currentPage > 0) {
-        currentPage--;
-        loadPage();
-      }
-      return;
-    }
-    var next = e.target.closest('.people-carousel-next');
-    if (next && !next.disabled) {
-      if ((currentPage + 1) * PER_PAGE < totalContacts) {
-        currentPage++;
-        loadPage();
-      }
-      return;
-    }
     var close = e.target.closest('.people-modal-close');
     if (close) { closeModal(); return; }
     var modal = document.getElementById('people-modal');
     if (modal && e.target === modal) closeModal();
   });
 
+  function onSearchInput() {
+    var els = getEls();
+    if (els.search) searchQuery = els.search.value || '';
+    renderGrid();
+  }
+
   function maybeLoad() {
     if (window.location.pathname.indexOf('people') !== -1) loadPage();
   }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', maybeLoad);
+    document.addEventListener('DOMContentLoaded', function () {
+      maybeLoad();
+      var els = getEls();
+      if (els.search) {
+        els.search.addEventListener('input', onSearchInput);
+        els.search.addEventListener('change', onSearchInput);
+      }
+    });
   } else {
     maybeLoad();
+    var els = getEls();
+    if (els.search) {
+      els.search.addEventListener('input', onSearchInput);
+      els.search.addEventListener('change', onSearchInput);
+    }
   }
 
   window.addEventListener('gradzilla-page-accessible', function () {
@@ -225,6 +259,13 @@
   });
   window.addEventListener('gradzilla-soft-nav-done', function (e) {
     var url = (e && e.detail && e.detail.url) ? e.detail.url : '';
-    if (url.indexOf('people') !== -1) loadPage();
+    if (url.indexOf('people') !== -1) {
+      loadPage();
+      var els = getEls();
+      if (els.search) {
+        els.search.addEventListener('input', onSearchInput);
+        els.search.addEventListener('change', onSearchInput);
+      }
+    }
   });
 })();
