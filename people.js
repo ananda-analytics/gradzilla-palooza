@@ -4,6 +4,14 @@
 
   var allContacts = [];
   var searchQuery = '';
+  var inviteFilters = {
+    invitedToBirthday: null,
+    invitedToBoston: null,
+    invitedToNY: null,
+    invitedToJamaica: null,
+    invitedToZanzibar: null,
+    invitedToInauguration: null,
+  };
 
   var INVITE_LABELS = {
     invitedToBirthday: '24th Birthday Party',
@@ -19,6 +27,7 @@
       grid: document.getElementById('people-grid'),
       info: document.getElementById('people-page-info'),
       search: document.getElementById('people-search'),
+      inviteFiltersEl: document.getElementById('people-invite-filters'),
       modal: document.getElementById('people-modal'),
       modalContent: document.getElementById('people-modal-content'),
       modalClose: document.querySelector('.people-modal-close'),
@@ -87,10 +96,63 @@
            email.indexOf(lower) !== -1 || phone.indexOf(lower) !== -1;
   }
 
+  function contactMatchesInviteFilters(c, filters) {
+    var keys = ['invitedToBirthday', 'invitedToBoston', 'invitedToNY', 'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'];
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      var want = filters[key];
+      if (want === null) continue;
+      var invited = !!c[key];
+      if (want === true && !invited) return false;
+      if (want === false && invited) return false;
+    }
+    return true;
+  }
+
+  function buildInviteFiltersUI() {
+    var els = getEls();
+    if (!els.inviteFiltersEl) return;
+    els.inviteFiltersEl.innerHTML = '';
+    var keys = ['invitedToBirthday', 'invitedToBoston', 'invitedToNY', 'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'];
+    for (var i = 0; i < keys.length; i++) {
+      (function (key) {
+        var label = INVITE_LABELS[key] || key;
+        var group = document.createElement('div');
+        group.className = 'people-invite-filter-group';
+        group.innerHTML = '<span class="people-invite-filter-event">' + escapeHtml(label) + '</span>';
+        var values = [
+          { val: null, text: 'All' },
+          { val: true, text: 'Invited' },
+          { val: false, text: 'Not invited' },
+        ];
+        for (var j = 0; j < values.length; j++) {
+          (function (v) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'people-invite-filter-btn';
+            if (inviteFilters[key] === v.val) btn.classList.add('people-invite-filter-btn-active');
+            btn.textContent = v.text;
+            btn.setAttribute('data-field', key);
+            btn.setAttribute('data-value', v.val === null ? 'all' : v.val ? 'invited' : 'not-invited');
+            btn.addEventListener('click', function () {
+              inviteFilters[key] = v.val;
+              buildInviteFiltersUI();
+              renderGrid();
+            });
+            group.appendChild(btn);
+          })(values[j]);
+        }
+        els.inviteFiltersEl.appendChild(group);
+      })(keys[i]);
+    }
+  }
+
   function renderGrid() {
     var els = getEls();
     if (!els.grid || !els.info) return;
-    var filtered = allContacts.filter(function (c) { return contactMatchesSearch(c, searchQuery); });
+    var filtered = allContacts.filter(function (c) {
+      return contactMatchesSearch(c, searchQuery) && contactMatchesInviteFilters(c, inviteFilters);
+    });
     els.grid.innerHTML = '';
     for (var i = 0; i < filtered.length; i++) {
       var c = filtered[i];
@@ -125,6 +187,7 @@
       .then(function (contacts) {
         allContacts = contacts;
         if (els.search) searchQuery = els.search.value || '';
+        buildInviteFiltersUI();
         renderGrid();
       })
       .catch(function (err) {

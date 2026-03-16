@@ -36,13 +36,13 @@
           <a href="inauguration.html">Inauguration in NYC</a>
         </div>
       </div>
-      <a href="logistics.html" class="nav-link">Logistics</a>
+      <a href="people.html" class="nav-link">People</a>
     </nav>
   </header>
 
   <main>
     <section class="page-hero">
-      <p class="breadcrumb"><a href="index.html">Home</a> / <a href="logistics.html">Logistics</a> / People</p>
+      <p class="breadcrumb"><a href="index.html">Home</a> / People</p>
       <h1>People</h1>
       <p>Manage contacts and invitations.</p>
     </section>
@@ -51,9 +51,13 @@
         <label for="people-search" class="people-search-label">Search by name or email</label>
         <input type="text" id="people-search" class="people-search-input" placeholder="Type to filter…" autocomplete="off" />
       </div>
+      <div class="people-invite-filters-wrap">
+        <p class="people-invite-filters-label">Filter by invitation</p>
+        <div id="people-invite-filters" class="people-invite-filters"></div>
+      </div>
       <div class="people-grid" id="people-grid"></div>
       <p class="people-page-info" id="people-page-info">Loading…</p>
-      <a href="logistics.html" class="back-link">← Back to Logistics</a>
+      <a href="index.html" class="back-link">← Back to Home</a>
     </section>
     <div id="people-modal" class="people-modal-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="people-modal-title">
       <div class="people-modal-box">

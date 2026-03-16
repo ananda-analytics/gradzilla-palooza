@@ -587,7 +587,7 @@ app.post('/api/record-no-password', async (req, res) => {
 app.get('/api/contacts', async (req, res) => {
   try {
     const page = Math.max(0, parseInt(req.query.page, 10) || 0);
-    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 12));
+    const limit = Math.min(1000, Math.max(1, parseInt(req.query.limit, 10) || 100));
     const skip = page * limit;
     const [contacts, total] = await Promise.all([
       Contact.find().sort({ lastName: 1, firstName: 1 }).skip(skip).limit(limit).lean(),

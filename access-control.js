@@ -5,7 +5,7 @@
 
   var PROTECTED_PAGE_IDS = [
     'grad-trip-zanzibar.html', 'inauguration.html',
-    'grad-trip.html', 'logistics.html', 'people.html',
+    'grad-trip.html', 'people.html',
   ];
 
   var EVENT_PAGE_KEYS = {
