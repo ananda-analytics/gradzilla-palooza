@@ -23,6 +23,24 @@
     invitedToZanzibar: null,
     invitedToInauguration: null,
   };
+  var rsvpFilters = {
+    invitedToBirthday: null,
+    invitedToBoston: null,
+    invitedToNY: null,
+    invitedToJamaica: null,
+    invitedToZanzibar: null,
+    invitedToInauguration: null,
+  };
+  var requestFilters = {
+    invitedToBirthday: null,
+    invitedToBoston: null,
+    invitedToNY: null,
+    invitedToJamaica: null,
+    invitedToZanzibar: null,
+    invitedToInauguration: null,
+  };
+
+  var contactsMeta = { rsvp: {}, requested: {} };
 
   var INVITE_LABELS = {
     invitedToBirthday: '24th Birthday Party',
@@ -39,6 +57,8 @@
       info: document.getElementById('people-page-info'),
       search: document.getElementById('people-search'),
       inviteFiltersEl: document.getElementById('people-invite-filters'),
+      rsvpFiltersEl: document.getElementById('people-rsvp-filters'),
+      requestFiltersEl: document.getElementById('people-request-filters'),
       modal: document.getElementById('people-modal'),
       modalContent: document.getElementById('people-modal-content'),
       modalClose: document.querySelector('.people-modal-close'),
@@ -127,6 +147,25 @@
       });
   }
 
+  function deleteContact(id) {
+    return fetch(apiBase + '/api/contacts/' + id, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    })
+      .then(function (r) {
+        if (r.status === 401) {
+          if (window.gradzillaAuth) window.gradzillaAuth.clearToken();
+          window.location.href = '/';
+          return Promise.reject(new Error('UNAUTHENTICATED'));
+        }
+        return r.json();
+      })
+      .then(function (data) {
+        if (data && data.ok) return data;
+        throw new Error((data && data.error) || 'Failed to delete');
+      });
+  }
+
   function contactMatchesSearch(c, q) {
     if (!q || !q.trim()) return true;
     var lower = q.trim().toLowerCase();
@@ -150,6 +189,32 @@
       if (want === false && invited) return false;
     }
     return true;
+  }
+
+  function contactMatchesMetaFilter(c, filters, metaMap) {
+    var keys = ['invitedToBirthday', 'invitedToBoston', 'invitedToNY', 'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'];
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      var want = filters[key];
+      if (want === null) continue;
+      var set = (metaMap && metaMap[key]) ? metaMap[key] : null;
+      var has = !!(set && set[c._id]);
+      if (want === true && !has) return false;
+      if (want === false && has) return false;
+    }
+    return true;
+  }
+
+  function buildMetaIndex(metaArrByKey) {
+    var idx = {};
+    if (!metaArrByKey) return idx;
+    Object.keys(metaArrByKey).forEach(function (k) {
+      var map = {};
+      var arr = metaArrByKey[k] || [];
+      for (var i = 0; i < arr.length; i++) map[String(arr[i])] = true;
+      idx[k] = map;
+    });
+    return idx;
   }
 
   function buildInviteFiltersUI() {
@@ -190,11 +255,69 @@
     }
   }
 
+  function buildTriFiltersUI(rootEl, stateObj, labels) {
+    if (!rootEl) return;
+    rootEl.innerHTML = '';
+    var keys = ['invitedToBirthday', 'invitedToBoston', 'invitedToNY', 'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'];
+    for (var i = 0; i < keys.length; i++) {
+      (function (key) {
+        var label = labels[key] || key;
+        var group = document.createElement('div');
+        group.className = 'people-invite-filter-group';
+        group.innerHTML = '<span class="people-invite-filter-event">' + escapeHtml(label) + '</span>';
+        var values = [
+          { val: null, text: 'All' },
+          { val: true, text: 'Yes' },
+          { val: false, text: 'No' },
+        ];
+        for (var j = 0; j < values.length; j++) {
+          (function (v) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'people-invite-filter-btn';
+            if (stateObj[key] === v.val) btn.classList.add('people-invite-filter-btn-active');
+            btn.textContent = v.text;
+            btn.addEventListener('click', function () {
+              stateObj[key] = v.val;
+              buildInviteFiltersUI();
+              var els = getEls();
+              buildTriFiltersUI(els.rsvpFiltersEl, rsvpFilters, INVITE_LABELS);
+              buildTriFiltersUI(els.requestFiltersEl, requestFilters, INVITE_LABELS);
+              renderGrid();
+            });
+            group.appendChild(btn);
+          })(values[j]);
+        }
+        rootEl.appendChild(group);
+      })(keys[i]);
+    }
+  }
+
+  function fetchContactsMeta() {
+    return fetch(apiBase + '/api/admin/contacts-meta', { headers: getAuthHeaders() })
+      .then(function (r) {
+        if (r.status === 401) {
+          if (window.gradzillaAuth) window.gradzillaAuth.clearToken();
+          window.location.href = '/';
+          return Promise.reject(new Error('UNAUTHENTICATED'));
+        }
+        if (r.status === 403) return r.json().then(function () { throw new Error('ADMIN_REQUIRED'); });
+        return r.json();
+      })
+      .then(function (d) {
+        if (d && d.ok) return d;
+        throw new Error((d && d.error) || 'Failed to load meta');
+      });
+  }
+
   function renderGrid() {
     var els = getEls();
     if (!els.grid || !els.info) return;
     var filtered = allContacts.filter(function (c) {
-      return contactMatchesSearch(c, searchQuery) && contactMatchesInviteFilters(c, inviteFilters);
+      return contactMatchesSearch(c, searchQuery) &&
+        contactMatchesInviteFilters(c, inviteFilters) &&
+        contactMatchesMetaFilter(c, rsvpFilters, contactsMeta.rsvpIdx) &&
+        contactMatchesMetaFilter(c, requestFilters, contactsMeta.requestedIdx);
     });
     els.grid.innerHTML = '';
     for (var i = 0; i < filtered.length; i++) {
@@ -226,8 +349,12 @@
     var els = getEls();
     if (!els.grid || !els.info) return;
     els.info.textContent = 'Loading…';
-    fetchAllContacts()
-      .then(function (contacts) {
+    Promise.all([fetchAllContacts(), fetchContactsMeta()])
+      .then(function (results) {
+        var contacts = results[0];
+        var meta = results[1];
+        contactsMeta.rsvpIdx = buildMetaIndex(meta && meta.rsvp);
+        contactsMeta.requestedIdx = buildMetaIndex(meta && meta.requested);
         allContacts = contacts.slice().sort(function (a, b) {
           var fa = (a.firstName || '').trim().toLowerCase();
           var fb = (b.firstName || '').trim().toLowerCase();
@@ -239,6 +366,8 @@
         });
         if (els.search) searchQuery = els.search.value || '';
         buildInviteFiltersUI();
+        buildTriFiltersUI(els.rsvpFiltersEl, rsvpFilters, INVITE_LABELS);
+        buildTriFiltersUI(els.requestFiltersEl, requestFilters, INVITE_LABELS);
         renderGrid();
       })
       .catch(function (err) {
@@ -328,6 +457,26 @@
             }.bind(this));
         });
       });
+
+      // Delete contact (admin)
+      var danger = document.createElement('div');
+      danger.className = 'people-modal-section people-modal-danger';
+      danger.innerHTML = '<h3>Danger zone</h3><button type="button" class="people-delete-btn">Delete contact</button><p class="people-delete-hint">This will permanently delete this contact and their RSVPs/requests.</p>';
+      els.modalContent.appendChild(danger);
+      var delBtn = danger.querySelector('.people-delete-btn');
+      if (delBtn) {
+        delBtn.addEventListener('click', function () {
+          if (!window.confirm('Delete ' + name + '? This cannot be undone.')) return;
+          delBtn.disabled = true;
+          deleteContact(contactId).then(function () {
+            allContacts = allContacts.filter(function (c) { return c._id !== contactId; });
+            closeModal();
+            renderGrid();
+          }).catch(function () {
+            delBtn.disabled = false;
+          });
+        });
+      }
     }).catch(function (err) {
       els.modalContent.innerHTML = '<p class="people-modal-error">Could not load contact.</p>';
       console.error(err);

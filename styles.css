@@ -1767,6 +1767,48 @@ button {
 .people-toolbar {
   margin-bottom: 1.25rem;
 }
+.people-filters-dashboard {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: #fff;
+  padding: 1rem 1rem 0.75rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+}
+.people-filters-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+.people-filters-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  color: #111827;
+}
+.people-filters-subtitle {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0;
+}
+.people-filters-section {
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  margin-top: 0.75rem;
+}
+.people-filters-section:first-of-type {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+.people-filters-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 0.5rem;
+}
 .people-search-label {
   display: block;
   font-size: 0.875rem;
@@ -1792,15 +1834,6 @@ button {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent-soft);
-}
-.people-invite-filters-wrap {
-  margin-bottom: 1.25rem;
-}
-.people-invite-filters-label {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text);
-  margin: 0 0 0.5rem;
 }
 .people-invite-filters {
   display: flex;
@@ -2019,6 +2052,32 @@ button {
   font-size: 0.875rem;
   color: #374151;
 }
+.people-modal-danger h3 {
+  margin-bottom: 0.5rem;
+}
+.people-delete-btn {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 1px solid rgba(220, 22, 29, 0.35);
+  background: rgba(220, 22, 29, 0.08);
+  color: #b91218;
+  cursor: pointer;
+}
+.people-delete-btn:hover {
+  background: rgba(220, 22, 29, 0.12);
+}
+.people-delete-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.people-delete-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  color: #6b7280;
+}
 .people-modal-loading,
 .people-modal-error {
   color: #6b7280;
@@ -2035,6 +2094,13 @@ button {
 .profile-content {
   max-width: 36rem;
 }
+.profile-hero-subtitle {
+  font-family: "Style Script", cursive;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  color: var(--text);
+  margin-top: 0.35rem;
+}
 .profile-loading {
   font-size: 1rem;
   color: #6b7280;
@@ -2043,7 +2109,11 @@ button {
   display: none !important;
 }
 .profile-photo-section {
-  margin-bottom: 1.5rem;
+  margin-top: -0.5rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 .profile-photo-preview {
   width: 120px;
@@ -2055,6 +2125,15 @@ button {
   justify-content: center;
   overflow: hidden;
   margin-bottom: 0.75rem;
+  margin-left: auto;
+  margin-right: auto;
+  cursor: pointer;
+  border: 2px solid rgba(220, 22, 29, 0.15);
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.profile-photo-preview:hover {
+  transform: translateY(-1px);
+  border-color: rgba(220, 22, 29, 0.35);
 }
 .profile-photo-preview img {
   width: 100%;
@@ -2084,6 +2163,7 @@ button {
   align-items: center;
   gap: 0.5rem 1rem;
   margin-bottom: 0.5rem;
+  justify-content: center;
 }
 .profile-photo-file-input {
   position: absolute;

@@ -113,6 +113,13 @@
 
     header.appendChild(btn);
     header.appendChild(panel);
+
+    // Ensure admin-only People link is correctly hidden/shown in mobile menu.
+    try {
+      if (window.gradzillaAuth && window.gradzillaAuth.updatePeopleNavVisibility) {
+        window.gradzillaAuth.updatePeopleNavVisibility();
+      }
+    } catch (e) {}
   }
 
   if (document.readyState === 'loading') {

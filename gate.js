@@ -44,7 +44,16 @@
       overlay.setAttribute('hidden', '');
       document.body.style.overflow = '';
     }
-    if (window.gradzillaAuth && window.gradzillaAuth.updatePeopleNavVisibility) window.gradzillaAuth.updatePeopleNavVisibility();
+    // Refresh user from API to avoid stale localStorage user (e.g. admin from a prior session)
+    try {
+      if (window.gradzillaAuth && window.gradzillaAuth.fetchMe) {
+        window.gradzillaAuth.fetchMe().then(function () {
+          if (window.gradzillaAuth && window.gradzillaAuth.updatePeopleNavVisibility) window.gradzillaAuth.updatePeopleNavVisibility();
+        });
+      } else if (window.gradzillaAuth && window.gradzillaAuth.updatePeopleNavVisibility) {
+        window.gradzillaAuth.updatePeopleNavVisibility();
+      }
+    } catch (e) {}
     if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
     window.scrollTo(0, 0);
     try {

@@ -53,9 +53,23 @@
         <label for="people-search" class="people-search-label">Search by name or email</label>
         <input type="text" id="people-search" class="people-search-input" placeholder="Type to filter…" autocomplete="off" />
       </div>
-      <div class="people-invite-filters-wrap">
-        <p class="people-invite-filters-label">Filter by invitation</p>
-        <div id="people-invite-filters" class="people-invite-filters"></div>
+      <div class="people-filters-dashboard">
+        <div class="people-filters-header">
+          <h2 class="people-filters-title">Filters</h2>
+          <p class="people-filters-subtitle">Slice by invited, RSVP’d, and invite requests.</p>
+        </div>
+        <div class="people-filters-section">
+          <p class="people-filters-label">Invitations</p>
+          <div id="people-invite-filters" class="people-invite-filters"></div>
+        </div>
+        <div class="people-filters-section">
+          <p class="people-filters-label">RSVP status</p>
+          <div id="people-rsvp-filters" class="people-invite-filters"></div>
+        </div>
+        <div class="people-filters-section">
+          <p class="people-filters-label">Requested invitation</p>
+          <div id="people-request-filters" class="people-invite-filters"></div>
+        </div>
       </div>
       <div class="people-grid" id="people-grid"></div>
       <p class="people-page-info" id="people-page-info">Loading…</p>

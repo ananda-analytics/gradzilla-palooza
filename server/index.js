@@ -890,6 +890,50 @@ app.get('/api/contacts', authMiddleware, adminMiddleware, async (req, res) => {
   }
 });
 
+app.get('/api/admin/contacts-meta', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const [birthday, gradweek, ny, ja, requests] = await Promise.all([
+      BirthdayRsvp.find({}).select('userId').lean(),
+      GradweekRsvp.find({}).select('userId').lean(),
+      NyGradPartyRsvp.find({}).select('userId').lean(),
+      JaGradPartyRsvp.find({}).select('userId').lean(),
+      InvitationRequest.find({}).select('userId eventKey').lean(),
+    ]);
+
+    const toSet = (arr) => new Set((arr || []).map((d) => (d.userId && d.userId.toString ? d.userId.toString() : String(d.userId))));
+    const rsvp = {
+      invitedToBirthday: toSet(birthday),
+      invitedToBoston: toSet(gradweek),
+      invitedToNY: toSet(ny),
+      invitedToJamaica: toSet(ja),
+      invitedToZanzibar: new Set(),
+      invitedToInauguration: new Set(),
+    };
+
+    const requested = {
+      invitedToBirthday: new Set(),
+      invitedToBoston: new Set(),
+      invitedToNY: new Set(),
+      invitedToJamaica: new Set(),
+      invitedToZanzibar: new Set(),
+      invitedToInauguration: new Set(),
+    };
+    (requests || []).forEach((r) => {
+      const k = String(r.eventKey || '').trim();
+      if (!EVENT_KEYS.includes(k)) return;
+      const id = (r.userId && r.userId.toString) ? r.userId.toString() : String(r.userId);
+      requested[k].add(id);
+    });
+
+    // serialize Sets for JSON
+    const serialize = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, Array.from(v)]));
+    return res.json({ ok: true, rsvp: serialize(rsvp), requested: serialize(requested) });
+  } catch (err) {
+    console.error('Contacts meta error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not load contacts meta' });
+  }
+});
+
 app.get('/api/contacts/:id', authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const id = req.params.id;
@@ -942,6 +986,28 @@ app.patch('/api/contacts/:id', authMiddleware, adminMiddleware, async (req, res)
   } catch (err) {
     console.error('Contact update error:', err);
     return res.status(500).json({ ok: false, error: 'Could not update contact' });
+  }
+});
+
+app.delete('/api/contacts/:id', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const id = req.params.id;
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ ok: false, error: 'Invalid contact id' });
+    const oid = new mongoose.Types.ObjectId(id);
+    await Promise.all([
+      Contact.deleteOne({ _id: oid }),
+      BirthdayRsvp.deleteMany({ userId: oid }),
+      GradweekRsvp.deleteMany({ userId: oid }),
+      NyGradPartyRsvp.deleteMany({ userId: oid }),
+      JaGradPartyRsvp.deleteMany({ userId: oid }),
+      InvitationRequest.deleteMany({ userId: oid }),
+      PageUnlock.deleteMany({ userId: oid }),
+      NoPasswordClick.deleteMany({ userId: oid }),
+    ]);
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error('Delete contact error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not delete contact' });
   }
 });
 

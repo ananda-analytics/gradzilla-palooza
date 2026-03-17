@@ -35,10 +35,10 @@
   }
 
   function cameraIconSvg() {
-    // Material Symbols: photo_camera_front (outlined), as inline SVG
+    // Material Symbols: photo_camera_front (outlined), as inline SVG (user-provided path)
     return '' +
       '<svg class="profile-photo-camera" xmlns="http://www.w3.org/2000/svg" height="48" viewBox="0 -960 960 960" width="48" aria-hidden="true">' +
-      '<path d="M320-240q-83 0-141.5-58.5T120-440q0-83 58.5-141.5T320-640q83 0 141.5 58.5T520-440q0 83-58.5 141.5T320-240Zm0-80q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35Zm280 160q-33 0-56.5-23.5T520-240v-480q0-33 23.5-56.5T600-800h200q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H600Zm0-80h200v-480H600v480Zm100-120q-33 0-56.5-23.5T620-440q0-33 23.5-56.5T700-520q33 0 56.5 23.5T780-440q0 33-23.5 56.5T700-360Zm-380-80Z"/>' +
+      '<path d="M320-280h320v-22q0-45-44-71.5T480-400q-72 0-116 26.5T320-302v22Zm216.5-183.5Q560-487 560-520t-23.5-56.5Q513-600 480-600t-56.5 23.5Q400-553 400-520t23.5 56.5Q447-440 480-440t56.5-23.5ZM160-120q-33 0-56.5-23.5T80-200v-480q0-33 23.5-56.5T160-760h126l74-80h240l74 80h126q33 0 56.5 23.5T880-680v480q0 33-23.5 56.5T800-120H160Zm0-80h640v-480H638l-73-80H395l-73 80H160v480Zm320-240Z"/>' +
       '</svg>';
   }
 
@@ -380,6 +380,13 @@
     document.body.addEventListener('change', function (e) {
       if (e.target && e.target.id === 'profile-photo-file' && e.target.files && e.target.files[0]) {
         uploadProfilePhoto(e.target.files[0]);
+      }
+    });
+    document.body.addEventListener('click', function (e) {
+      var preview = e.target && (e.target.closest ? e.target.closest('#profile-photo-preview') : null);
+      if (preview) {
+        var fileInput = document.getElementById('profile-photo-file');
+        if (fileInput) fileInput.click();
       }
     });
     document.body.addEventListener('click', function (e) {
