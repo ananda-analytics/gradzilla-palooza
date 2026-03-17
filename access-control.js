@@ -146,6 +146,7 @@
     overlay.setAttribute('role', 'dialog');
     overlay.innerHTML =
       '<div class="gradzilla-access-box gradzilla-password-box">' +
+        '<button type="button" class="gradzilla-password-close" aria-label="Close">×</button>' +
         '<p class="gradzilla-access-msg gradzilla-password-msg">This page is locked. Enter the password to continue.</p>' +
         '<p id="' + uid + '-wrong" class="gradzilla-password-wrong" role="alert" style="display:none">Wrong password. Try again.</p>' +
         '<input type="password" id="' + uid + '-input" placeholder="Password" autocomplete="off" />' +
@@ -155,6 +156,37 @@
       '</div>';
     document.body.appendChild(overlay);
     document.body.style.overflow = 'hidden';
+
+    function closeAndGoHome() {
+      overlay.remove();
+      document.body.style.overflow = '';
+      var homeUrl = window.location.origin + '/';
+      var main = document.querySelector('main');
+      var footer = document.querySelector('.site-footer');
+      if (main && footer) {
+        fetch(homeUrl, { headers: { 'Accept': 'text/html' } })
+          .then(function (res) { return res.text(); })
+          .then(function (html) {
+            var parser = new DOMParser();
+            var doc = parser.parseFromString(html, 'text/html');
+            var newTitle = doc.querySelector('title');
+            var newMain = doc.querySelector('main');
+            var newFooter = doc.querySelector('.site-footer');
+            if (newTitle && newTitle.textContent) document.title = newTitle.textContent;
+            if (newMain) main.innerHTML = newMain.innerHTML;
+            if (newFooter) footer.innerHTML = newFooter.innerHTML;
+            history.pushState({ softNav: true }, '', homeUrl);
+            window.scrollTo(0, 0);
+            window.dispatchEvent(new CustomEvent('gradzilla-soft-nav-done', { detail: { url: homeUrl } }));
+          })
+          .catch(function () { window.location.href = homeUrl; });
+      } else {
+        window.location.href = homeUrl;
+      }
+    }
+
+    var closeBtn = overlay.querySelector('.gradzilla-password-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeAndGoHome);
 
     var input = document.getElementById(uid + '-input');
     var btn = document.getElementById(uid + '-unlock');

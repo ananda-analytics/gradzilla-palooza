@@ -1,8 +1,10 @@
 require('dotenv').config();
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const multer = require('multer');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Contact = require('./models/Contact');
@@ -61,11 +63,33 @@ app.use('/api', function (req, res, next) {
   res.setHeader('Expires', '0');
   next();
 });
+
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) { cb(null, uploadsDir); },
+  filename: function (req, file, cb) {
+    const ext = (file.mimetype === 'image/png') ? '.png' : (file.mimetype === 'image/gif') ? '.gif' : '.jpg';
+    cb(null, 'profile-' + (req.user && req.user._id ? req.user._id.toString() : '') + '-' + Date.now() + ext);
+  },
+});
+const uploadProfilePhoto = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: function (req, file, cb) {
+    const ok = /^image\/(jpeg|png|gif|webp)$/i.test(file.mimetype);
+    cb(null, !!ok);
+  },
+});
+
+app.use('/uploads', express.static(uploadsDir));
 app.use(express.static(path.join(__dirname, '..')));
 
 function userToJson(user) {
   if (!user) return null;
   const u = user.toObject ? user.toObject() : { ...user };
+  // Expose a safe boolean instead of returning the password hash
+  u.hasPassword = !!u.password;
   delete u.password;
   if (u._id) u._id = u._id.toString();
   return u;
@@ -226,23 +250,106 @@ app.post('/api/set-password', async (req, res) => {
   }
 });
 
-app.get('/api/me', authMiddleware, (req, res) => {
-  res.json({ ok: true, user: userToJson(req.user) });
+app.post('/api/change-password', authMiddleware, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+    const currentStr = currentPassword !== undefined ? String(currentPassword).trim() : '';
+    if (!currentStr || !newPassword || String(newPassword).length < 6) return res.status(400).json({ ok: false, error: 'Current password and a new password (min 6 characters) are required.' });
+    const contact = await Contact.findById(req.user._id).select('+password').lean();
+    if (!contact || !contact.password) return res.status(400).json({ ok: false, error: 'Account has no password set.' });
+    const phoneDigits = normalizePhone(currentStr);
+    const matchPhone = phoneDigits.length >= 10 && (await bcrypt.compare(phoneDigits, contact.password));
+    const matchCustom = await bcrypt.compare(currentStr, contact.password);
+    if (!matchPhone && !matchCustom) return res.status(401).json({ ok: false, error: 'Current password is incorrect.' });
+    const hashed = await bcrypt.hash(String(newPassword), 10);
+    await Contact.findByIdAndUpdate(req.user._id, { $set: { password: hashed } });
+    res.json({ ok: true, message: 'Password updated. Use your new password to log in next time.' });
+  } catch (err) {
+    console.error('Change-password error:', err);
+    res.status(500).json({ ok: false, error: 'Could not update password.' });
+  }
+});
+
+app.get('/api/me', authMiddleware, async (req, res) => {
+  try {
+    const user = await Contact.findById(req.user._id).select('+password').lean();
+    res.json({ ok: true, user: userToJson(user) });
+  } catch (err) {
+    console.error('Me error:', err);
+    res.status(500).json({ ok: false, error: 'Could not load profile.' });
+  }
 });
 
 app.patch('/api/me', authMiddleware, async (req, res) => {
   try {
-    const { funName, profilePictureUrl, firstName, lastName } = req.body || {};
+    const { funName, profilePictureUrl, firstName, lastName, email, phone } = req.body || {};
     const updates = {};
     if (funName !== undefined) updates.funName = String(funName).trim() || null;
     if (profilePictureUrl !== undefined) updates.profilePictureUrl = String(profilePictureUrl).trim() || null;
     if (firstName !== undefined) updates.firstName = String(firstName).trim();
     if (lastName !== undefined) updates.lastName = String(lastName).trim();
-    const user = await Contact.findByIdAndUpdate(req.user._id, { $set: updates }, { new: true }).lean();
+    if (email !== undefined) updates.email = String(email).trim().toLowerCase();
+    if (phone !== undefined) updates.phone = String(phone).trim();
+
+    if (updates.email) {
+      const existingEmail = await Contact.findOne({ email: updates.email, _id: { $ne: req.user._id } }).lean();
+      if (existingEmail) return res.status(409).json({ ok: false, error: 'That email is already in use.' });
+    }
+    if (updates.phone) {
+      const phoneDigits = normalizePhone(updates.phone);
+      if (phoneDigits.length < 10) return res.status(400).json({ ok: false, error: 'Phone must be at least 10 digits.' });
+      const allPhones = await Contact.find({ _id: { $ne: req.user._id } }).select('phone').lean();
+      const dup = allPhones.some((c) => normalizePhone(c.phone) === phoneDigits);
+      if (dup) return res.status(409).json({ ok: false, error: 'That phone number is already in use.' });
+    }
+
+    const user = await Contact.findByIdAndUpdate(req.user._id, { $set: updates }, { new: true }).select('+password').lean();
     res.json({ ok: true, user: userToJson(user) });
   } catch (err) {
     console.error('Update me error:', err);
     res.status(500).json({ ok: false, error: 'Could not update profile.' });
+  }
+});
+
+app.get('/api/my-rsvps', authMiddleware, async (req, res) => {
+  try {
+    const contactId = req.user._id.toString();
+    const [birthdayRsvp, gradweekRsvp, nyRsvp, jaRsvp] = await Promise.all([
+      BirthdayRsvp.findOne({ userId: contactId }).lean(),
+      GradweekRsvp.findOne({ userId: contactId }).lean(),
+      NyGradPartyRsvp.findOne({ userId: contactId }).lean(),
+      JaGradPartyRsvp.findOne({ userId: contactId }).lean(),
+    ]);
+    res.json({
+      ok: true,
+      rsvps: {
+        invitedToBirthday: !!req.user.invitedToBirthday,
+        invitedToBoston: !!req.user.invitedToBoston,
+        invitedToNY: !!req.user.invitedToNY,
+        invitedToJamaica: !!req.user.invitedToJamaica,
+        invitedToZanzibar: !!req.user.invitedToZanzibar,
+        invitedToInauguration: !!req.user.invitedToInauguration,
+        birthdayRsvp: birthdayRsvp || null,
+        gradweekRsvp: gradweekRsvp || null,
+        nyGradPartyRsvp: nyRsvp || null,
+        jaGradPartyRsvp: jaRsvp || null,
+      },
+    });
+  } catch (err) {
+    console.error('My RSVPs error:', err);
+    res.status(500).json({ ok: false, error: 'Could not load RSVPs.' });
+  }
+});
+
+app.post('/api/upload-profile-photo', authMiddleware, uploadProfilePhoto.single('photo'), (req, res) => {
+  try {
+    if (!req.file || !req.file.filename) return res.status(400).json({ ok: false, error: 'No image file received.' });
+    const base = process.env.API_BASE_URL || '';
+    const url = (base ? base.replace(/\/$/, '') : '') + '/uploads/' + encodeURIComponent(req.file.filename);
+    res.json({ ok: true, url });
+  } catch (err) {
+    console.error('Upload profile photo error:', err);
+    res.status(500).json({ ok: false, error: 'Could not upload photo.' });
   }
 });
 

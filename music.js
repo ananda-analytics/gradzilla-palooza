@@ -68,11 +68,23 @@
     } else {
       document.body.appendChild(btn);
     }
-    var gateDone = false;
-    try {
-      gateDone = typeof localStorage !== 'undefined' && localStorage.getItem('gradzilla_contact_done') === '1';
-    } catch (e) {}
-    if (gateDone) {
+    function hasAuthToken() {
+      try {
+        if (window.gradzillaAuth && window.gradzillaAuth.getToken) return !!window.gradzillaAuth.getToken();
+      } catch (e) {}
+      try {
+        return typeof localStorage !== 'undefined' && !!localStorage.getItem('gradzilla_token');
+      } catch (e) {}
+      return false;
+    }
+
+    function gateIsShowing() {
+      var overlay = document.getElementById('gradzilla-gate-overlay');
+      return !!(overlay && !overlay.hasAttribute('hidden'));
+    }
+
+    // Don't autoplay while sign-in gate is shown. Only start once logged in.
+    if (hasAuthToken() && !gateIsShowing()) {
       startPlayback();
     } else {
       window.addEventListener('gradzilla-gate-complete', function () {

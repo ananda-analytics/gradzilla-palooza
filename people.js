@@ -5,7 +5,11 @@
     return (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
   }
   function getAuthHeaders() {
-    return (typeof window !== 'undefined' && window.gradzillaAuth) ? window.gradzillaAuth.getAuthHeaders() : { 'Content-Type': 'application/json' };
+    try {
+      return (typeof window !== 'undefined' && window.gradzillaAuth) ? window.gradzillaAuth.getAuthHeaders() : { 'Content-Type': 'application/json' };
+    } catch (e) {
+      return { 'Content-Type': 'application/json' };
+    }
   }
   var apiBase = getApiBase();
 
@@ -67,6 +71,11 @@
     function next() {
       return fetch(apiBase + '/api/contacts?page=' + page + '&limit=' + limit, { headers: getAuthHeaders() })
         .then(function (r) {
+          if (r.status === 401) {
+            if (window.gradzillaAuth) window.gradzillaAuth.clearToken();
+            window.location.href = '/';
+            return Promise.reject(new Error('UNAUTHENTICATED'));
+          }
           if (r.status === 403) return r.json().then(function (d) { throw new Error('ADMIN_REQUIRED'); });
           return r.json();
         })
@@ -84,7 +93,14 @@
 
   function fetchContactDetail(id) {
     return fetch(apiBase + '/api/contacts/' + id, { headers: getAuthHeaders() })
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r.status === 401) {
+          if (window.gradzillaAuth) window.gradzillaAuth.clearToken();
+          window.location.href = '/';
+          return Promise.reject(new Error('UNAUTHENTICATED'));
+        }
+        return r.json();
+      })
       .then(function (data) {
         if (data && data.ok) return data;
         throw new Error(data && data.error ? data.error : 'Failed to load');
@@ -92,13 +108,19 @@
   }
 
   function patchContact(id, updates) {
-    var h = getAuthHeaders();
     return fetch(apiBase + '/api/contacts/' + id, {
       method: 'PATCH',
-      headers: h,
+      headers: getAuthHeaders(),
       body: JSON.stringify(updates),
     })
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r.status === 401) {
+          if (window.gradzillaAuth) window.gradzillaAuth.clearToken();
+          window.location.href = '/';
+          return Promise.reject(new Error('UNAUTHENTICATED'));
+        }
+        return r.json();
+      })
       .then(function (data) {
         if (data && data.ok) return data;
         throw new Error(data && data.error ? data.error : 'Failed to update');
@@ -220,6 +242,7 @@
         renderGrid();
       })
       .catch(function (err) {
+        if (err && err.message === 'UNAUTHENTICATED') return;
         if (err && err.message === 'ADMIN_REQUIRED') {
           els.info.textContent = 'Admin access required. Only admins can view the People page.';
           if (els.grid) els.grid.innerHTML = '';

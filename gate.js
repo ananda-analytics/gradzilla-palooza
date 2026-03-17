@@ -44,6 +44,7 @@
       overlay.setAttribute('hidden', '');
       document.body.style.overflow = '';
     }
+    if (window.gradzillaAuth && window.gradzillaAuth.updatePeopleNavVisibility) window.gradzillaAuth.updatePeopleNavVisibility();
     if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
     window.scrollTo(0, 0);
     try {
@@ -93,12 +94,13 @@
       '<div id="gradzilla-gate-box" class="gradzilla-auth-box">' +
         '<h2 id="gradzilla-gate-title" class="gradzilla-auth-title">Welcome to Ananda\'s Gradzilla Palooza</h2>' +
         '<p class="gradzilla-auth-subtitle">Log in or create an account to continue.</p>' +
+        '<p class="gradzilla-auth-privacy">I made this site myself. Your data is protected.</p>' +
         '<div id="gradzilla-auth-login" class="gradzilla-auth-panel">' +
           '<form id="gradzilla-login-form" class="gradzilla-auth-form">' +
-            '<label for="gradzilla-login-email">First name or email</label>' +
-            '<input type="text" id="gradzilla-login-email" required autocomplete="username" placeholder="e.g. ananda or you@email.com" />' +
-            '<label for="gradzilla-login-password">Password or phone number</label>' +
-            '<input type="text" id="gradzilla-login-password" required autocomplete="current-password" placeholder="10-digit phone, or your password" />' +
+            '<label for="gradzilla-login-email">Email</label>' +
+            '<input type="email" id="gradzilla-login-email" required autocomplete="username" placeholder="you@email.com" />' +
+            '<label for="gradzilla-login-password">Password (or 10-digit phone number)</label>' +
+            '<input type="text" id="gradzilla-login-password" required autocomplete="current-password" placeholder="Your password or 10-digit phone" />' +
             '<button type="submit">Log in</button>' +
             '<p id="gradzilla-login-error" class="gradzilla-auth-error" role="alert"></p>' +
             '<p class="gradzilla-auth-switch">Don\'t have an account? <button type="button" id="gradzilla-show-signup">Create account</button></p>' +
@@ -115,6 +117,10 @@
             '<label for="gradzilla-signup-phone">Phone number</label>' +
             '<input type="tel" id="gradzilla-signup-phone" required autocomplete="tel" placeholder="10 digits, no spaces or country code" />' +
             '<p class="gradzilla-auth-hint">10 digits only, no spaces or country code.</p>' +
+            '<label class="gradzilla-auth-consent">' +
+              '<input type="checkbox" id="gradzilla-signup-consent" required /> ' +
+              'I consent to sharing my info with Ananda and receiving update communications.' +
+            '</label>' +
             '<button type="submit">Create account</button>' +
             '<p id="gradzilla-signup-error" class="gradzilla-auth-error" role="alert"></p>' +
             '<p class="gradzilla-auth-switch">Already have an account? <button type="button" id="gradzilla-show-login">Log in</button></p>' +
@@ -202,6 +208,11 @@
       var phoneDigits = phoneRaw.replace(/\D/g, '');
       if (phoneDigits.length < 10) {
         errEl.textContent = 'Phone must be 10 digits. Use only numbers, no spaces or country code.';
+        return;
+      }
+      var consentEl = document.getElementById('gradzilla-signup-consent');
+      if (!consentEl || !consentEl.checked) {
+        errEl.textContent = 'Please confirm consent to continue.';
         return;
       }
       var inviteCode = '';

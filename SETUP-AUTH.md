@@ -4,8 +4,8 @@
 
 Existing contacts (created before auth) log in with:
 
-- **First name or email:** their first name in all lowercase (e.g. `ananda`), or their email if they signed up with a password later.
-- **Password or phone number:** their 10-digit phone number (e.g. `6175551234`), or their chosen password if they signed up.
+- **Email:** their email address.
+- **Password (or 10-digit phone number):** their 10-digit phone number (e.g. `6175551234`) if they haven’t set a password, or their chosen password if they have.
 
 You must run the migration once so each contact’s stored password is set to their hashed phone number (see “Run migrate-passwords-to-phone.js” below).
 

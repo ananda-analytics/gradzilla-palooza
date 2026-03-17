@@ -21,13 +21,29 @@
     return window.gradzillaAuth ? window.gradzillaAuth.getApiBase() : '';
   }
   function getAuthHeaders() {
-    return window.gradzillaAuth ? window.gradzillaAuth.getAuthHeaders() : { 'Content-Type': 'application/json' };
+    try {
+      return window.gradzillaAuth ? window.gradzillaAuth.getAuthHeaders() : { 'Content-Type': 'application/json' };
+    } catch (e) {
+      return { 'Content-Type': 'application/json' };
+    }
   }
 
   function escapeHtml(s) {
     var div = document.createElement('div');
     div.textContent = s;
     return div.innerHTML;
+  }
+
+  function cameraIconSvg() {
+    // Material Symbols: photo_camera_front (outlined), as inline SVG
+    return '' +
+      '<svg class="profile-photo-camera" xmlns="http://www.w3.org/2000/svg" height="48" viewBox="0 -960 960 960" width="48" aria-hidden="true">' +
+      '<path d="M320-240q-83 0-141.5-58.5T120-440q0-83 58.5-141.5T320-640q83 0 141.5 58.5T520-440q0 83-58.5 141.5T320-240Zm0-80q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35Zm280 160q-33 0-56.5-23.5T520-240v-480q0-33 23.5-56.5T600-800h200q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H600Zm0-80h200v-480H600v480Zm100-120q-33 0-56.5-23.5T620-440q0-33 23.5-56.5T700-520q33 0 56.5 23.5T780-440q0 33-23.5 56.5T700-360Zm-380-80Z"/>' +
+      '</svg>';
+  }
+
+  function renderPhotoPlaceholder() {
+    return '<span class="profile-photo-placeholder">' + cameraIconSvg() + '</span>';
   }
 
   function showProfile() {
@@ -47,7 +63,58 @@
     if (wrap) wrap.hidden = true;
   }
 
-  function renderEvents(user) {
+  function rsvpSummaryLines(eventKey, rsvps) {
+    if (!rsvps) return [];
+    if (eventKey === 'invitedToBirthday') {
+      var r = rsvps.birthdayRsvp;
+      if (!r) return [];
+      var parts = [];
+      if (r.attendance) parts.push('RSVP: ' + r.attendance);
+      if (r.plusOnesInterest) parts.push('Plus ones: ' + r.plusOnesInterest + (r.plusOnesCount ? ' (' + r.plusOnesCount + ')' : ''));
+      return parts;
+    }
+    if (eventKey === 'invitedToBoston') {
+      var g = rsvps.gradweekRsvp;
+      if (!g) return [];
+      var p = [];
+      if (g.attendance) p.push('RSVP: ' + g.attendance);
+      if (g.datesInterested && g.datesInterested.length) p.push('Dates: ' + g.datesInterested.join(', '));
+      return p;
+    }
+    if (eventKey === 'invitedToNY') {
+      var n = rsvps.nyGradPartyRsvp;
+      if (!n) return [];
+      var np = [];
+      if (n.rsvpResponse) np.push('RSVP: ' + n.rsvpResponse);
+      if (n.familySelection) np.push('Family: ' + n.familySelection);
+      if (n.team) np.push('Team: ' + n.team);
+      if (n.bringingPlusOne !== undefined) np.push('Plus one: ' + (n.bringingPlusOne ? 'Yes' : 'No'));
+      if (n.bringingChild !== undefined) np.push('Child: ' + (n.bringingChild ? 'Yes' : 'No'));
+      if (n.bringingPet !== undefined) np.push('Pet: ' + (n.bringingPet ? 'Yes' : 'No'));
+      return np;
+    }
+    if (eventKey === 'invitedToJamaica') {
+      var j = rsvps.jaGradPartyRsvp;
+      if (!j) return [];
+      var jp = [];
+      if (j.attendance) jp.push('RSVP: ' + j.attendance);
+      if (j.stayOvernight) jp.push('Stay overnight: ' + j.stayOvernight);
+      return jp;
+    }
+    // Zanzibar + Inauguration RSVP details not implemented yet in backend
+    return [];
+  }
+
+  function hasRsvp(eventKey, rsvps) {
+    if (!rsvps) return false;
+    if (eventKey === 'invitedToBirthday') return !!rsvps.birthdayRsvp;
+    if (eventKey === 'invitedToBoston') return !!rsvps.gradweekRsvp;
+    if (eventKey === 'invitedToNY') return !!rsvps.nyGradPartyRsvp;
+    if (eventKey === 'invitedToJamaica') return !!rsvps.jaGradPartyRsvp;
+    return false;
+  }
+
+  function renderEvents(user, rsvps) {
     var list = document.getElementById('profile-events-list');
     if (!list) return;
     list.innerHTML = '';
@@ -56,15 +123,32 @@
       var invited = !!user[key];
       var card = document.createElement('div');
       card.className = 'profile-event-card';
-      var status = invited ? '<span class="profile-event-badge profile-event-invited">Invited</span>' : '<span class="profile-event-badge profile-event-not-invited">Not invited</span>';
+      var rsvpLines = rsvpSummaryLines(key, rsvps);
+      var rsvpState = invited ? (hasRsvp(key, rsvps) ? 'RSVPed' : 'Not RSVPed') : '—';
+      var status = invited
+        ? '<span class="profile-event-badge profile-event-invited">Invited</span>'
+        : '<span class="profile-event-badge profile-event-not-invited">Not invited</span>';
+      var sub = invited ? '<div class="profile-event-sub">' + escapeHtml(rsvpState) + '</div>' : '<div class="profile-event-sub">Not invited</div>';
+      var details = '';
+      if (rsvpLines.length) {
+        details = '<ul class="profile-event-details">' + rsvpLines.map(function (l) { return '<li>' + escapeHtml(l) + '</li>'; }).join('') + '</ul>';
+      } else if (invited) {
+        details = '<div class="profile-event-details-empty">No RSVP details yet.</div>';
+      }
       var btn = '';
       if (invited) {
         var href = RSVP_LINKS[key] || '#';
-        btn = '<a href="' + escapeHtml(href) + '" class="profile-event-btn profile-event-rsvp">RSVP</a>';
+        btn = '<a href="' + escapeHtml(href) + '" class="profile-event-btn profile-event-rsvp">' + (hasRsvp(key, rsvps) ? 'Edit RSVP' : 'RSVP') + '</a>';
       } else {
-        btn = '<button type="button" class="profile-event-btn profile-event-request" data-event="' + escapeHtml(key) + '">Request invitation</button>';
+        btn = '<button type="button" class="profile-event-btn profile-event-request" data-event="' + escapeHtml(key) + '">Show interest</button>';
       }
-      card.innerHTML = '<div class="profile-event-header">' + status + '<span class="profile-event-name">' + escapeHtml(label) + '</span></div><div class="profile-event-action">' + btn + '</div>';
+      card.innerHTML =
+        '<div class="profile-event-header">' +
+          '<div class="profile-event-header-left">' + status + '<span class="profile-event-name">' + escapeHtml(label) + '</span></div>' +
+        '</div>' +
+        sub +
+        details +
+        '<div class="profile-event-action">' + btn + '</div>';
       list.appendChild(card);
       var reqBtn = card.querySelector('.profile-event-request');
       if (reqBtn) {
@@ -89,37 +173,65 @@
   }
 
   function loadProfile() {
+    var loadingEl = document.getElementById('profile-loading');
+    if (!loadingEl) return;
     if (!window.gradzillaAuth || !window.gradzillaAuth.getToken()) {
-      document.getElementById('profile-loading').textContent = 'Please log in to view your profile.';
-      document.getElementById('profile-loading').hidden = false;
+      loadingEl.textContent = 'Please log in to view your profile.';
+      loadingEl.hidden = false;
       return;
     }
-    document.getElementById('profile-loading').textContent = 'Loading…';
-    fetch(getApiBase() + '/api/me', { headers: getAuthHeaders() })
-      .then(function (r) { return r.json(); })
-      .then(function (data) {
+    loadingEl.textContent = 'Loading…';
+    loadingEl.hidden = false;
+    var wrap = document.getElementById('profile-form-wrap');
+    if (wrap) wrap.hidden = true;
+    Promise.all([
+      fetch(getApiBase() + '/api/me', { headers: getAuthHeaders() }).then(function (r) {
+        if (r.status === 401) {
+          if (window.gradzillaAuth) window.gradzillaAuth.clearToken();
+          window.location.href = '/';
+          return Promise.reject(new Error('UNAUTHENTICATED'));
+        }
+        return r.json();
+      }),
+      fetch(getApiBase() + '/api/my-rsvps', { headers: getAuthHeaders() }).then(function (r) {
+        if (r.status === 401) return Promise.reject(new Error('UNAUTHENTICATED'));
+        return r.json();
+      }).catch(function () { return null; }),
+    ])
+      .then(function (r) {
+        var data = r[0];
+        var rsvpsData = r[1];
         if (!data || !data.ok || !data.user) {
           showError('Please log in.');
           return;
         }
         var u = data.user;
-        document.getElementById('profile-first').value = (u.firstName || '').trim();
-        document.getElementById('profile-last').value = (u.lastName || '').trim();
-        document.getElementById('profile-fun').value = (u.funName || '').trim();
-        document.getElementById('profile-photo-url').value = (u.profilePictureUrl || '').trim();
+        var firstEl = document.getElementById('profile-first');
+        var lastEl = document.getElementById('profile-last');
+        var emailEl = document.getElementById('profile-email');
+        var phoneEl = document.getElementById('profile-phone');
+        var funEl = document.getElementById('profile-fun');
+        var photoEl = document.getElementById('profile-photo-url');
+        if (firstEl) firstEl.value = (u.firstName || '').trim();
+        if (lastEl) lastEl.value = (u.lastName || '').trim();
+        if (emailEl) emailEl.value = (u.email || '').trim();
+        if (phoneEl) phoneEl.value = (u.phone || '').trim();
+        if (funEl) funEl.value = (u.funName || '').trim();
+        if (photoEl) photoEl.value = (u.profilePictureUrl || '').trim();
         var preview = document.getElementById('profile-photo-preview');
         if (preview) {
           if (u.profilePictureUrl) {
             preview.innerHTML = '<img src="' + escapeHtml(u.profilePictureUrl) + '" alt="Profile" />';
           } else {
-            var initial = ((u.firstName || '').charAt(0) + (u.lastName || '').charAt(0)).toUpperCase() || '?';
-            preview.innerHTML = '<span class="profile-photo-initial">' + escapeHtml(initial) + '</span>';
+            preview.innerHTML = renderPhotoPlaceholder();
           }
         }
-        renderEvents(u);
+        renderEvents(u, rsvpsData && rsvpsData.ok ? rsvpsData.rsvps : null);
         showProfile();
+        setupPhotoPreview();
       })
-      .catch(function () {
+      .catch(function (err) {
+        if (err && err.message === 'UNAUTHENTICATED') return;
         showError('Could not load profile.');
       });
   }
@@ -133,10 +245,7 @@
       if (url) {
         preview.innerHTML = '<img src="' + escapeHtml(url) + '" alt="Profile" onerror="this.parentElement.innerHTML=\'<span class=profile-photo-initial>?</span>\'" />';
       } else {
-        var first = (document.getElementById('profile-first').value || '').trim().charAt(0);
-        var last = (document.getElementById('profile-last').value || '').trim().charAt(0);
-        var initial = (first + last).toUpperCase() || '?';
-        preview.innerHTML = '<span class="profile-photo-initial">' + escapeHtml(initial) + '</span>';
+        preview.innerHTML = renderPhotoPlaceholder();
       }
     });
   }
@@ -144,6 +253,8 @@
   function saveProfile() {
     var first = (document.getElementById('profile-first').value || '').trim();
     var last = (document.getElementById('profile-last').value || '').trim();
+    var email = (document.getElementById('profile-email').value || '').trim().toLowerCase();
+    var phone = (document.getElementById('profile-phone').value || '').trim();
     var funName = (document.getElementById('profile-fun').value || '').trim();
     var profilePictureUrl = (document.getElementById('profile-photo-url').value || '').trim();
     var btn = document.getElementById('profile-save');
@@ -151,7 +262,7 @@
     fetch(getApiBase() + '/api/me', {
       method: 'PATCH',
       headers: getAuthHeaders(),
-      body: JSON.stringify({ firstName: first, lastName: last, funName: funName || null, profilePictureUrl: profilePictureUrl || null }),
+      body: JSON.stringify({ firstName: first, lastName: last, email: email, phone: phone, funName: funName || null, profilePictureUrl: profilePictureUrl || null }),
     })
       .then(function (r) { return r.json(); })
       .then(function (data) {
@@ -170,12 +281,121 @@
     window.location.href = 'index.html';
   }
 
+  function changePassword() {
+    var errEl = document.getElementById('profile-password-error');
+    var currentEl = document.getElementById('profile-current-password');
+    var newEl = document.getElementById('profile-new-password');
+    var confirmEl = document.getElementById('profile-confirm-password');
+    var btn = document.getElementById('profile-change-password');
+    if (!errEl || !currentEl || !newEl || !confirmEl) return;
+    errEl.textContent = '';
+    var current = (currentEl.value || '').trim();
+    var newPw = (newEl.value || '').trim();
+    var confirm = (confirmEl.value || '').trim();
+    if (!current || !newPw) {
+      errEl.textContent = 'Enter current password and a new password (min 6 characters).';
+      return;
+    }
+    if (newPw.length < 6) {
+      errEl.textContent = 'New password must be at least 6 characters.';
+      return;
+    }
+    if (newPw !== confirm) {
+      errEl.textContent = 'New password and confirmation do not match.';
+      return;
+    }
+    if (btn) btn.disabled = true;
+    fetch(getApiBase() + '/api/change-password', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ currentPassword: current, newPassword: newPw }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          errEl.textContent = 'Password updated. Use your new password to log in next time.';
+          errEl.style.color = '';
+          if (currentEl) currentEl.value = '';
+          if (newEl) newEl.value = '';
+          if (confirmEl) confirmEl.value = '';
+        } else {
+          errEl.textContent = (data && data.error) || 'Could not update password.';
+        }
+      })
+      .catch(function () {
+        errEl.textContent = 'Network error. Try again.';
+      })
+      .finally(function () {
+        if (btn) btn.disabled = false;
+      });
+  }
+
+  function isProfilePage() {
+    var path = typeof window !== 'undefined' && window.location && window.location.pathname ? window.location.pathname : '';
+    return path.indexOf('profile') !== -1;
+  }
+
+  function uploadProfilePhoto(file) {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) return;
+    var fileInput = document.getElementById('profile-photo-file');
+    var urlInput = document.getElementById('profile-photo-url');
+    var preview = document.getElementById('profile-photo-preview');
+    if (!urlInput || !preview) return;
+    var formData = new FormData();
+    formData.append('photo', file);
+    var headers = getAuthHeaders();
+    delete headers['Content-Type'];
+    fetch(getApiBase() + '/api/upload-profile-photo', {
+      method: 'POST',
+      headers: headers,
+      body: formData,
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok && data.url) {
+          var url = data.url;
+          if (url.indexOf('http') !== 0 && getApiBase()) url = getApiBase().replace(/\/$/, '') + (url.indexOf('/') === 0 ? url : '/' + url);
+          urlInput.value = url;
+          preview.innerHTML = '<img src="' + escapeHtml(url) + '" alt="Profile" onerror="this.parentElement.innerHTML=\'<span class=profile-photo-initial>?</span>\'" />';
+          fetch(getApiBase() + '/api/me', {
+            method: 'PATCH',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ profilePictureUrl: url }),
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (d && d.ok && d.user) window.gradzillaAuth.setUser(d.user);
+            })
+            .catch(function () {});
+        }
+        if (fileInput) fileInput.value = '';
+      })
+      .catch(function () {})
+      .finally(function () {
+        if (fileInput) fileInput.value = '';
+      });
+  }
+
   function init() {
-    setupPhotoPreview();
-    document.getElementById('profile-save').addEventListener('click', saveProfile);
-    document.getElementById('profile-logout').addEventListener('click', logout);
-    loadProfile();
-    window.addEventListener('gradzilla-gate-complete', loadProfile);
+    document.body.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'profile-photo-file' && e.target.files && e.target.files[0]) {
+        uploadProfilePhoto(e.target.files[0]);
+      }
+    });
+    document.body.addEventListener('click', function (e) {
+      var target = e.target;
+      if (target && target.id === 'profile-save') { e.preventDefault(); saveProfile(); }
+      if (target && target.id === 'profile-logout') { e.preventDefault(); logout(); }
+      if (target && target.id === 'profile-change-password') { e.preventDefault(); changePassword(); }
+    });
+    window.addEventListener('gradzilla-gate-complete', function () {
+      if (isProfilePage()) loadProfile();
+    });
+    window.addEventListener('gradzilla-soft-nav-done', function (e) {
+      var url = (e && e.detail && e.detail.url) ? e.detail.url : '';
+      if (url.indexOf('profile') !== -1) loadProfile();
+    });
+    if (isProfilePage()) loadProfile();
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

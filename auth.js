@@ -62,6 +62,18 @@
       .catch(function () { return null; });
   }
 
+  function updatePeopleNavVisibility() {
+    var user = getUser();
+    var token = getToken();
+    var show = !!(token && user && user.isAdmin);
+    try {
+      document.querySelectorAll('.gradzilla-nav-people').forEach(function (el) {
+        if (show) el.classList.add('gradzilla-nav-people-visible');
+        else el.classList.remove('gradzilla-nav-people-visible');
+      });
+    } catch (e) {}
+  }
+
   window.gradzillaAuth = {
     getToken: getToken,
     setToken: setToken,
@@ -71,5 +83,15 @@
     setUser: setUser,
     fetchMe: fetchMe,
     getApiBase: getApiBase,
+    updatePeopleNavVisibility: updatePeopleNavVisibility,
   };
+
+  function initNavVisibility() {
+    updatePeopleNavVisibility();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNavVisibility);
+  } else {
+    initNavVisibility();
+  }
 })();

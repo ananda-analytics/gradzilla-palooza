@@ -37,7 +37,7 @@
         </div>
       </div>
       <a href="profile.html" class="nav-link">Profile</a>
-      <a href="people.html" class="nav-link">People</a>
+      <a href="people.html" class="nav-link gradzilla-nav-people">People</a>
     </nav>
   </header>
 
@@ -52,8 +52,14 @@
       <div id="profile-form-wrap" class="profile-form-wrap" hidden>
         <div class="profile-photo-section">
           <div id="profile-photo-preview" class="profile-photo-preview"></div>
-          <label for="profile-photo-url" class="profile-label">Profile picture URL</label>
-          <input type="url" id="profile-photo-url" class="profile-input" placeholder="https://..." />
+          <p class="profile-label">Profile picture</p>
+          <div class="profile-photo-actions">
+            <input type="file" id="profile-photo-file" class="profile-photo-file-input" accept="image/*" aria-label="Upload photo from device" />
+            <label for="profile-photo-file" class="profile-btn profile-btn-upload">Choose from camera roll or files</label>
+            <span class="profile-photo-or">or paste a URL</span>
+            <input type="url" id="profile-photo-url" class="profile-input profile-photo-url-input" placeholder="https://..." />
+          </div>
+          <p class="profile-photo-hint">Upload from your device (camera roll on mobile, files on PC) or enter an image URL. Max 5MB, JPEG/PNG/GIF/WebP.</p>
         </div>
         <div class="profile-field">
           <label for="profile-first" class="profile-label">Legal first name</label>
@@ -64,13 +70,35 @@
           <input type="text" id="profile-last" class="profile-input" />
         </div>
         <div class="profile-field">
-          <label for="profile-fun" class="profile-label">Fun name (how you want to be shown)</label>
+          <label for="profile-email" class="profile-label">Email</label>
+          <input type="email" id="profile-email" class="profile-input" autocomplete="email" />
+        </div>
+        <div class="profile-field">
+          <label for="profile-phone" class="profile-label">Phone number</label>
+          <input type="tel" id="profile-phone" class="profile-input" autocomplete="tel" placeholder="10 digits, no spaces" />
+        </div>
+        <div class="profile-field">
+          <label for="profile-fun" class="profile-label">Display name (how you want to be shown)</label>
           <input type="text" id="profile-fun" class="profile-input" placeholder="e.g. Party Panda" />
         </div>
         <div class="profile-events-section">
-          <h2 class="profile-events-title">Events</h2>
+          <h2 class="profile-events-title">Events Ananda Invited You To</h2>
           <p class="profile-events-intro">You can RSVP for events you’re invited to, or request an invitation for others.</p>
           <div id="profile-events-list" class="profile-events-list"></div>
+        </div>
+        <div class="profile-password-section">
+          <h2 class="profile-password-title">Password</h2>
+          <p class="profile-password-intro">Set a password so you can log in with your email and password instead of your phone number.</p>
+          <div class="profile-password-fields">
+            <label for="profile-current-password" class="profile-label">Current password (your 10-digit phone if you haven't set one)</label>
+            <input type="password" id="profile-current-password" class="profile-input" autocomplete="current-password" placeholder="10-digit phone or current password" />
+            <label for="profile-new-password" class="profile-label">New password (min 6 characters)</label>
+            <input type="password" id="profile-new-password" class="profile-input" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" />
+            <label for="profile-confirm-password" class="profile-label">Confirm new password</label>
+            <input type="password" id="profile-confirm-password" class="profile-input" autocomplete="new-password" placeholder="Same as above" />
+            <p id="profile-password-error" class="profile-password-error" role="alert"></p>
+            <button type="button" id="profile-change-password" class="profile-btn profile-btn-secondary">Update password</button>
+          </div>
         </div>
         <div class="profile-actions">
           <button type="button" id="profile-save" class="profile-btn profile-btn-primary">Save profile</button>

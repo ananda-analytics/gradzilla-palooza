@@ -16,7 +16,8 @@
       { href: 'ja-grad-party.html', text: 'Grad Party in Jamaica' },
       { href: 'inauguration.html', text: 'Inauguration in NYC' }
     ]},
-    { label: 'Logistics', href: 'logistics.html' }
+    { label: 'Profile', href: 'profile.html' },
+    { label: 'People', href: 'people.html', className: 'gradzilla-nav-people' }
   ];
 
   var btn = document.createElement('button');
@@ -36,6 +37,7 @@
       var a = document.createElement('a');
       a.href = section.href;
       a.className = 'nav-mobile-trigger nav-mobile-link';
+      if (section.className) a.className += ' ' + section.className;
       a.textContent = section.label;
       sectionEl.appendChild(a);
     } else {

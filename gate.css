@@ -246,6 +246,12 @@
   color: #6b7280;
   margin: 0 0 1.5rem;
 }
+.gradzilla-auth-privacy {
+  font-size: 0.8125rem;
+  color: #6b7280;
+  margin: -1rem 0 1.25rem;
+  line-height: 1.4;
+}
 .gradzilla-auth-panel[hidden] {
   display: none !important;
 }
@@ -324,6 +330,23 @@
   font-size: 0.8125rem;
   color: #6b7280;
   margin: -0.5rem 0 1rem;
+}
+.gradzilla-auth-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: #374151;
+  margin: 0.25rem 0 0.75rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.gradzilla-auth-consent input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0.15rem 0 0;
+  flex-shrink: 0;
+  accent-color: #DC161D;
 }
 .gradzilla-signup-success-box {
   padding: 0.25rem 0;
