@@ -1,5 +1,16 @@
 # Auth & admin setup
 
+## Login for existing contacts (138)
+
+Existing contacts (created before auth) log in with:
+
+- **First name or email:** their first name in all lowercase (e.g. `ananda`), or their email if they signed up with a password later.
+- **Password or phone number:** their 10-digit phone number (e.g. `6175551234`), or their chosen password if they signed up.
+
+You must run the migration once so each contact’s stored password is set to their hashed phone number (see “Run migrate-passwords-to-phone.js” below).
+
+---
+
 ## 1. Set JWT_SECRET
 
 **Backend (e.g. Render):**
@@ -59,7 +70,29 @@ The script loads `server/.env` and uses `ADMIN_EMAIL` from there.
 
 ---
 
-## 3. Netlify build and GRADZILLA_API_URL
+## 3. Run migrate-passwords-to-phone.js (for the 138 contacts)
+
+This sets each contact’s password to their **hashed 10-digit phone number** so they can log in with first name + phone.
+
+From the **project root**:
+
+```bash
+MONGODB_URI="your-mongodb-uri" node server/migrate-passwords-to-phone.js
+```
+
+Or with `server/.env` already containing `MONGODB_URI`:
+
+```bash
+node server/migrate-passwords-to-phone.js
+```
+
+- Contacts that already have a password are skipped.
+- Contacts whose phone has fewer than 10 digits are skipped (with a warning).
+- After this, each of the 138 can log in with: **first name** (all lowercase) and **phone number** (10 digits).
+
+---
+
+## 4. Netlify build and GRADZILLA_API_URL
 
 **Build command:** In `netlify.toml`, the build is already:
 
@@ -88,5 +121,6 @@ After that deploy, the built site (including `profile.html`) will have the corre
 | Step | Where | What |
 |------|--------|------|
 | JWT_SECRET | Backend env (Render etc.) + optional `server/.env` | Long random string for signing tokens |
+| Migrate passwords | One-time: run `migrate-passwords-to-phone.js` from project root | Sets password = hashed phone for contacts without a password so they can log in with first name + phone |
 | Admin user | One-time: run `set-admin.js` from project root | `ADMIN_EMAIL=ananda@deepyaad.com` and your `MONGODB_URI` |
 | Netlify | Env var `GRADZILLA_API_URL` | Backend base URL; build already runs inject script for all HTML (including profile) |

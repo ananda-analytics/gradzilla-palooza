@@ -320,3 +320,42 @@
   color: #374151;
   margin-bottom: 1rem;
 }
+.gradzilla-auth-hint {
+  font-size: 0.8125rem;
+  color: #6b7280;
+  margin: -0.5rem 0 1rem;
+}
+.gradzilla-signup-success-box {
+  padding: 0.25rem 0;
+}
+.gradzilla-signup-success-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 1rem;
+}
+.gradzilla-signup-success-message {
+  font-size: 0.9375rem;
+  color: #374151;
+  margin: 0 0 0.75rem;
+  line-height: 1.5;
+}
+.gradzilla-signup-success-note {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 1rem 0 1.25rem;
+}
+.gradzilla-auth-btn {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: #DC161D;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.gradzilla-auth-btn:hover {
+  background: #b91218;
+}

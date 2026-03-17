@@ -119,16 +119,42 @@ function parseInviteCode(codeString) {
 
 const EVENT_KEYS = ['invitedToBirthday', 'invitedToBoston', 'invitedToNY', 'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'];
 
+/** Normalize phone to 10 digits (last 10 if longer, e.g. US with leading 1) */
+function normalizePhone(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  return digits.length >= 10 ? digits.slice(-10) : digits;
+}
+
 app.post('/api/login', async (req, res) => {
   try {
-    const { email, password } = req.body || {};
-    const emailStr = email != null ? String(email).trim().toLowerCase() : '';
-    if (!emailStr || password === undefined) return res.status(400).json({ ok: false, error: 'Email and password are required.' });
-    const contact = await Contact.findOne({ email: emailStr }).select('+password');
-    if (!contact) return res.status(401).json({ ok: false, error: 'Invalid email or password.' });
-    if (!contact.password) return res.status(200).json({ ok: false, needsPassword: true, email: contact.email });
-    const match = await bcrypt.compare(String(password), contact.password);
-    if (!match) return res.status(401).json({ ok: false, error: 'Invalid email or password.' });
+    const { email, username, password } = req.body || {};
+    const passwordStr = password !== undefined ? String(password).trim() : '';
+
+    if (passwordStr === '') return res.status(400).json({ ok: false, error: 'Password is required.' });
+
+    let contact = null;
+
+    if (username !== undefined && username !== null && String(username).trim() !== '') {
+      const firstLower = String(username).trim().toLowerCase();
+      const phoneDigits = normalizePhone(passwordStr);
+      const all = await Contact.find({}).select('+password').lean();
+      const candidates = all.filter((c) => (c.firstName || '').trim().toLowerCase() === firstLower);
+      if (candidates.length === 0) return res.status(401).json({ ok: false, error: 'Invalid first name or phone number.' });
+      contact = candidates.find((c) => normalizePhone(c.phone) === phoneDigits) || (candidates.length === 1 ? candidates[0] : null);
+      if (!contact) return res.status(401).json({ ok: false, error: 'Invalid first name or phone number.' });
+      if (!contact.password) return res.status(401).json({ ok: false, error: 'Account not set up yet. Try "Create account" or contact support.' });
+      const match = await bcrypt.compare(phoneDigits, contact.password);
+      if (!match) return res.status(401).json({ ok: false, error: 'Invalid first name or phone number.' });
+    } else {
+      const emailStr = email != null ? String(email).trim().toLowerCase() : '';
+      if (!emailStr) return res.status(400).json({ ok: false, error: 'Email or first name is required.' });
+      contact = await Contact.findOne({ email: emailStr }).select('+password');
+      if (!contact) return res.status(401).json({ ok: false, error: 'Invalid email or password.' });
+      if (!contact.password) return res.status(200).json({ ok: false, needsPassword: true, email: contact.email });
+      const match = await bcrypt.compare(passwordStr, contact.password);
+      if (!match) return res.status(401).json({ ok: false, error: 'Invalid email or password.' });
+    }
+
     const token = jwt.sign({ userId: contact._id.toString() }, JWT_SECRET, { expiresIn: '7d' });
     res.json({ ok: true, token, user: userToJson(contact) });
   } catch (err) {
@@ -139,19 +165,24 @@ app.post('/api/login', async (req, res) => {
 
 app.post('/api/signup', async (req, res) => {
   try {
-    const { firstName, lastName, phone, email, password, inviteCode } = req.body || {};
+    const { firstName, lastName, phone, email, inviteCode } = req.body || {};
     if (!firstName || !lastName || !phone || !email) return res.status(400).json({ ok: false, error: 'First name, last name, phone, and email are required.' });
-    if (!password || String(password).length < 6) return res.status(400).json({ ok: false, error: 'Password must be at least 6 characters.' });
+    const phoneStr = String(phone).trim();
+    const phoneDigits = normalizePhone(phoneStr);
+    if (phoneDigits.length < 10) return res.status(400).json({ ok: false, error: 'Phone must be at least 10 digits. Use only numbers, no spaces or country code.' });
     const emailStr = String(email).trim().toLowerCase();
-    const existing = await Contact.findOne({ $or: [{ email: emailStr }, { phone: String(phone).trim() }] });
-    if (existing) return res.status(409).json({ ok: false, error: 'An account with this email or phone already exists. Log in instead.' });
+    const existingByEmail = await Contact.findOne({ email: emailStr });
+    if (existingByEmail) return res.status(409).json({ ok: false, error: 'An account with this email or phone already exists. Log in instead.' });
+    const contactsWithPhone = await Contact.find({}).select('phone').lean();
+    const existingByPhone = contactsWithPhone.some((c) => normalizePhone(c.phone) === phoneDigits);
+    if (existingByPhone) return res.status(409).json({ ok: false, error: 'An account with this email or phone already exists. Log in instead.' });
     const inviteCodeStr = inviteCode ? String(inviteCode).trim() : '';
     const invites = parseInviteCode(inviteCodeStr);
-    const hashed = await bcrypt.hash(String(password), 10);
+    const hashed = await bcrypt.hash(phoneDigits, 10);
     const contact = new Contact({
       firstName: String(firstName).trim(),
       lastName: String(lastName).trim(),
-      phone: String(phone).trim(),
+      phone: phoneStr,
       email: emailStr,
       password: hashed,
       inviteCode: inviteCodeStr || undefined,
@@ -159,7 +190,17 @@ app.post('/api/signup', async (req, res) => {
     });
     await contact.save();
     const token = jwt.sign({ userId: contact._id.toString() }, JWT_SECRET, { expiresIn: '7d' });
-    res.status(201).json({ ok: true, token, user: userToJson(contact) });
+    const loginUsername = (contact.firstName || '').trim().toLowerCase();
+    res.status(201).json({
+      ok: true,
+      token,
+      user: userToJson(contact),
+      loginInstructions: {
+        username: loginUsername,
+        password: phoneDigits,
+        message: 'Your username is your first name, all lowercase. Your password is your phone number: 10 digits, no spaces, no country code.',
+      },
+    });
   } catch (err) {
     console.error('Signup error:', err);
     res.status(500).json({ ok: false, error: 'Could not create account.' });

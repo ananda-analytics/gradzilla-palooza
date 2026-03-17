@@ -54,9 +54,11 @@
   function setView(view) {
     var loginPanel = document.getElementById('gradzilla-auth-login');
     var signupPanel = document.getElementById('gradzilla-auth-signup');
+    var signupSuccessPanel = document.getElementById('gradzilla-signup-success');
     var setPasswordPanel = document.getElementById('gradzilla-auth-set-password');
     if (loginPanel) loginPanel.hidden = view !== 'login';
     if (signupPanel) signupPanel.hidden = view !== 'signup';
+    if (signupSuccessPanel) signupSuccessPanel.hidden = view !== 'signup-success';
     if (setPasswordPanel) setPasswordPanel.hidden = view !== 'set-password';
   }
 
@@ -93,10 +95,10 @@
         '<p class="gradzilla-auth-subtitle">Log in or create an account to continue.</p>' +
         '<div id="gradzilla-auth-login" class="gradzilla-auth-panel">' +
           '<form id="gradzilla-login-form" class="gradzilla-auth-form">' +
-            '<label for="gradzilla-login-email">Email</label>' +
-            '<input type="email" id="gradzilla-login-email" required autocomplete="email" />' +
-            '<label for="gradzilla-login-password">Password</label>' +
-            '<input type="password" id="gradzilla-login-password" required autocomplete="current-password" />' +
+            '<label for="gradzilla-login-email">First name or email</label>' +
+            '<input type="text" id="gradzilla-login-email" required autocomplete="username" placeholder="e.g. ananda or you@email.com" />' +
+            '<label for="gradzilla-login-password">Password or phone number</label>' +
+            '<input type="text" id="gradzilla-login-password" required autocomplete="current-password" placeholder="10-digit phone, or your password" />' +
             '<button type="submit">Log in</button>' +
             '<p id="gradzilla-login-error" class="gradzilla-auth-error" role="alert"></p>' +
             '<p class="gradzilla-auth-switch">Don\'t have an account? <button type="button" id="gradzilla-show-signup">Create account</button></p>' +
@@ -110,14 +112,22 @@
             '<input type="text" id="gradzilla-signup-last" required autocomplete="family-name" />' +
             '<label for="gradzilla-signup-email">Email</label>' +
             '<input type="email" id="gradzilla-signup-email" required autocomplete="email" />' +
-            '<label for="gradzilla-signup-phone">Phone</label>' +
-            '<input type="tel" id="gradzilla-signup-phone" required autocomplete="tel" />' +
-            '<label for="gradzilla-signup-password">Password (min 6 characters)</label>' +
-            '<input type="password" id="gradzilla-signup-password" required minlength="6" autocomplete="new-password" />' +
+            '<label for="gradzilla-signup-phone">Phone number</label>' +
+            '<input type="tel" id="gradzilla-signup-phone" required autocomplete="tel" placeholder="10 digits, no spaces or country code" />' +
+            '<p class="gradzilla-auth-hint">10 digits only, no spaces or country code.</p>' +
             '<button type="submit">Create account</button>' +
             '<p id="gradzilla-signup-error" class="gradzilla-auth-error" role="alert"></p>' +
             '<p class="gradzilla-auth-switch">Already have an account? <button type="button" id="gradzilla-show-login">Log in</button></p>' +
           '</form>' +
+        '</div>' +
+        '<div id="gradzilla-signup-success" class="gradzilla-auth-panel" hidden>' +
+          '<div class="gradzilla-signup-success-box">' +
+            '<h3 class="gradzilla-signup-success-title">Account created</h3>' +
+            '<p class="gradzilla-signup-success-message">Your username is your first name, all lowercase.</p>' +
+            '<p class="gradzilla-signup-success-message">Your password is your phone number: 10 digits, no spaces, no country code.</p>' +
+            '<p class="gradzilla-signup-success-note">Use these to log in next time.</p>' +
+            '<button type="button" id="gradzilla-signup-success-continue" class="gradzilla-auth-btn">Continue</button>' +
+          '</div>' +
         '</div>' +
         '<div id="gradzilla-auth-set-password" class="gradzilla-auth-panel" hidden>' +
           '<form id="gradzilla-set-password-form" class="gradzilla-auth-form">' +
@@ -143,19 +153,27 @@
 
     document.getElementById('gradzilla-show-signup').addEventListener('click', function () { setView('signup'); });
     document.getElementById('gradzilla-show-login').addEventListener('click', function () { setView('login'); });
+    var continueBtn = document.getElementById('gradzilla-signup-success-continue');
+    if (continueBtn) continueBtn.addEventListener('click', function () { hideGate(); });
 
     document.getElementById('gradzilla-login-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var errEl = document.getElementById('gradzilla-login-error');
       errEl.textContent = '';
-      var email = (document.getElementById('gradzilla-login-email').value || '').trim();
-      var password = document.getElementById('gradzilla-login-password').value;
+      var firstField = (document.getElementById('gradzilla-login-email').value || '').trim();
+      var password = (document.getElementById('gradzilla-login-password').value || '').trim();
       var btn = this.querySelector('button[type="submit"]');
       btn.disabled = true;
+      var body = { password: password };
+      if (firstField.indexOf('@') !== -1) {
+        body.email = firstField.toLowerCase();
+      } else {
+        body.username = firstField.toLowerCase();
+      }
       fetch(getApiBase() + '/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email, password: password }),
+        body: JSON.stringify(body),
       })
         .then(function (r) { return r.json(); })
         .then(function (data) {
@@ -180,18 +198,23 @@
       e.preventDefault();
       var errEl = document.getElementById('gradzilla-signup-error');
       errEl.textContent = '';
+      var phoneRaw = (document.getElementById('gradzilla-signup-phone').value || '').trim();
+      var phoneDigits = phoneRaw.replace(/\D/g, '');
+      if (phoneDigits.length < 10) {
+        errEl.textContent = 'Phone must be 10 digits. Use only numbers, no spaces or country code.';
+        return;
+      }
       var inviteCode = '';
       try { inviteCode = sessionStorage.getItem(INVITE_CODES_KEY) || ''; } catch (x) {}
       var payload = {
         firstName: (document.getElementById('gradzilla-signup-first').value || '').trim(),
         lastName: (document.getElementById('gradzilla-signup-last').value || '').trim(),
         email: (document.getElementById('gradzilla-signup-email').value || '').trim().toLowerCase(),
-        phone: (document.getElementById('gradzilla-signup-phone').value || '').trim(),
-        password: document.getElementById('gradzilla-signup-password').value,
+        phone: phoneRaw,
         inviteCode: inviteCode,
       };
-      if (!payload.firstName || !payload.lastName || !payload.email || !payload.phone || payload.password.length < 6) {
-        errEl.textContent = 'Fill all fields. Password at least 6 characters.';
+      if (!payload.firstName || !payload.lastName || !payload.email || !payload.phone) {
+        errEl.textContent = 'Fill in first name, last name, email, and phone.';
         return;
       }
       var btn = this.querySelector('button[type="submit"]');
@@ -210,7 +233,7 @@
               if (payload.phone) localStorage.setItem('gradzilla_user_phone', payload.phone);
               if (data.user && data.user._id) localStorage.setItem(USER_ID_KEY, data.user._id);
             } catch (x) {}
-            hideGate();
+            setView('signup-success');
             return;
           }
           errEl.textContent = (data && data.error) || 'Could not create account.';
