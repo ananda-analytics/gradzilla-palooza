@@ -56,10 +56,8 @@
           <div class="profile-photo-actions">
             <input type="file" id="profile-photo-file" class="profile-photo-file-input" accept="image/*" aria-label="Upload photo from device" />
             <label for="profile-photo-file" class="profile-btn profile-btn-upload">Choose from camera roll or files</label>
-            <span class="profile-photo-or">or paste a URL</span>
-            <input type="url" id="profile-photo-url" class="profile-input profile-photo-url-input" placeholder="https://..." />
           </div>
-          <p class="profile-photo-hint">Upload from your device (camera roll on mobile, files on PC) or enter an image URL. Max 5MB, JPEG/PNG/GIF/WebP.</p>
+          <input type="hidden" id="profile-photo-url" />
         </div>
         <div class="profile-field">
           <label for="profile-first" class="profile-label">Legal first name</label>
@@ -104,6 +102,7 @@
           <button type="button" id="profile-save" class="profile-btn profile-btn-primary">Save profile</button>
           <button type="button" id="profile-logout" class="profile-btn profile-btn-secondary">Log out</button>
         </div>
+        <p id="profile-save-status" class="profile-save-status" role="status" aria-live="polite"></p>
       </div>
     </section>
   </main>

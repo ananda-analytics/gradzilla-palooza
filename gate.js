@@ -195,6 +195,10 @@
           if (data.ok && data.token) {
             window.gradzillaAuth.setToken(data.token);
             window.gradzillaAuth.setUser(data.user);
+            try {
+              if (data.user && data.user._id) localStorage.setItem(USER_ID_KEY, data.user._id);
+              if (data.user && data.user.phone) localStorage.setItem('gradzilla_user_phone', data.user.phone);
+            } catch (x) {}
             hideGate();
             return;
           }
@@ -289,6 +293,10 @@
           if (data.ok && data.token) {
             window.gradzillaAuth.setToken(data.token);
             window.gradzillaAuth.setUser(data.user);
+            try {
+              if (data.user && data.user._id) localStorage.setItem(USER_ID_KEY, data.user._id);
+              if (data.user && data.user.phone) localStorage.setItem('gradzilla_user_phone', data.user.phone);
+            } catch (x) {}
             hideGate();
             return;
           }

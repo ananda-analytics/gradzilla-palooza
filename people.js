@@ -15,32 +15,7 @@
 
   var allContacts = [];
   var searchQuery = '';
-  var inviteFilters = {
-    invitedToBirthday: null,
-    invitedToBoston: null,
-    invitedToNY: null,
-    invitedToJamaica: null,
-    invitedToZanzibar: null,
-    invitedToInauguration: null,
-  };
-  var rsvpFilters = {
-    invitedToBirthday: null,
-    invitedToBoston: null,
-    invitedToNY: null,
-    invitedToJamaica: null,
-    invitedToZanzibar: null,
-    invitedToInauguration: null,
-  };
-  var requestFilters = {
-    invitedToBirthday: null,
-    invitedToBoston: null,
-    invitedToNY: null,
-    invitedToJamaica: null,
-    invitedToZanzibar: null,
-    invitedToInauguration: null,
-  };
-
-  var contactsMeta = { rsvp: {}, requested: {} };
+  // (Legacy multi-event filters removed; replaced with dropdown-based filters below.)
 
   var INVITE_LABELS = {
     invitedToBirthday: '24th Birthday Party',
@@ -51,14 +26,39 @@
     invitedToInauguration: 'Inauguration in NYC',
   };
 
+  // Dropdown-based filtering (one event at a time)
+  var activeEventKey = 'invitedToBirthday';
+  var detailFilters = {
+    invitedToBirthday: { invited: 'all', rsvp: 'all', attendance: 'all', plusOnesInterest: 'all', plusOnesCountMin: '', plusOnesCountMax: '', requested: 'all' },
+    invitedToBoston: { invited: 'all', rsvp: 'all', attendance: 'all', dates: 'all', requested: 'all' },
+    invitedToNY: { invited: 'all', rsvp: 'all', response: 'all', team: 'all', requested: 'all' },
+    invitedToJamaica: { invited: 'all', rsvp: 'all', attendance: 'all', stayOvernight: 'all', requested: 'all' },
+    invitedToZanzibar: { invited: 'all', rsvp: 'all', requested: 'all' },
+    invitedToInauguration: { invited: 'all', rsvp: 'all', requested: 'all' },
+  };
+
+  var rsvpDetailIndex = {
+    birthday: {},
+    gradweek: {},
+    ny: {},
+    ja: {},
+    requested: {
+      invitedToBirthday: {},
+      invitedToBoston: {},
+      invitedToNY: {},
+      invitedToJamaica: {},
+      invitedToZanzibar: {},
+      invitedToInauguration: {},
+    },
+  };
+
   function getEls() {
     return {
       grid: document.getElementById('people-grid'),
       info: document.getElementById('people-page-info'),
       search: document.getElementById('people-search'),
-      inviteFiltersEl: document.getElementById('people-invite-filters'),
-      rsvpFiltersEl: document.getElementById('people-rsvp-filters'),
-      requestFiltersEl: document.getElementById('people-request-filters'),
+      eventSelect: document.getElementById('people-filter-event'),
+      filterPanel: document.getElementById('people-filter-panel'),
       modal: document.getElementById('people-modal'),
       modalContent: document.getElementById('people-modal-content'),
       modalClose: document.querySelector('.people-modal-close'),
@@ -178,123 +178,76 @@
            email.indexOf(lower) !== -1 || phone.indexOf(lower) !== -1;
   }
 
-  function contactMatchesInviteFilters(c, filters) {
-    var keys = ['invitedToBirthday', 'invitedToBoston', 'invitedToNY', 'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'];
-    for (var i = 0; i < keys.length; i++) {
-      var key = keys[i];
-      var want = filters[key];
-      if (want === null) continue;
-      var invited = !!c[key];
-      if (want === true && !invited) return false;
-      if (want === false && invited) return false;
+  function toId(x) {
+    if (!x) return '';
+    return (x.toString && typeof x.toString === 'function') ? x.toString() : String(x);
+  }
+
+  function parseNum(s) {
+    var n = parseInt(String(s || '').trim(), 10);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function isRequested(userId, eventKey) {
+    var map = rsvpDetailIndex.requested && rsvpDetailIndex.requested[eventKey];
+    return !!(map && map[userId]);
+  }
+
+  function getRsvpDoc(userId, eventKey) {
+    if (eventKey === 'invitedToBirthday') return rsvpDetailIndex.birthday[userId] || null;
+    if (eventKey === 'invitedToBoston') return rsvpDetailIndex.gradweek[userId] || null;
+    if (eventKey === 'invitedToNY') return rsvpDetailIndex.ny[userId] || null;
+    if (eventKey === 'invitedToJamaica') return rsvpDetailIndex.ja[userId] || null;
+    return null;
+  }
+
+  function contactMatchesActiveFilters(c) {
+    var key = activeEventKey;
+    var f = detailFilters[key] || {};
+    var invited = !!c[key];
+    if (f.invited === 'invited' && !invited) return false;
+    if (f.invited === 'not-invited' && invited) return false;
+
+    var uid = String(c._id || '');
+    var requested = isRequested(uid, key);
+    if (f.requested === 'yes' && !requested) return false;
+    if (f.requested === 'no' && requested) return false;
+
+    var doc = getRsvpDoc(uid, key);
+    var has = !!doc;
+    if (f.rsvp === 'yes' && !has) return false;
+    if (f.rsvp === 'no' && has) return false;
+
+    // RSVP detail filters by event
+    if (key === 'invitedToBirthday' && doc) {
+      if (f.attendance && f.attendance !== 'all' && String(doc.attendance) !== f.attendance) return false;
+      if (f.plusOnesInterest && f.plusOnesInterest !== 'all' && String(doc.plusOnesInterest) !== f.plusOnesInterest) return false;
+      var min = parseNum(f.plusOnesCountMin);
+      var max = parseNum(f.plusOnesCountMax);
+      var count = doc.plusOnesCount != null ? parseInt(doc.plusOnesCount, 10) : 0;
+      if (min != null && count < min) return false;
+      if (max != null && count > max) return false;
+    }
+    if (key === 'invitedToBoston' && doc) {
+      if (f.attendance && f.attendance !== 'all' && String(doc.attendance) !== f.attendance) return false;
+      if (f.dates && f.dates !== 'all') {
+        var dates = Array.isArray(doc.datesInterested) ? doc.datesInterested : [];
+        if (dates.indexOf(f.dates) === -1) return false;
+      }
+    }
+    if (key === 'invitedToNY' && doc) {
+      if (f.response && f.response !== 'all' && String(doc.rsvpResponse) !== f.response) return false;
+      if (f.team && f.team !== 'all' && String(doc.team) !== f.team) return false;
+    }
+    if (key === 'invitedToJamaica' && doc) {
+      if (f.attendance && f.attendance !== 'all' && String(doc.attendance) !== f.attendance) return false;
+      if (f.stayOvernight && f.stayOvernight !== 'all' && String(doc.stayOvernight) !== f.stayOvernight) return false;
     }
     return true;
   }
 
-  function contactMatchesMetaFilter(c, filters, metaMap) {
-    var keys = ['invitedToBirthday', 'invitedToBoston', 'invitedToNY', 'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'];
-    for (var i = 0; i < keys.length; i++) {
-      var key = keys[i];
-      var want = filters[key];
-      if (want === null) continue;
-      var set = (metaMap && metaMap[key]) ? metaMap[key] : null;
-      var has = !!(set && set[c._id]);
-      if (want === true && !has) return false;
-      if (want === false && has) return false;
-    }
-    return true;
-  }
-
-  function buildMetaIndex(metaArrByKey) {
-    var idx = {};
-    if (!metaArrByKey) return idx;
-    Object.keys(metaArrByKey).forEach(function (k) {
-      var map = {};
-      var arr = metaArrByKey[k] || [];
-      for (var i = 0; i < arr.length; i++) map[String(arr[i])] = true;
-      idx[k] = map;
-    });
-    return idx;
-  }
-
-  function buildInviteFiltersUI() {
-    var els = getEls();
-    if (!els.inviteFiltersEl) return;
-    els.inviteFiltersEl.innerHTML = '';
-    var keys = ['invitedToBirthday', 'invitedToBoston', 'invitedToNY', 'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'];
-    for (var i = 0; i < keys.length; i++) {
-      (function (key) {
-        var label = INVITE_LABELS[key] || key;
-        var group = document.createElement('div');
-        group.className = 'people-invite-filter-group';
-        group.innerHTML = '<span class="people-invite-filter-event">' + escapeHtml(label) + '</span>';
-        var values = [
-          { val: null, text: 'All' },
-          { val: true, text: 'Invited' },
-          { val: false, text: 'Not invited' },
-        ];
-        for (var j = 0; j < values.length; j++) {
-          (function (v) {
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'people-invite-filter-btn';
-            if (inviteFilters[key] === v.val) btn.classList.add('people-invite-filter-btn-active');
-            btn.textContent = v.text;
-            btn.setAttribute('data-field', key);
-            btn.setAttribute('data-value', v.val === null ? 'all' : v.val ? 'invited' : 'not-invited');
-            btn.addEventListener('click', function () {
-              inviteFilters[key] = v.val;
-              buildInviteFiltersUI();
-              renderGrid();
-            });
-            group.appendChild(btn);
-          })(values[j]);
-        }
-        els.inviteFiltersEl.appendChild(group);
-      })(keys[i]);
-    }
-  }
-
-  function buildTriFiltersUI(rootEl, stateObj, labels) {
-    if (!rootEl) return;
-    rootEl.innerHTML = '';
-    var keys = ['invitedToBirthday', 'invitedToBoston', 'invitedToNY', 'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'];
-    for (var i = 0; i < keys.length; i++) {
-      (function (key) {
-        var label = labels[key] || key;
-        var group = document.createElement('div');
-        group.className = 'people-invite-filter-group';
-        group.innerHTML = '<span class="people-invite-filter-event">' + escapeHtml(label) + '</span>';
-        var values = [
-          { val: null, text: 'All' },
-          { val: true, text: 'Yes' },
-          { val: false, text: 'No' },
-        ];
-        for (var j = 0; j < values.length; j++) {
-          (function (v) {
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'people-invite-filter-btn';
-            if (stateObj[key] === v.val) btn.classList.add('people-invite-filter-btn-active');
-            btn.textContent = v.text;
-            btn.addEventListener('click', function () {
-              stateObj[key] = v.val;
-              buildInviteFiltersUI();
-              var els = getEls();
-              buildTriFiltersUI(els.rsvpFiltersEl, rsvpFilters, INVITE_LABELS);
-              buildTriFiltersUI(els.requestFiltersEl, requestFilters, INVITE_LABELS);
-              renderGrid();
-            });
-            group.appendChild(btn);
-          })(values[j]);
-        }
-        rootEl.appendChild(group);
-      })(keys[i]);
-    }
-  }
-
-  function fetchContactsMeta() {
-    return fetch(apiBase + '/api/admin/contacts-meta', { headers: getAuthHeaders() })
+  function fetchRsvpDetails() {
+    return fetch(apiBase + '/api/admin/rsvp-details', { headers: getAuthHeaders() })
       .then(function (r) {
         if (r.status === 401) {
           if (window.gradzillaAuth) window.gradzillaAuth.clearToken();
@@ -306,30 +259,190 @@
       })
       .then(function (d) {
         if (d && d.ok) return d;
-        throw new Error((d && d.error) || 'Failed to load meta');
+        throw new Error((d && d.error) || 'Failed to load RSVP details');
       });
+  }
+
+  function buildRsvpIndexes(data) {
+    rsvpDetailIndex.birthday = {};
+    rsvpDetailIndex.gradweek = {};
+    rsvpDetailIndex.ny = {};
+    rsvpDetailIndex.ja = {};
+    Object.keys(rsvpDetailIndex.requested).forEach(function (k) { rsvpDetailIndex.requested[k] = {}; });
+
+    (data.birthdayRsvps || []).forEach(function (d) { rsvpDetailIndex.birthday[toId(d.userId)] = d; });
+    (data.gradweekRsvps || []).forEach(function (d) { rsvpDetailIndex.gradweek[toId(d.userId)] = d; });
+    (data.nyGradPartyRsvps || []).forEach(function (d) { rsvpDetailIndex.ny[toId(d.userId)] = d; });
+    (data.jaGradPartyRsvps || []).forEach(function (d) { rsvpDetailIndex.ja[toId(d.userId)] = d; });
+    (data.invitationRequests || []).forEach(function (r) {
+      var k = String(r.eventKey || '').trim();
+      if (!rsvpDetailIndex.requested[k]) return;
+      rsvpDetailIndex.requested[k][String(r.userId || '')] = true;
+    });
+  }
+
+  function buildFilterUI() {
+    var els = getEls();
+    if (!els.eventSelect || !els.filterPanel) return;
+
+    // Event dropdown
+    els.eventSelect.innerHTML = '';
+    ['invitedToBirthday','invitedToBoston','invitedToNY','invitedToJamaica','invitedToZanzibar','invitedToInauguration'].forEach(function (k) {
+      var opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = INVITE_LABELS[k] || k;
+      if (k === activeEventKey) opt.selected = true;
+      els.eventSelect.appendChild(opt);
+    });
+    els.eventSelect.onchange = function () {
+      activeEventKey = this.value;
+      buildFilterUI();
+      renderGrid();
+    };
+
+    function selField(id, label, value, options) {
+      var wrap = document.createElement('div');
+      wrap.className = 'people-filter-field';
+      var lab = document.createElement('label');
+      lab.setAttribute('for', id);
+      lab.textContent = label;
+      var sel = document.createElement('select');
+      sel.id = id;
+      options.forEach(function (o) {
+        var opt = document.createElement('option');
+        opt.value = o.value;
+        opt.textContent = o.text;
+        if (String(value) === String(o.value)) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener('change', function () {
+        var f = detailFilters[activeEventKey];
+        f[id] = this.value;
+        renderGrid();
+        buildFilterUI();
+      });
+      wrap.appendChild(lab);
+      wrap.appendChild(sel);
+      return wrap;
+    }
+
+    els.filterPanel.innerHTML = '';
+    var key = activeEventKey;
+    var f = detailFilters[key];
+
+    var basic = document.createElement('div');
+    basic.className = 'people-filter-block';
+    basic.innerHTML = '<p class="people-filter-block-title">Basic</p>';
+    basic.appendChild(selField('invited', 'Invitation', f.invited, [
+      { value: 'all', text: 'All' },
+      { value: 'invited', text: 'Invited' },
+      { value: 'not-invited', text: 'Not invited' },
+    ]));
+    basic.appendChild(selField('requested', 'Requested invite', f.requested, [
+      { value: 'all', text: 'All' },
+      { value: 'yes', text: 'Yes' },
+      { value: 'no', text: 'No' },
+    ]));
+    basic.appendChild(selField('rsvp', 'Has RSVP', f.rsvp, [
+      { value: 'all', text: 'All' },
+      { value: 'yes', text: 'Yes' },
+      { value: 'no', text: 'No' },
+    ]));
+    els.filterPanel.appendChild(basic);
+
+    // Details per event
+    var details = document.createElement('div');
+    details.className = 'people-filter-block';
+    details.innerHTML = '<p class="people-filter-block-title">RSVP details</p>';
+
+    if (key === 'invitedToBirthday') {
+      details.appendChild(selField('attendance', 'Attendance', f.attendance, [
+        { value: 'all', text: 'All' },
+        { value: 'yes', text: 'Yes' },
+        { value: 'maybe', text: 'Maybe' },
+        { value: 'no', text: 'No' },
+      ]));
+      details.appendChild(selField('plusOnesInterest', 'Plus ones?', f.plusOnesInterest, [
+        { value: 'all', text: 'All' },
+        { value: 'yes', text: 'Yes' },
+        { value: 'no', text: 'No' },
+      ]));
+      // Count range (simple selects)
+      details.appendChild(selField('plusOnesCountMin', 'Plus ones min', f.plusOnesCountMin, [
+        { value: '', text: 'Any' }, { value: '0', text: '0' }, { value: '1', text: '1' }, { value: '2', text: '2' }, { value: '3', text: '3+' },
+      ]));
+      details.appendChild(selField('plusOnesCountMax', 'Plus ones max', f.plusOnesCountMax, [
+        { value: '', text: 'Any' }, { value: '0', text: '0' }, { value: '1', text: '1' }, { value: '2', text: '2' }, { value: '3', text: '3+' },
+      ]));
+    } else if (key === 'invitedToBoston') {
+      details.appendChild(selField('attendance', 'Attendance', f.attendance, [
+        { value: 'all', text: 'All' },
+        { value: 'yes', text: 'Yes' },
+        { value: 'maybe', text: 'Maybe' },
+        { value: 'no', text: 'No' },
+      ]));
+      details.appendChild(selField('dates', 'Dates available', f.dates, [
+        { value: 'all', text: 'All' },
+        { value: 'Apr 26', text: 'Apr 26' },
+        { value: 'Apr 27', text: 'Apr 27' },
+        { value: 'Apr 28', text: 'Apr 28' },
+        { value: 'Apr 29', text: 'Apr 29' },
+      ]));
+    } else if (key === 'invitedToNY') {
+      details.appendChild(selField('response', 'RSVP', f.response, [
+        { value: 'all', text: 'All' },
+        { value: 'yes', text: 'Yes' },
+        { value: 'maybe', text: 'Maybe' },
+        { value: 'no', text: 'No' },
+      ]));
+      details.appendChild(selField('team', 'Olympics team', f.team, [
+        { value: 'all', text: 'All' },
+        { value: 'Francis', text: 'Francis' },
+        { value: 'Smith-Rickard', text: 'Smith-Rickard' },
+        { value: 'Parker', text: 'Parker' },
+      ]));
+    } else if (key === 'invitedToJamaica') {
+      details.appendChild(selField('attendance', 'Attendance', f.attendance, [
+        { value: 'all', text: 'All' },
+        { value: 'yes', text: 'Yes' },
+        { value: 'maybe', text: 'Maybe' },
+        { value: 'no', text: 'No' },
+      ]));
+      details.appendChild(selField('stayOvernight', 'Stay overnight?', f.stayOvernight, [
+        { value: 'all', text: 'All' },
+        { value: 'yes', text: 'Yes' },
+        { value: 'no', text: 'No' },
+      ]));
+    } else {
+      details.innerHTML = '<p class="people-filter-block-title">RSVP details</p><p class="people-filters-subtitle">No RSVP detail filters for this event yet.</p>';
+    }
+
+    els.filterPanel.appendChild(details);
   }
 
   function renderGrid() {
     var els = getEls();
     if (!els.grid || !els.info) return;
     var filtered = allContacts.filter(function (c) {
-      return contactMatchesSearch(c, searchQuery) &&
-        contactMatchesInviteFilters(c, inviteFilters) &&
-        contactMatchesMetaFilter(c, rsvpFilters, contactsMeta.rsvpIdx) &&
-        contactMatchesMetaFilter(c, requestFilters, contactsMeta.requestedIdx);
+      return contactMatchesSearch(c, searchQuery) && contactMatchesActiveFilters(c);
     });
     els.grid.innerHTML = '';
     for (var i = 0; i < filtered.length; i++) {
       var c = filtered[i];
       var name = getDisplayName(c);
       var initials = getInitials(c);
+      var avatarHtml = '';
+      if (c && c.profilePictureUrl) {
+        avatarHtml = '<img class="people-square-avatar" src="' + escapeHtml(String(c.profilePictureUrl).trim()) + '" alt="" loading="lazy" />';
+      } else {
+        avatarHtml = escapeHtml(initials);
+      }
       var card = document.createElement('button');
       card.type = 'button';
       card.className = 'people-square';
       card.setAttribute('data-contact-id', c._id);
       card.innerHTML =
-        '<span class="people-square-initial">' + escapeHtml(initials) + '</span>' +
+        '<span class="people-square-initial">' + avatarHtml + '</span>' +
         '<span class="people-square-label">' + escapeHtml(name) + '</span>';
       card.addEventListener('click', function () {
         openModal(this.getAttribute('data-contact-id'));
@@ -349,12 +462,11 @@
     var els = getEls();
     if (!els.grid || !els.info) return;
     els.info.textContent = 'Loading…';
-    Promise.all([fetchAllContacts(), fetchContactsMeta()])
+    Promise.all([fetchAllContacts(), fetchRsvpDetails()])
       .then(function (results) {
         var contacts = results[0];
-        var meta = results[1];
-        contactsMeta.rsvpIdx = buildMetaIndex(meta && meta.rsvp);
-        contactsMeta.requestedIdx = buildMetaIndex(meta && meta.requested);
+        var details = results[1];
+        buildRsvpIndexes(details);
         allContacts = contacts.slice().sort(function (a, b) {
           var fa = (a.firstName || '').trim().toLowerCase();
           var fb = (b.firstName || '').trim().toLowerCase();
@@ -365,9 +477,7 @@
           return la.localeCompare(lb, undefined, { sensitivity: 'base' });
         });
         if (els.search) searchQuery = els.search.value || '';
-        buildInviteFiltersUI();
-        buildTriFiltersUI(els.rsvpFiltersEl, rsvpFilters, INVITE_LABELS);
-        buildTriFiltersUI(els.requestFiltersEl, requestFilters, INVITE_LABELS);
+        buildFilterUI();
         renderGrid();
       })
       .catch(function (err) {

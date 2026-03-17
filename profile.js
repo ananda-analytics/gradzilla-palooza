@@ -228,26 +228,11 @@
         }
         renderEvents(u, rsvpsData && rsvpsData.ok ? rsvpsData.rsvps : null);
         showProfile();
-        setupPhotoPreview();
       })
       .catch(function (err) {
         if (err && err.message === 'UNAUTHENTICATED') return;
         showError('Could not load profile.');
       });
-  }
-
-  function setupPhotoPreview() {
-    var input = document.getElementById('profile-photo-url');
-    var preview = document.getElementById('profile-photo-preview');
-    if (!input || !preview) return;
-    input.addEventListener('input', function () {
-      var url = (this.value || '').trim();
-      if (url) {
-        preview.innerHTML = '<img src="' + escapeHtml(url) + '" alt="Profile" onerror="this.parentElement.innerHTML=\'<span class=profile-photo-initial>?</span>\'" />';
-      } else {
-        preview.innerHTML = renderPhotoPlaceholder();
-      }
-    });
   }
 
   function saveProfile() {
@@ -258,6 +243,11 @@
     var funName = (document.getElementById('profile-fun').value || '').trim();
     var profilePictureUrl = (document.getElementById('profile-photo-url').value || '').trim();
     var btn = document.getElementById('profile-save');
+    var statusEl = document.getElementById('profile-save-status');
+    if (statusEl) {
+      statusEl.textContent = '';
+      statusEl.classList.remove('profile-save-status-error');
+    }
     if (btn) btn.disabled = true;
     fetch(getApiBase() + '/api/me', {
       method: 'PATCH',
@@ -268,9 +258,23 @@
       .then(function (data) {
         if (data && data.ok && data.user) {
           window.gradzillaAuth.setUser(data.user);
+          if (statusEl) {
+            statusEl.textContent = 'Saved.';
+            setTimeout(function () {
+              if (statusEl) statusEl.textContent = '';
+            }, 2500);
+          }
+        } else if (statusEl) {
+          statusEl.textContent = (data && data.error) ? data.error : 'Could not save profile.';
+          statusEl.classList.add('profile-save-status-error');
         }
       })
-      .catch(function () {})
+      .catch(function () {
+        if (statusEl) {
+          statusEl.textContent = 'Network error. Could not save.';
+          statusEl.classList.add('profile-save-status-error');
+        }
+      })
       .finally(function () {
         if (btn) btn.disabled = false;
       });

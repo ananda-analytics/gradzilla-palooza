@@ -58,18 +58,11 @@
           <h2 class="people-filters-title">Filters</h2>
           <p class="people-filters-subtitle">Slice by invited, RSVP’d, and invite requests.</p>
         </div>
-        <div class="people-filters-section">
-          <p class="people-filters-label">Invitations</p>
-          <div id="people-invite-filters" class="people-invite-filters"></div>
+        <div class="people-filters-row">
+          <label class="people-filters-label" for="people-filter-event">Event</label>
+          <select id="people-filter-event" class="people-filter-select"></select>
         </div>
-        <div class="people-filters-section">
-          <p class="people-filters-label">RSVP status</p>
-          <div id="people-rsvp-filters" class="people-invite-filters"></div>
-        </div>
-        <div class="people-filters-section">
-          <p class="people-filters-label">Requested invitation</p>
-          <div id="people-request-filters" class="people-invite-filters"></div>
-        </div>
+        <div id="people-filter-panel" class="people-filter-panel"></div>
       </div>
       <div class="people-grid" id="people-grid"></div>
       <p class="people-page-info" id="people-page-info">Loading…</p>

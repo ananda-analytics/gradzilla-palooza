@@ -934,6 +934,32 @@ app.get('/api/admin/contacts-meta', authMiddleware, adminMiddleware, async (req,
   }
 });
 
+app.get('/api/admin/rsvp-details', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const [birthday, gradweek, ny, ja, requests] = await Promise.all([
+      BirthdayRsvp.find({}).lean(),
+      GradweekRsvp.find({}).lean(),
+      NyGradPartyRsvp.find({}).lean(),
+      JaGradPartyRsvp.find({}).lean(),
+      InvitationRequest.find({}).select('userId eventKey').lean(),
+    ]);
+    return res.json({
+      ok: true,
+      birthdayRsvps: birthday || [],
+      gradweekRsvps: gradweek || [],
+      nyGradPartyRsvps: ny || [],
+      jaGradPartyRsvps: ja || [],
+      invitationRequests: (requests || []).map((r) => ({
+        userId: r.userId && r.userId.toString ? r.userId.toString() : String(r.userId),
+        eventKey: r.eventKey,
+      })),
+    });
+  } catch (err) {
+    console.error('RSVP details error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not load RSVP details' });
+  }
+});
+
 app.get('/api/contacts/:id', authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const id = req.params.id;
