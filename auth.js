@@ -1,0 +1,75 @@
+(function () {
+  var TOKEN_KEY = 'gradzilla_token';
+  var USER_KEY = 'gradzilla_user';
+
+  function getApiBase() {
+    var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
+    return (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
+  }
+
+  function getToken() {
+    try {
+      return typeof localStorage !== 'undefined' ? localStorage.getItem(TOKEN_KEY) : null;
+    } catch (e) { return null; }
+  }
+
+  function setToken(token) {
+    try {
+      if (typeof localStorage !== 'undefined' && token) localStorage.setItem(TOKEN_KEY, token);
+    } catch (e) {}
+  }
+
+  function clearToken() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+      }
+    } catch (e) {}
+  }
+
+  function getAuthHeaders() {
+    var t = getToken();
+    var h = { 'Content-Type': 'application/json' };
+    if (t) h['Authorization'] = 'Bearer ' + t;
+    return h;
+  }
+
+  function setUser(user) {
+    try {
+      if (typeof localStorage !== 'undefined' && user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+    } catch (e) {}
+  }
+
+  function getUser() {
+    try {
+      var raw = typeof localStorage !== 'undefined' ? localStorage.getItem(USER_KEY) : null;
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function fetchMe() {
+    var base = getApiBase();
+    return fetch(base + '/api/me', { headers: getAuthHeaders() })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok && data.user) {
+          setUser(data.user);
+          return data.user;
+        }
+        return null;
+      })
+      .catch(function () { return null; });
+  }
+
+  window.gradzillaAuth = {
+    getToken: getToken,
+    setToken: setToken,
+    clearToken: clearToken,
+    getAuthHeaders: getAuthHeaders,
+    getUser: getUser,
+    setUser: setUser,
+    fetchMe: fetchMe,
+    getApiBase: getApiBase,
+  };
+})();

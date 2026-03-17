@@ -1,6 +1,13 @@
 (function () {
-  var apiBase = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
-  if (apiBase === '{{GRADZILLA_API_URL}}' || apiBase === '') apiBase = '';
+  function getApiBase() {
+    if (typeof window !== 'undefined' && window.gradzillaAuth) return window.gradzillaAuth.getApiBase();
+    var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
+    return (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
+  }
+  function getAuthHeaders() {
+    return (typeof window !== 'undefined' && window.gradzillaAuth) ? window.gradzillaAuth.getAuthHeaders() : { 'Content-Type': 'application/json' };
+  }
+  var apiBase = getApiBase();
 
   var allContacts = [];
   var searchQuery = '';
@@ -58,8 +65,11 @@
     var limit = 100;
     var all = [];
     function next() {
-      return fetch(apiBase + '/api/contacts?page=' + page + '&limit=' + limit)
-        .then(function (r) { return r.json(); })
+      return fetch(apiBase + '/api/contacts?page=' + page + '&limit=' + limit, { headers: getAuthHeaders() })
+        .then(function (r) {
+          if (r.status === 403) return r.json().then(function (d) { throw new Error('ADMIN_REQUIRED'); });
+          return r.json();
+        })
         .then(function (data) {
           if (!data || !data.ok || !Array.isArray(data.contacts)) throw new Error(data && data.error ? data.error : 'Failed to load');
           all = all.concat(data.contacts);
@@ -73,7 +83,7 @@
   }
 
   function fetchContactDetail(id) {
-    return fetch(apiBase + '/api/contacts/' + id)
+    return fetch(apiBase + '/api/contacts/' + id, { headers: getAuthHeaders() })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data && data.ok) return data;
@@ -82,9 +92,10 @@
   }
 
   function patchContact(id, updates) {
+    var h = getAuthHeaders();
     return fetch(apiBase + '/api/contacts/' + id, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: h,
       body: JSON.stringify(updates),
     })
       .then(function (r) { return r.json(); })
@@ -209,8 +220,13 @@
         renderGrid();
       })
       .catch(function (err) {
-        els.info.textContent = 'Could not load contacts.';
-        console.error(err);
+        if (err && err.message === 'ADMIN_REQUIRED') {
+          els.info.textContent = 'Admin access required. Only admins can view the People page.';
+          if (els.grid) els.grid.innerHTML = '';
+        } else {
+          els.info.textContent = 'Could not load contacts.';
+          console.error(err);
+        }
       });
   }
 

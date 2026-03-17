@@ -1,103 +1,10 @@
 (function () {
-  var STORAGE_KEY = 'gradzilla_contact_done';
   var USER_ID_KEY = 'gradzilla_user_id';
   var INVITE_CODES_KEY = 'gradzilla_invite_codes';
   var USER_INVITES_KEY = 'gradzilla_user_invites';
-  var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) || '';
-  var API_BASE = (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
-  var API_URL = API_BASE + '/api/register';
-  var PUSH_SUBSCRIBED_KEY = 'gradzilla_push_subscribed';
 
-  function urlBase64ToUint8Array(base64String) {
-    var padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-    var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-    var rawData = atob(base64);
-    var outputArray = new Uint8Array(rawData.length);
-    for (var i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
-    return outputArray;
-  }
-
-  function subscribeAndSendWelcome(apiBase, userId, email) {
-    if (!apiBase) return;
-    Promise.resolve()
-      .then(function () { return Notification.requestPermission(); })
-      .then(function (permission) {
-        if (permission !== 'granted') return null;
-        return navigator.serviceWorker.register('/sw.js');
-      })
-      .then(function (reg) { return reg ? reg.ready : null; })
-      .then(function (reg) {
-        if (!reg) return null;
-        return fetch(apiBase + '/api/push-vapid-public').then(function (r) { return r.json(); }).then(function (data) {
-          return { reg: reg, data: data };
-        });
-      })
-      .then(function (out) {
-        if (!out || !out.data || !out.data.ok || !out.data.publicKey) return null;
-        return out.reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(out.data.publicKey),
-        }).then(function (subscription) {
-          return { subscription: subscription, out: out };
-        });
-      })
-      .then(function (result) {
-        if (!result || !result.subscription) return null;
-        var sub = result.subscription.toJSON ? result.subscription.toJSON() : {
-          endpoint: result.subscription.endpoint,
-          keys: (result.subscription.getKey && result.subscription.getKey('p256dh')) ? { p256dh: btoa(String.fromCharCode.apply(null, new Uint8Array(result.subscription.getKey('p256dh')))), auth: btoa(String.fromCharCode.apply(null, new Uint8Array(result.subscription.getKey('auth')))) } : {},
-        };
-        if (!sub.keys) sub.keys = {};
-        return fetch(apiBase + '/api/push-subscribe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ subscription: sub, userId: userId, email: email }),
-        }).then(function (r) { return r.json(); });
-      })
-      .then(function (result) {
-        if (result && result.ok && typeof localStorage !== 'undefined') {
-          try { localStorage.setItem(PUSH_SUBSCRIBED_KEY, '1'); } catch (e) {}
-        }
-      })
-      .catch(function () {});
-  }
-
-  function parseInviteCode(codeString) {
-    if (!codeString || typeof codeString !== 'string') {
-      return {
-        invitedToBirthday: false,
-        invitedToBoston: false,
-        invitedToNY: false,
-        invitedToJamaica: false,
-        invitedToZanzibar: false,
-        invitedToInauguration: false,
-      };
-    }
-    var codes = codeString.split('-');
-    return {
-      invitedToBirthday: codes.includes('bday'),
-      invitedToBoston: codes.includes('bos'),
-      invitedToNY: codes.includes('ny'),
-      invitedToJamaica: codes.includes('ja'),
-      invitedToZanzibar: codes.includes('isla'),
-      invitedToInauguration: codes.includes('xae'),
-    };
-  }
-
-  function parseInviteFromUrl() {
-    if (typeof window === 'undefined' || !window.location || !window.location.pathname) return null;
-    var pathname = window.location.pathname;
-    var match = pathname.match(/^\/invite\/([a-zA-Z0-9\-]+)/);
-    if (match && match[1]) {
-      var codeString = match[1];
-      try {
-        if (typeof sessionStorage !== 'undefined') {
-          sessionStorage.setItem(INVITE_CODES_KEY, codeString);
-        }
-        return codeString;
-      } catch (e) {}
-    }
-    return null;
+  function getApiBase() {
+    return window.gradzillaAuth ? window.gradzillaAuth.getApiBase() : '';
   }
 
   function runWhenReady(fn) {
@@ -108,109 +15,35 @@
     }
   }
 
-  runWhenReady(function () {
-    parseInviteFromUrl();
-  });
-
-  function getCurrentPageId() {
-    var path = typeof window !== 'undefined' && window.location && window.location.pathname ? window.location.pathname : '';
-    var normalized = path.replace(/\/$/, '') || '/';
-    var page = normalized.split('/').pop() || '';
-    if (page === '' || page === '/') return 'index.html';
-    return page.indexOf('.html') !== -1 ? page : page + '.html';
-  }
-
-  function recordPageUnlock(userId, phone) {
-    var base = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
-    if (base === '{{GRADZILLA_API_URL}}' || base === '') base = '';
-    var url = base + '/api/record-page-unlock';
-    var body = { pageId: getCurrentPageId() };
-    if (userId) body.userId = userId;
-    else if (phone) body.phone = phone;
-    else return;
-    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(function () {});
-  }
-
-  if (typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEY) === '1') {
-    var codeFromUrl = parseInviteFromUrl();
-    if (codeFromUrl) {
+  function parseInviteFromUrl() {
+    var pathname = typeof window.location !== 'undefined' && window.location.pathname ? window.location.pathname : '';
+    var match = pathname.match(/^\/invite\/([a-zA-Z0-9\-]+)/);
+    if (match && match[1]) {
       try {
-        var existingRaw = localStorage.getItem(USER_INVITES_KEY);
-        var existing = null;
-        if (existingRaw) {
-          try {
-            existing = JSON.parse(existingRaw);
-          } catch (e) {}
-        }
-        var parsed = parseInviteCode(codeFromUrl);
-        var keys = [
-          'invitedToBirthday', 'invitedToBoston', 'invitedToNY',
-          'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'
-        ];
-        var merged = existing || {};
-        keys.forEach(function (k) {
-          if (parsed[k]) merged[k] = true;
-        });
-        localStorage.setItem(USER_INVITES_KEY, JSON.stringify(merged));
+        if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(INVITE_CODES_KEY, match[1]);
+        return match[1];
       } catch (e) {}
     }
-    return;
+    return null;
   }
 
-  var overlay = document.createElement('div');
-  overlay.id = 'gradzilla-gate-overlay';
-  overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-labelledby', 'gradzilla-gate-title');
-  overlay.setAttribute('role', 'dialog');
-  overlay.innerHTML =
-    '<div id="gradzilla-gate-box">' +
-      '<h2 id="gradzilla-gate-title">Welcome to Ananda\'s Gradzilla Palooza</h2>' +
-      '<p>Sign in so that Ananda can keep you updated about all the exciting festivities ahead.<br /><br />Your data is secure and will not be sold or used for any exploitative purposes.</p>' +
-      '<form id="gradzilla-gate-form" novalidate>' +
-        '<label for="gradzilla-first">First name</label>' +
-        '<input type="text" id="gradzilla-first" name="firstName" required autocomplete="given-name" />' +
-        '<label for="gradzilla-last">Last name</label>' +
-        '<input type="text" id="gradzilla-last" name="lastName" required autocomplete="family-name" />' +
-        '<label for="gradzilla-phone">Phone number</label>' +
-        '<input type="tel" id="gradzilla-phone" name="phone" required autocomplete="tel" />' +
-        '<label for="gradzilla-email">Email address</label>' +
-        '<input type="email" id="gradzilla-email" name="email" required autocomplete="email" />' +
-        '<label class="gradzilla-gate-checkbox-label">' +
-        '<input type="checkbox" id="gradzilla-allow-notifications" name="allowNotifications" checked />' +
-        ' By checking this box, I agree to receive event updates via SMS or WhatsApp. Uncheck to opt out.</label>' +
-        '<button type="submit">Continue</button>' +
-        '<p id="gradzilla-gate-error" role="alert"></p>' +
-      '</form>' +
-    '</div>';
-
-  var link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = '/gate.css';
-  document.head.appendChild(link);
-  document.body.appendChild(overlay);
-  document.body.style.overflow = 'hidden';
-
-  var form = document.getElementById('gradzilla-gate-form');
-  var errorEl = document.getElementById('gradzilla-gate-error');
-
-  function updateFieldFilled(input) {
-    input.classList.toggle('gate-field-filled', (input.value || '').trim().length > 0);
+  function showOverlay() {
+    var overlay = document.getElementById('gradzilla-gate-overlay');
+    if (overlay) {
+      overlay.removeAttribute('hidden');
+      document.body.style.overflow = 'hidden';
+    }
   }
-  var inputs = form.querySelectorAll('input[type="text"], input[type="tel"], input[type="email"]');
-  inputs.forEach(function (input) {
-    input.addEventListener('input', function () { updateFieldFilled(input); });
-    input.addEventListener('change', function () { updateFieldFilled(input); });
-    updateFieldFilled(input);
-  });
-  setTimeout(function () { inputs.forEach(updateFieldFilled); }, 100);
-  setTimeout(function () { inputs.forEach(updateFieldFilled); }, 500);
 
   function hideGate() {
     try {
-      if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, '1');
+      if (typeof localStorage !== 'undefined') localStorage.setItem('gradzilla_contact_done', '1');
     } catch (e) {}
-    overlay.setAttribute('hidden', '');
-    document.body.style.overflow = '';
+    var overlay = document.getElementById('gradzilla-gate-overlay');
+    if (overlay) {
+      overlay.setAttribute('hidden', '');
+      document.body.style.overflow = '';
+    }
     if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
     window.scrollTo(0, 0);
     try {
@@ -218,99 +51,219 @@
     } catch (e) {}
   }
 
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    errorEl.textContent = '';
-    var btn = form.querySelector('button[type="submit"]');
-    btn.disabled = true;
+  function setView(view) {
+    var loginPanel = document.getElementById('gradzilla-auth-login');
+    var signupPanel = document.getElementById('gradzilla-auth-signup');
+    var setPasswordPanel = document.getElementById('gradzilla-auth-set-password');
+    if (loginPanel) loginPanel.hidden = view !== 'login';
+    if (signupPanel) signupPanel.hidden = view !== 'signup';
+    if (setPasswordPanel) setPasswordPanel.hidden = view !== 'set-password';
+  }
 
-    var inviteCodeFromStorage = '';
-    try {
-      if (typeof sessionStorage !== 'undefined') inviteCodeFromStorage = sessionStorage.getItem(INVITE_CODES_KEY) || '';
-    } catch (ignored) {}
-    if (!inviteCodeFromStorage) {
-      var parsedCode = parseInviteFromUrl();
-      if (parsedCode) inviteCodeFromStorage = parsedCode;
-      else {
-        try {
-          if (typeof sessionStorage !== 'undefined') inviteCodeFromStorage = sessionStorage.getItem(INVITE_CODES_KEY) || '';
-        } catch (ignored) {}
-      }
-    }
-
-    var allowNotifsEl = document.getElementById('gradzilla-allow-notifications');
-    var allowNotifications = allowNotifsEl ? !!allowNotifsEl.checked : true;
-    var payload = {
-      firstName: (document.getElementById('gradzilla-first').value || '').trim(),
-      lastName: (document.getElementById('gradzilla-last').value || '').trim(),
-      phone: (document.getElementById('gradzilla-phone').value || '').trim(),
-      email: (document.getElementById('gradzilla-email').value || '').trim(),
-      inviteCode: inviteCodeFromStorage,
-      allowNotifications: allowNotifications,
-    };
-
-    if (!payload.firstName || !payload.lastName || !payload.phone || !payload.email) {
-      errorEl.textContent = 'Please fill in all fields.';
-      btn.disabled = false;
+  function init() {
+    if (!window.gradzillaAuth) return;
+    parseInviteFromUrl();
+    var token = window.gradzillaAuth.getToken();
+    if (!token) {
+      showAuthOverlay();
       return;
     }
+    window.gradzillaAuth.fetchMe().then(function (user) {
+      if (user) {
+        hideGate();
+      } else {
+        window.gradzillaAuth.clearToken();
+        showAuthOverlay();
+      }
+    }).catch(function () {
+      window.gradzillaAuth.clearToken();
+      showAuthOverlay();
+    });
+  }
 
-    fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    })
-      .then(function (res) {
-        var contentType = res.headers.get('Content-Type') || '';
-        var isJson = contentType.indexOf('application/json') !== -1;
-        if (res.ok) {
-          if (isJson) {
-            return res.json().then(function (data) {
-              if (data && data.ok) {
-                try {
-                  if (typeof localStorage !== 'undefined') {
-                    localStorage.setItem('gradzilla_user_phone', payload.phone);
-                    if (data.userId) localStorage.setItem(USER_ID_KEY, data.userId);
-                    var invites = (data.invites != null) ? data.invites : parseInviteCode(inviteCodeFromStorage);
-                    localStorage.setItem(USER_INVITES_KEY, JSON.stringify(invites));
-                  }
-                } catch (e) {}
-                recordPageUnlock(data.userId || null, payload.phone);
-                hideGate();
-                if (payload.allowNotifications && data.userId && ('Notification' in window) && ('serviceWorker' in navigator) && ('PushManager' in window)) {
-                  subscribeAndSendWelcome(API_BASE, data.userId, payload.email);
-                }
-              } else {
-                errorEl.textContent = (data && data.error) || 'Something went wrong. Try again.';
-              }
-            }).catch(function () {
-              try {
-                if (typeof localStorage !== 'undefined') localStorage.setItem('gradzilla_user_phone', payload.phone);
-              } catch (e) {}
-              hideGate();
-            });
-          } else {
-            try {
-              if (typeof localStorage !== 'undefined') localStorage.setItem('gradzilla_user_phone', payload.phone);
-            } catch (e) {}
+  function showAuthOverlay() {
+    var overlay = document.createElement('div');
+    overlay.id = 'gradzilla-gate-overlay';
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('role', 'dialog');
+    overlay.className = 'gradzilla-auth-overlay';
+    overlay.innerHTML =
+      '<div id="gradzilla-gate-box" class="gradzilla-auth-box">' +
+        '<h2 id="gradzilla-gate-title" class="gradzilla-auth-title">Welcome to Ananda\'s Gradzilla Palooza</h2>' +
+        '<p class="gradzilla-auth-subtitle">Log in or create an account to continue.</p>' +
+        '<div id="gradzilla-auth-login" class="gradzilla-auth-panel">' +
+          '<form id="gradzilla-login-form" class="gradzilla-auth-form">' +
+            '<label for="gradzilla-login-email">Email</label>' +
+            '<input type="email" id="gradzilla-login-email" required autocomplete="email" />' +
+            '<label for="gradzilla-login-password">Password</label>' +
+            '<input type="password" id="gradzilla-login-password" required autocomplete="current-password" />' +
+            '<button type="submit">Log in</button>' +
+            '<p id="gradzilla-login-error" class="gradzilla-auth-error" role="alert"></p>' +
+            '<p class="gradzilla-auth-switch">Don\'t have an account? <button type="button" id="gradzilla-show-signup">Create account</button></p>' +
+          '</form>' +
+        '</div>' +
+        '<div id="gradzilla-auth-signup" class="gradzilla-auth-panel" hidden>' +
+          '<form id="gradzilla-signup-form" class="gradzilla-auth-form">' +
+            '<label for="gradzilla-signup-first">First name</label>' +
+            '<input type="text" id="gradzilla-signup-first" required autocomplete="given-name" />' +
+            '<label for="gradzilla-signup-last">Last name</label>' +
+            '<input type="text" id="gradzilla-signup-last" required autocomplete="family-name" />' +
+            '<label for="gradzilla-signup-email">Email</label>' +
+            '<input type="email" id="gradzilla-signup-email" required autocomplete="email" />' +
+            '<label for="gradzilla-signup-phone">Phone</label>' +
+            '<input type="tel" id="gradzilla-signup-phone" required autocomplete="tel" />' +
+            '<label for="gradzilla-signup-password">Password (min 6 characters)</label>' +
+            '<input type="password" id="gradzilla-signup-password" required minlength="6" autocomplete="new-password" />' +
+            '<button type="submit">Create account</button>' +
+            '<p id="gradzilla-signup-error" class="gradzilla-auth-error" role="alert"></p>' +
+            '<p class="gradzilla-auth-switch">Already have an account? <button type="button" id="gradzilla-show-login">Log in</button></p>' +
+          '</form>' +
+        '</div>' +
+        '<div id="gradzilla-auth-set-password" class="gradzilla-auth-panel" hidden>' +
+          '<form id="gradzilla-set-password-form" class="gradzilla-auth-form">' +
+            '<p class="gradzilla-auth-message">Set a password for your account.</p>' +
+            '<label for="gradzilla-set-email">Email</label>' +
+            '<input type="email" id="gradzilla-set-email" readonly />' +
+            '<label for="gradzilla-set-new-password">New password (min 6 characters)</label>' +
+            '<input type="password" id="gradzilla-set-new-password" required minlength="6" autocomplete="new-password" />' +
+            '<label for="gradzilla-set-confirm">Confirm password</label>' +
+            '<input type="password" id="gradzilla-set-confirm" required autocomplete="new-password" />' +
+            '<button type="submit">Set password</button>' +
+            '<p id="gradzilla-set-password-error" class="gradzilla-auth-error" role="alert"></p>' +
+          '</form>' +
+        '</div>' +
+      '</div>';
+
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/gate.css';
+    document.head.appendChild(link);
+    document.body.appendChild(overlay);
+    document.body.style.overflow = 'hidden';
+
+    document.getElementById('gradzilla-show-signup').addEventListener('click', function () { setView('signup'); });
+    document.getElementById('gradzilla-show-login').addEventListener('click', function () { setView('login'); });
+
+    document.getElementById('gradzilla-login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var errEl = document.getElementById('gradzilla-login-error');
+      errEl.textContent = '';
+      var email = (document.getElementById('gradzilla-login-email').value || '').trim();
+      var password = document.getElementById('gradzilla-login-password').value;
+      var btn = this.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      fetch(getApiBase() + '/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, password: password }),
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data.ok && data.token) {
+            window.gradzillaAuth.setToken(data.token);
+            window.gradzillaAuth.setUser(data.user);
             hideGate();
+            return;
           }
-          return;
-        }
-        if (isJson) {
-          return res.json().then(function (data) {
-            errorEl.textContent = (data && data.error) || 'Something went wrong. Try again.';
-          }).catch(function () {
-            errorEl.textContent = 'Something went wrong. Try again.';
-          });
-        }
-        errorEl.textContent = 'Something went wrong. Try again.';
+          if (data.needsPassword && data.email) {
+            document.getElementById('gradzilla-set-email').value = data.email;
+            setView('set-password');
+            return;
+          }
+          errEl.textContent = (data && data.error) || 'Invalid email or password.';
+        })
+        .catch(function () { errEl.textContent = 'Network error. Try again.'; })
+        .finally(function () { btn.disabled = false; });
+    });
+
+    document.getElementById('gradzilla-signup-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var errEl = document.getElementById('gradzilla-signup-error');
+      errEl.textContent = '';
+      var inviteCode = '';
+      try { inviteCode = sessionStorage.getItem(INVITE_CODES_KEY) || ''; } catch (x) {}
+      var payload = {
+        firstName: (document.getElementById('gradzilla-signup-first').value || '').trim(),
+        lastName: (document.getElementById('gradzilla-signup-last').value || '').trim(),
+        email: (document.getElementById('gradzilla-signup-email').value || '').trim().toLowerCase(),
+        phone: (document.getElementById('gradzilla-signup-phone').value || '').trim(),
+        password: document.getElementById('gradzilla-signup-password').value,
+        inviteCode: inviteCode,
+      };
+      if (!payload.firstName || !payload.lastName || !payload.email || !payload.phone || payload.password.length < 6) {
+        errEl.textContent = 'Fill all fields. Password at least 6 characters.';
+        return;
+      }
+      var btn = this.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      fetch(getApiBase() + '/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       })
-      .catch(function () {
-        errorEl.textContent = 'Network error. Check your connection and try again.';
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data.ok && data.token) {
+            window.gradzillaAuth.setToken(data.token);
+            window.gradzillaAuth.setUser(data.user);
+            try {
+              if (payload.phone) localStorage.setItem('gradzilla_user_phone', payload.phone);
+              if (data.user && data.user._id) localStorage.setItem(USER_ID_KEY, data.user._id);
+            } catch (x) {}
+            hideGate();
+            return;
+          }
+          errEl.textContent = (data && data.error) || 'Could not create account.';
+        })
+        .catch(function () { errEl.textContent = 'Network error. Try again.'; })
+        .finally(function () { btn.disabled = false; });
+    });
+
+    document.getElementById('gradzilla-set-password-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var errEl = document.getElementById('gradzilla-set-password-error');
+      errEl.textContent = '';
+      var email = (document.getElementById('gradzilla-set-email').value || '').trim();
+      var newPass = document.getElementById('gradzilla-set-new-password').value;
+      var confirm = document.getElementById('gradzilla-set-confirm').value;
+      if (newPass.length < 6) {
+        errEl.textContent = 'Password must be at least 6 characters.';
+        return;
+      }
+      if (newPass !== confirm) {
+        errEl.textContent = 'Passwords do not match.';
+        return;
+      }
+      var btn = this.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      fetch(getApiBase() + '/api/set-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, newPassword: newPass }),
       })
-      .finally(function () {
-        btn.disabled = false;
-      });
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data.ok && data.token) {
+            window.gradzillaAuth.setToken(data.token);
+            window.gradzillaAuth.setUser(data.user);
+            hideGate();
+            return;
+          }
+          errEl.textContent = (data && data.error) || 'Could not set password.';
+        })
+        .catch(function () { errEl.textContent = 'Network error. Try again.'; })
+        .finally(function () { btn.disabled = false; });
+    });
+  }
+
+  runWhenReady(function () {
+    if (!window.gradzillaAuth) {
+      var s = document.createElement('script');
+      s.src = '/auth.js';
+      s.onload = init;
+      document.head.appendChild(s);
+    } else {
+      init();
+    }
   });
 })();

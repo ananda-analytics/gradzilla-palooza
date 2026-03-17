@@ -3,6 +3,8 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const Contact = require('./models/Contact');
 const PagePassword = require('./models/PagePassword');
 const PageUnlock = require('./models/PageUnlock');
@@ -13,6 +15,9 @@ const JaGradPartyRsvp = require('./models/JaGradPartyRsvp');
 const NoPasswordClick = require('./models/NoPasswordClick');
 const PlanAccordion = require('./models/PlanAccordion');
 const PlanTodo = require('./models/PlanTodo');
+const InvitationRequest = require('./models/InvitationRequest');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'gradzilla-secret-change-in-production';
 
 // Default accordions per plan (sectionId -> label) for seeding
 const DEFAULT_ACCORDIONS = {
@@ -58,6 +63,38 @@ app.use('/api', function (req, res, next) {
 });
 app.use(express.static(path.join(__dirname, '..')));
 
+function userToJson(user) {
+  if (!user) return null;
+  const u = user.toObject ? user.toObject() : { ...user };
+  delete u.password;
+  if (u._id) u._id = u._id.toString();
+  return u;
+}
+
+function authMiddleware(req, res, next) {
+  const authHeader = req.headers.authorization;
+  const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  if (!token) return res.status(401).json({ ok: false, error: 'Not authenticated' });
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    Contact.findById(decoded.userId).then((user) => {
+      if (!user) return res.status(401).json({ ok: false, error: 'User not found' });
+      req.user = user;
+      next();
+    }).catch((err) => {
+      console.error('Auth middleware error:', err);
+      res.status(500).json({ ok: false, error: 'Authentication failed' });
+    });
+  } catch (err) {
+    return res.status(401).json({ ok: false, error: 'Invalid or expired token' });
+  }
+}
+
+function adminMiddleware(req, res, next) {
+  if (!req.user || !req.user.isAdmin) return res.status(403).json({ ok: false, error: 'Admin access required' });
+  next();
+}
+
 function parseInviteCode(codeString) {
   if (!codeString || typeof codeString !== 'string') {
     return {
@@ -79,6 +116,111 @@ function parseInviteCode(codeString) {
     invitedToInauguration: codes.includes('xae'),
   };
 }
+
+const EVENT_KEYS = ['invitedToBirthday', 'invitedToBoston', 'invitedToNY', 'invitedToJamaica', 'invitedToZanzibar', 'invitedToInauguration'];
+
+app.post('/api/login', async (req, res) => {
+  try {
+    const { email, password } = req.body || {};
+    const emailStr = email != null ? String(email).trim().toLowerCase() : '';
+    if (!emailStr || password === undefined) return res.status(400).json({ ok: false, error: 'Email and password are required.' });
+    const contact = await Contact.findOne({ email: emailStr }).select('+password');
+    if (!contact) return res.status(401).json({ ok: false, error: 'Invalid email or password.' });
+    if (!contact.password) return res.status(200).json({ ok: false, needsPassword: true, email: contact.email });
+    const match = await bcrypt.compare(String(password), contact.password);
+    if (!match) return res.status(401).json({ ok: false, error: 'Invalid email or password.' });
+    const token = jwt.sign({ userId: contact._id.toString() }, JWT_SECRET, { expiresIn: '7d' });
+    res.json({ ok: true, token, user: userToJson(contact) });
+  } catch (err) {
+    console.error('Login error:', err);
+    res.status(500).json({ ok: false, error: 'Login failed.' });
+  }
+});
+
+app.post('/api/signup', async (req, res) => {
+  try {
+    const { firstName, lastName, phone, email, password, inviteCode } = req.body || {};
+    if (!firstName || !lastName || !phone || !email) return res.status(400).json({ ok: false, error: 'First name, last name, phone, and email are required.' });
+    if (!password || String(password).length < 6) return res.status(400).json({ ok: false, error: 'Password must be at least 6 characters.' });
+    const emailStr = String(email).trim().toLowerCase();
+    const existing = await Contact.findOne({ $or: [{ email: emailStr }, { phone: String(phone).trim() }] });
+    if (existing) return res.status(409).json({ ok: false, error: 'An account with this email or phone already exists. Log in instead.' });
+    const inviteCodeStr = inviteCode ? String(inviteCode).trim() : '';
+    const invites = parseInviteCode(inviteCodeStr);
+    const hashed = await bcrypt.hash(String(password), 10);
+    const contact = new Contact({
+      firstName: String(firstName).trim(),
+      lastName: String(lastName).trim(),
+      phone: String(phone).trim(),
+      email: emailStr,
+      password: hashed,
+      inviteCode: inviteCodeStr || undefined,
+      ...invites,
+    });
+    await contact.save();
+    const token = jwt.sign({ userId: contact._id.toString() }, JWT_SECRET, { expiresIn: '7d' });
+    res.status(201).json({ ok: true, token, user: userToJson(contact) });
+  } catch (err) {
+    console.error('Signup error:', err);
+    res.status(500).json({ ok: false, error: 'Could not create account.' });
+  }
+});
+
+app.post('/api/set-password', async (req, res) => {
+  try {
+    const { email, newPassword } = req.body || {};
+    const emailStr = email != null ? String(email).trim().toLowerCase() : '';
+    if (!emailStr || !newPassword || String(newPassword).length < 6) return res.status(400).json({ ok: false, error: 'Email and a password of at least 6 characters are required.' });
+    const contact = await Contact.findOne({ email: emailStr }).select('+password');
+    if (!contact) return res.status(401).json({ ok: false, error: 'No account found with this email.' });
+    if (contact.password) return res.status(400).json({ ok: false, error: 'Password already set. Use Log in instead.' });
+    const hashed = await bcrypt.hash(String(newPassword), 10);
+    contact.password = hashed;
+    await contact.save();
+    const token = jwt.sign({ userId: contact._id.toString() }, JWT_SECRET, { expiresIn: '7d' });
+    res.json({ ok: true, token, user: userToJson(contact) });
+  } catch (err) {
+    console.error('Set-password error:', err);
+    res.status(500).json({ ok: false, error: 'Could not set password.' });
+  }
+});
+
+app.get('/api/me', authMiddleware, (req, res) => {
+  res.json({ ok: true, user: userToJson(req.user) });
+});
+
+app.patch('/api/me', authMiddleware, async (req, res) => {
+  try {
+    const { funName, profilePictureUrl, firstName, lastName } = req.body || {};
+    const updates = {};
+    if (funName !== undefined) updates.funName = String(funName).trim() || null;
+    if (profilePictureUrl !== undefined) updates.profilePictureUrl = String(profilePictureUrl).trim() || null;
+    if (firstName !== undefined) updates.firstName = String(firstName).trim();
+    if (lastName !== undefined) updates.lastName = String(lastName).trim();
+    const user = await Contact.findByIdAndUpdate(req.user._id, { $set: updates }, { new: true }).lean();
+    res.json({ ok: true, user: userToJson(user) });
+  } catch (err) {
+    console.error('Update me error:', err);
+    res.status(500).json({ ok: false, error: 'Could not update profile.' });
+  }
+});
+
+app.post('/api/request-invitation', authMiddleware, async (req, res) => {
+  try {
+    const { eventKey } = req.body || {};
+    const key = String(eventKey || '').trim();
+    if (!EVENT_KEYS.includes(key)) return res.status(400).json({ ok: false, error: 'Invalid event.' });
+    await InvitationRequest.findOneAndUpdate(
+      { userId: req.user._id, eventKey: key },
+      { $set: { userId: req.user._id, eventKey: key } },
+      { upsert: true }
+    );
+    res.json({ ok: true, message: 'Invitation request recorded.' });
+  } catch (err) {
+    console.error('Request invitation error:', err);
+    res.status(500).json({ ok: false, error: 'Could not submit request.' });
+  }
+});
 
 app.post('/api/register', async (req, res) => {
   try {
@@ -584,7 +726,7 @@ app.post('/api/record-no-password', async (req, res) => {
   }
 });
 
-app.get('/api/contacts', async (req, res) => {
+app.get('/api/contacts', authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const page = Math.max(0, parseInt(req.query.page, 10) || 0);
     const limit = Math.min(1000, Math.max(1, parseInt(req.query.limit, 10) || 100));
@@ -600,7 +742,7 @@ app.get('/api/contacts', async (req, res) => {
   }
 });
 
-app.get('/api/contacts/:id', async (req, res) => {
+app.get('/api/contacts/:id', authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const id = req.params.id;
     if (!id || !mongoose.Types.ObjectId.isValid(id)) {
@@ -631,7 +773,7 @@ app.get('/api/contacts/:id', async (req, res) => {
   }
 });
 
-app.patch('/api/contacts/:id', async (req, res) => {
+app.patch('/api/contacts/:id', authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const id = req.params.id;
     if (!id || !mongoose.Types.ObjectId.isValid(id)) {

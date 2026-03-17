@@ -213,3 +213,110 @@
 #gradzilla-welcome-continue:hover {
   background: #b91218;
 }
+
+/* Auth gate: login / signup / set-password */
+.gradzilla-auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+.gradzilla-auth-box {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 1rem;
+  padding: 2rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+}
+.gradzilla-auth-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 0.35rem;
+  color: #111827;
+}
+.gradzilla-auth-subtitle {
+  font-size: 0.9375rem;
+  color: #6b7280;
+  margin: 0 0 1.5rem;
+}
+.gradzilla-auth-panel[hidden] {
+  display: none !important;
+}
+.gradzilla-auth-form label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 0.35rem;
+}
+.gradzilla-auth-form input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font-size: 1rem;
+  font-family: inherit;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  box-sizing: border-box;
+  background: #fff;
+}
+.gradzilla-auth-form input:focus {
+  outline: none;
+  border-color: #DC161D;
+  box-shadow: 0 0 0 2px rgba(220, 22, 29, 0.2);
+}
+.gradzilla-auth-form input[readonly] {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+.gradzilla-auth-form button[type="submit"] {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: #DC161D;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 0.25rem;
+}
+.gradzilla-auth-form button[type="submit"]:hover {
+  background: #b91218;
+}
+.gradzilla-auth-form button[type="submit"]:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.gradzilla-auth-error {
+  font-size: 0.875rem;
+  color: #DC161D;
+  margin-top: 0.5rem;
+  min-height: 1.25em;
+}
+.gradzilla-auth-switch {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 1rem 0 0;
+}
+.gradzilla-auth-switch button {
+  background: none;
+  border: none;
+  color: #DC161D;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0;
+  text-decoration: underline;
+}
+.gradzilla-auth-message {
+  font-size: 0.9375rem;
+  color: #374151;
+  margin-bottom: 1rem;
+}

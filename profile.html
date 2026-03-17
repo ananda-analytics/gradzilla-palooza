@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>.gradzilla-content-hidden main,.gradzilla-content-hidden .site-header,.gradzilla-content-hidden .site-footer{visibility:hidden!important}</style>
+  <link rel="icon" href="/profile-pic.jpeg" type="image/jpeg" />
+  <title>Profile — Ananda's Festivities</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="gradzilla-content-hidden gradzilla-sans-page profile-page">
+  <script>window.GRADZILLA_API_URL = '{{GRADZILLA_API_URL}}';</script>
+  <script src="/auth.js"></script>
+  <script src="/gate.js"></script>
+  <script src="/music.js"></script>
+  <script src="/mobile-nav.js"></script>
+  <header class="site-header">
+    <a href="index.html" class="logo">Gradzilla Palooza</a>
+    <nav class="nav">
+      <div class="nav-dropdown">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Trips</button>
+        <div class="dropdown-menu">
+          <a href="gradweek-boston.html">Gradweek in Boston</a>
+          <a href="grad-trip-zanzibar.html">Grad Trip to Zanzibar</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Parties</button>
+        <div class="dropdown-menu">
+          <a href="birthday-party.html">24th Birthday Party</a>
+          <a href="ny-grad-party.html">Grad Party in NY</a>
+          <a href="ja-grad-party.html">Grad Party in Jamaica</a>
+          <a href="inauguration.html">Inauguration in NYC</a>
+        </div>
+      </div>
+      <a href="profile.html" class="nav-link">Profile</a>
+      <a href="people.html" class="nav-link">People</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <p class="breadcrumb"><a href="index.html">Home</a> / Profile</p>
+      <h1>Profile</h1>
+      <p>Your info and event invitations.</p>
+    </section>
+    <section class="page-content profile-content">
+      <div id="profile-loading" class="profile-loading">Loading…</div>
+      <div id="profile-form-wrap" class="profile-form-wrap" hidden>
+        <div class="profile-photo-section">
+          <div id="profile-photo-preview" class="profile-photo-preview"></div>
+          <label for="profile-photo-url" class="profile-label">Profile picture URL</label>
+          <input type="url" id="profile-photo-url" class="profile-input" placeholder="https://..." />
+        </div>
+        <div class="profile-field">
+          <label for="profile-first" class="profile-label">Legal first name</label>
+          <input type="text" id="profile-first" class="profile-input" />
+        </div>
+        <div class="profile-field">
+          <label for="profile-last" class="profile-label">Legal last name</label>
+          <input type="text" id="profile-last" class="profile-input" />
+        </div>
+        <div class="profile-field">
+          <label for="profile-fun" class="profile-label">Fun name (how you want to be shown)</label>
+          <input type="text" id="profile-fun" class="profile-input" placeholder="e.g. Party Panda" />
+        </div>
+        <div class="profile-events-section">
+          <h2 class="profile-events-title">Events</h2>
+          <p class="profile-events-intro">You can RSVP for events you’re invited to, or request an invitation for others.</p>
+          <div id="profile-events-list" class="profile-events-list"></div>
+        </div>
+        <div class="profile-actions">
+          <button type="button" id="profile-save" class="profile-btn profile-btn-primary">Save profile</button>
+          <button type="button" id="profile-logout" class="profile-btn profile-btn-secondary">Log out</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-copy">© 2026 DeepYaad, Inc. All rights reserved. Made by Ananda Francis.</p>
+  </footer>
+  <script src="/profile.js"></script>
+</body>
+</html>

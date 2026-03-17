@@ -16,6 +16,7 @@ const PAGE_PASSWORDS = [
   { pageId: 'inauguration.html', pageName: 'Inauguration in NYC', password: 'We Did It Joe' },
   { pageId: 'grad-trip.html', pageName: 'Grad Trip', password: 'We Going to Africa' },
   { pageId: 'logistics.html', pageName: 'Logistics', password: 'L0gHub#2026' },
+  { pageId: 'people.html', pageName: 'People', password: 'MYOB' },
 ];
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/gradzilla-palooza';
