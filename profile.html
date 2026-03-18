@@ -94,7 +94,11 @@
             <input type="password" id="profile-new-password" class="profile-input" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" />
             <label for="profile-confirm-password" class="profile-label">Confirm new password</label>
             <input type="password" id="profile-confirm-password" class="profile-input" autocomplete="new-password" placeholder="Same as above" />
+            <label class="profile-show-password">
+              <input type="checkbox" id="profile-show-passwords" aria-label="Show passwords" /> Show passwords
+            </label>
             <p id="profile-password-error" class="profile-password-error" role="alert"></p>
+            <p id="profile-password-success" class="profile-password-success" role="status" aria-live="polite" hidden>Password updated. Use your new password to log in next time.</p>
             <button type="button" id="profile-change-password" class="profile-btn profile-btn-secondary">Update password</button>
           </div>
         </div>

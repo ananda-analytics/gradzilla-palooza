@@ -65,6 +65,8 @@
       search: document.getElementById('people-search'),
       eventSelect: document.getElementById('people-filter-event'),
       filterPanel: document.getElementById('people-filter-panel'),
+      forgotLoginSection: document.getElementById('people-forgot-login-section'),
+      forgotLoginList: document.getElementById('people-forgot-login-list'),
       modal: document.getElementById('people-modal'),
       modalContent: document.getElementById('people-modal-content'),
       modalClose: document.querySelector('.people-modal-close'),
@@ -311,6 +313,52 @@
     });
   }
 
+  function fetchForgotLoginRequests() {
+    return fetch(apiBase + '/api/admin/forgot-login-requests', { headers: getAuthHeaders() })
+      .then(function (r) {
+        if (r.status === 401) {
+          if (window.gradzillaAuth) window.gradzillaAuth.clearToken();
+          window.location.href = '/';
+          return Promise.reject(new Error('UNAUTHENTICATED'));
+        }
+        if (r.status === 403) return Promise.reject(new Error('ADMIN_REQUIRED'));
+        if (!r.ok) return [];
+        return r.json();
+      })
+      .then(function (d) {
+        if (d && d.ok && Array.isArray(d.requests)) return d.requests;
+        return [];
+      })
+      .catch(function (err) {
+        if (err && (err.message === 'UNAUTHENTICATED' || err.message === 'ADMIN_REQUIRED')) throw err;
+        return [];
+      });
+  }
+
+  function renderForgotLoginRequests(requests) {
+    var els = getEls();
+    if (!els.forgotLoginList) return;
+    if (!Array.isArray(requests) || requests.length === 0) {
+      els.forgotLoginList.innerHTML = '<p class="people-forgot-login-empty">No forgot-login requests yet.</p>';
+      return;
+    }
+    var html = '<table class="people-forgot-login-table"><thead><tr><th>Name</th><th>Phone</th><th>Requested</th></tr></thead><tbody>';
+    requests.forEach(function (r) {
+      var name = escapeHtml((r.name || '').trim() || '—');
+      var phone = escapeHtml((r.phone || '').trim() || '—');
+      var date = '—';
+      if (r.requestedAt) {
+        try {
+          var d = new Date(r.requestedAt);
+          date = isNaN(d.getTime()) ? '—' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        } catch (e) {}
+      }
+      html += '<tr><td>' + name + '</td><td>' + phone + '</td><td>' + date + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    els.forgotLoginList.innerHTML = html;
+  }
+
   function buildFilterUI() {
     var els = getEls();
     if (!els.eventSelect || !els.filterPanel) return;
@@ -493,10 +541,11 @@
     ensurePageVisible();
     if (!els.grid || !els.info) return;
     els.info.textContent = 'Loading…';
-    Promise.all([fetchAllContacts(), fetchRsvpDetails()])
+    Promise.all([fetchAllContacts(), fetchRsvpDetails(), fetchForgotLoginRequests()])
       .then(function (results) {
         var contacts = results[0];
         var details = results[1];
+        var forgotLoginRequests = results[2];
         buildRsvpIndexes(details);
         allContacts = contacts.slice().sort(function (a, b) {
           var fa = (a.firstName || '').trim().toLowerCase();
@@ -510,6 +559,7 @@
         if (els.search) searchQuery = els.search.value || '';
         buildFilterUI();
         renderGrid();
+        renderForgotLoginRequests(forgotLoginRequests);
       })
       .catch(function (err) {
         ensurePageVisible();

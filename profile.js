@@ -287,12 +287,14 @@
 
   function changePassword() {
     var errEl = document.getElementById('profile-password-error');
+    var successEl = document.getElementById('profile-password-success');
     var currentEl = document.getElementById('profile-current-password');
     var newEl = document.getElementById('profile-new-password');
     var confirmEl = document.getElementById('profile-confirm-password');
     var btn = document.getElementById('profile-change-password');
     if (!errEl || !currentEl || !newEl || !confirmEl) return;
     errEl.textContent = '';
+    if (successEl) successEl.hidden = true;
     var current = (currentEl.value || '').trim();
     var newPw = (newEl.value || '').trim();
     var confirm = (confirmEl.value || '').trim();
@@ -317,17 +319,22 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data && data.ok) {
-          errEl.textContent = 'Password updated. Use your new password to log in next time.';
-          errEl.style.color = '';
+          errEl.textContent = '';
+          if (successEl) {
+            successEl.textContent = data.message || 'Password updated. Use your new password to log in next time.';
+            successEl.hidden = false;
+          }
           if (currentEl) currentEl.value = '';
           if (newEl) newEl.value = '';
           if (confirmEl) confirmEl.value = '';
         } else {
           errEl.textContent = (data && data.error) || 'Could not update password.';
+          if (successEl) successEl.hidden = true;
         }
       })
       .catch(function () {
         errEl.textContent = 'Network error. Try again.';
+        if (successEl) successEl.hidden = true;
       })
       .finally(function () {
         if (btn) btn.disabled = false;
@@ -384,6 +391,16 @@
     document.body.addEventListener('change', function (e) {
       if (e.target && e.target.id === 'profile-photo-file' && e.target.files && e.target.files[0]) {
         uploadProfilePhoto(e.target.files[0]);
+      }
+      if (e.target && e.target.id === 'profile-show-passwords') {
+        var show = !!e.target.checked;
+        var currentEl = document.getElementById('profile-current-password');
+        var newEl = document.getElementById('profile-new-password');
+        var confirmEl = document.getElementById('profile-confirm-password');
+        var type = show ? 'text' : 'password';
+        if (currentEl) currentEl.type = type;
+        if (newEl) newEl.type = type;
+        if (confirmEl) confirmEl.type = type;
       }
     });
     document.body.addEventListener('click', function (e) {

@@ -1997,6 +1997,49 @@ button {
   font-size: 0.9375rem;
   color: var(--text-muted);
 }
+.people-forgot-login-section {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e5e7eb;
+}
+.people-forgot-login-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0 0 0.35rem;
+  color: var(--text, #111827);
+}
+.people-forgot-login-intro {
+  font-size: 0.875rem;
+  color: var(--text-muted, #6b7280);
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+.people-forgot-login-empty {
+  font-size: 0.9375rem;
+  color: var(--text-muted, #6b7280);
+  margin: 0;
+  font-style: italic;
+}
+.people-forgot-login-table {
+  width: 100%;
+  max-width: 560px;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.people-forgot-login-table th,
+.people-forgot-login-table td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+.people-forgot-login-table th {
+  font-weight: 600;
+  color: var(--text, #111827);
+  background: #f9fafb;
+}
+.people-forgot-login-table td {
+  color: var(--text, #374151);
+}
 .people-modal-overlay {
   position: fixed;
   inset: 0;
@@ -2405,6 +2448,40 @@ button {
   color: #dc2626;
   margin: 0.5rem 0 0;
   min-height: 1.25em;
+}
+.profile-password-success {
+  font-size: 0.9375rem;
+  color: #059669;
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  background: #d1fae5;
+  border-radius: 8px;
+  border: 1px solid #a7f3d0;
+  line-height: 1.5;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.profile-password-success::before {
+  content: "✓";
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #059669;
+  flex-shrink: 0;
+}
+.profile-show-password {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0.75rem 0 0;
+  cursor: pointer;
+}
+.profile-show-password input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent, #DC161D);
 }
 .profile-actions {
   display: flex;

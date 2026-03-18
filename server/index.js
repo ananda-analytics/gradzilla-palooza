@@ -18,6 +18,7 @@ const NoPasswordClick = require('./models/NoPasswordClick');
 const PlanAccordion = require('./models/PlanAccordion');
 const PlanTodo = require('./models/PlanTodo');
 const InvitationRequest = require('./models/InvitationRequest');
+const ForgotLoginRequest = require('./models/ForgotLoginRequest');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'gradzilla-secret-change-in-production';
 
@@ -874,6 +875,26 @@ app.post('/api/record-no-password', async (req, res) => {
   }
 });
 
+app.post('/api/record-forgot-login', async (req, res) => {
+  try {
+    const { name, phone } = req.body || {};
+    const nameStr = (name != null && String(name).trim()) ? String(name).trim() : '';
+    const phoneStr = (phone != null && String(phone).trim()) ? String(phone).replace(/\D/g, '').trim() : '';
+    if (!nameStr || phoneStr.length < 10) {
+      return res.status(400).json({ ok: false, error: 'Name and a valid phone number (at least 10 digits) are required.' });
+    }
+    await ForgotLoginRequest.create({
+      name: nameStr,
+      phone: phoneStr,
+      requestedAt: new Date(),
+    });
+    return res.status(201).json({ ok: true, message: 'Thank you. Ananda will contact you to troubleshoot.' });
+  } catch (err) {
+    console.error('Record forgot-login error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not submit. Try again.' });
+  }
+});
+
 app.get('/api/contacts', authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const page = Math.max(0, parseInt(req.query.page, 10) || 0);
@@ -957,6 +978,25 @@ app.get('/api/admin/rsvp-details', authMiddleware, adminMiddleware, async (req, 
   } catch (err) {
     console.error('RSVP details error:', err);
     return res.status(500).json({ ok: false, error: 'Could not load RSVP details' });
+  }
+});
+
+app.get('/api/admin/forgot-login-requests', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const list = await ForgotLoginRequest.find({})
+      .sort({ requestedAt: -1 })
+      .lean();
+    return res.json({
+      ok: true,
+      requests: (list || []).map((r) => ({
+        name: r.name || '',
+        phone: r.phone || '',
+        requestedAt: r.requestedAt ? r.requestedAt.toISOString() : null,
+      })),
+    });
+  } catch (err) {
+    console.error('Forgot-login-requests error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not load forgot-login requests' });
   }
 });
 

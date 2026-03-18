@@ -382,3 +382,36 @@
 .gradzilla-auth-btn:hover {
   background: #b91218;
 }
+.gradzilla-auth-forgot-wrap {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+}
+.gradzilla-auth-forgot-link {
+  background: none;
+  border: none;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+.gradzilla-auth-forgot-link:hover {
+  color: #DC161D;
+}
+.gradzilla-auth-success {
+  font-size: 0.9375rem;
+  color: #047857;
+  margin-top: 0.75rem;
+  line-height: 1.5;
+}
+.gradzilla-auth-forgot-content .gradzilla-auth-form label,
+.gradzilla-auth-forgot-content .gradzilla-auth-form input {
+  margin-bottom: 0.5rem;
+}
+.gradzilla-auth-forgot-content .gradzilla-auth-form input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font-size: 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  box-sizing: border-box;
+}
