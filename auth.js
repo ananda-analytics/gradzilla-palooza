@@ -1,6 +1,8 @@
 (function () {
   var TOKEN_KEY = 'gradzilla_token';
   var USER_KEY = 'gradzilla_user';
+  var USER_ID_KEY = 'gradzilla_user_id';
+  var USER_PHONE_KEY = 'gradzilla_user_phone';
 
   function getApiBase() {
     var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
@@ -24,6 +26,8 @@
       if (typeof localStorage !== 'undefined') {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
+        localStorage.removeItem(USER_ID_KEY);
+        localStorage.removeItem(USER_PHONE_KEY);
       }
     } catch (e) {}
   }
@@ -37,7 +41,13 @@
 
   function setUser(user) {
     try {
-      if (typeof localStorage !== 'undefined' && user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+      if (typeof localStorage !== 'undefined' && user) {
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
+        if (user._id) localStorage.setItem(USER_ID_KEY, user._id);
+        else localStorage.removeItem(USER_ID_KEY);
+        if (user.phone) localStorage.setItem(USER_PHONE_KEY, user.phone);
+        else localStorage.removeItem(USER_PHONE_KEY);
+      }
     } catch (e) {}
   }
 

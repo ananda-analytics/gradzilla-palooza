@@ -86,5 +86,14 @@
   <script src="/profile.js"></script>
   <script src="/people.js"></script>
   <script src="/script.js?v=3"></script>
+  <script>
+    (function () {
+      setTimeout(function () {
+        if (document.body && document.body.classList.contains('gradzilla-content-hidden')) {
+          document.body.classList.remove('gradzilla-content-hidden');
+        }
+      }, 1500);
+    })();
+  </script>
 </body>
 </html>

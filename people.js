@@ -1,4 +1,10 @@
 (function () {
+  function ensurePageVisible() {
+    try {
+      if (document.body && document.body.classList) document.body.classList.remove('gradzilla-content-hidden');
+    } catch (e) {}
+  }
+
   function getApiBase() {
     if (typeof window !== 'undefined' && window.gradzillaAuth) return window.gradzillaAuth.getApiBase();
     var raw = (typeof window !== 'undefined' && window.GRADZILLA_API_URL) ? window.GRADZILLA_API_URL : '';
@@ -96,7 +102,8 @@
             window.location.href = '/';
             return Promise.reject(new Error('UNAUTHENTICATED'));
           }
-          if (r.status === 403) return r.json().then(function (d) { throw new Error('ADMIN_REQUIRED'); });
+          if (r.status === 403) return Promise.reject(new Error('ADMIN_REQUIRED'));
+          if (!r.ok) return Promise.reject(new Error('Failed to load contacts'));
           return r.json();
         })
         .then(function (data) {
@@ -246,6 +253,17 @@
     return true;
   }
 
+  function emptyRsvpDetails() {
+    return {
+      ok: true,
+      birthdayRsvps: [],
+      gradweekRsvps: [],
+      nyGradPartyRsvps: [],
+      jaGradPartyRsvps: [],
+      invitationRequests: []
+    };
+  }
+
   function fetchRsvpDetails() {
     return fetch(apiBase + '/api/admin/rsvp-details', { headers: getAuthHeaders() })
       .then(function (r) {
@@ -254,12 +272,24 @@
           window.location.href = '/';
           return Promise.reject(new Error('UNAUTHENTICATED'));
         }
-        if (r.status === 403) return r.json().then(function () { throw new Error('ADMIN_REQUIRED'); });
+        if (r.status === 403) {
+          throw new Error('ADMIN_REQUIRED');
+        }
+        if (!r.ok) {
+          return emptyRsvpDetails();
+        }
         return r.json();
       })
       .then(function (d) {
         if (d && d.ok) return d;
+        if (d && (d.birthdayRsvps || d.gradweekRsvps || d.nyGradPartyRsvps || d.jaGradPartyRsvps || d.invitationRequests)) {
+          return d;
+        }
         throw new Error((d && d.error) || 'Failed to load RSVP details');
+      })
+      .catch(function (err) {
+        if (err && (err.message === 'UNAUTHENTICATED' || err.message === 'ADMIN_REQUIRED')) throw err;
+        return emptyRsvpDetails();
       });
   }
 
@@ -460,6 +490,7 @@
 
   function loadPage() {
     var els = getEls();
+    ensurePageVisible();
     if (!els.grid || !els.info) return;
     els.info.textContent = 'Loading…';
     Promise.all([fetchAllContacts(), fetchRsvpDetails()])
@@ -481,6 +512,7 @@
         renderGrid();
       })
       .catch(function (err) {
+        ensurePageVisible();
         if (err && err.message === 'UNAUTHENTICATED') return;
         if (err && err.message === 'ADMIN_REQUIRED') {
           els.info.textContent = 'Admin access required. Only admins can view the People page.';
@@ -612,38 +644,77 @@
   }
 
   function maybeLoad() {
-    if (window.location.pathname.indexOf('people') !== -1) loadPage();
+    if (window.location.pathname.indexOf('people') !== -1) {
+      try {
+        loadPage();
+      } catch (e) {
+        ensurePageVisible();
+        var els = getEls();
+        if (els && els.info) els.info.textContent = 'Something went wrong loading this page.';
+        console.error(e);
+      }
+    }
   }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
+      try {
+        maybeLoad();
+        var els = getEls();
+        if (els.search) {
+          els.search.addEventListener('input', onSearchInput);
+          els.search.addEventListener('change', onSearchInput);
+        }
+      } catch (e) {
+        ensurePageVisible();
+        var info = document.getElementById('people-page-info');
+        if (info) info.textContent = 'Something went wrong loading this page.';
+        console.error(e);
+      }
+    });
+  } else {
+    try {
       maybeLoad();
       var els = getEls();
       if (els.search) {
         els.search.addEventListener('input', onSearchInput);
         els.search.addEventListener('change', onSearchInput);
       }
-    });
-  } else {
-    maybeLoad();
-    var els = getEls();
-    if (els.search) {
-      els.search.addEventListener('input', onSearchInput);
-      els.search.addEventListener('change', onSearchInput);
+    } catch (e) {
+      ensurePageVisible();
+      var info = document.getElementById('people-page-info');
+      if (info) info.textContent = 'Something went wrong loading this page.';
+      console.error(e);
     }
   }
 
   window.addEventListener('gradzilla-page-accessible', function () {
-    if (window.location.pathname.indexOf('people') !== -1) loadPage();
+    if (window.location.pathname.indexOf('people') !== -1) {
+      try {
+        loadPage();
+      } catch (e) {
+        ensurePageVisible();
+        var els = getEls();
+        if (els && els.info) els.info.textContent = 'Something went wrong loading this page.';
+        console.error(e);
+      }
+    }
   });
   window.addEventListener('gradzilla-soft-nav-done', function (e) {
     var url = (e && e.detail && e.detail.url) ? e.detail.url : '';
     if (url.indexOf('people') !== -1) {
-      loadPage();
-      var els = getEls();
-      if (els.search) {
-        els.search.addEventListener('input', onSearchInput);
-        els.search.addEventListener('change', onSearchInput);
+      try {
+        loadPage();
+        var els = getEls();
+        if (els.search) {
+          els.search.addEventListener('input', onSearchInput);
+          els.search.addEventListener('change', onSearchInput);
+        }
+      } catch (err) {
+        ensurePageVisible();
+        var info = document.getElementById('people-page-info');
+        if (info) info.textContent = 'Something went wrong loading this page.';
+        console.error(err);
       }
     }
   });
