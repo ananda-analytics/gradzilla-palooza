@@ -134,6 +134,20 @@
     return (raw === '{{GRADZILLA_API_URL}}' || raw === '') ? '' : raw;
   }
 
+  function hasStoredAuthToken() {
+    try {
+      return typeof localStorage !== 'undefined' && !!localStorage.getItem('gradzilla_token');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function markGateComplete() {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, '1');
+    } catch (e) {}
+  }
+
   function showPasswordModal(pageKey) {
     var existing = document.getElementById('gradzilla-password-overlay');
     if (existing) existing.remove();
@@ -295,8 +309,14 @@
 
     try {
       if (!localStorage.getItem(STORAGE_KEY)) {
-        window.location.href = '/';
-        return Promise.resolve(false);
+        // Keep users signed in on the same device across new tabs/windows:
+        // if an auth token exists, rehydrate the gate flag instead of forcing sign-in again.
+        if (hasStoredAuthToken()) {
+          markGateComplete();
+        } else {
+          window.location.href = '/';
+          return Promise.resolve(false);
+        }
       }
     } catch (e) {
       return Promise.resolve(false);
