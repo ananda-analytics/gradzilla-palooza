@@ -1055,6 +1055,138 @@ app.patch('/api/contacts/:id', authMiddleware, adminMiddleware, async (req, res)
   }
 });
 
+app.patch('/api/admin/contacts/:id/rsvps/:eventKey', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const id = req.params.id;
+    const eventKey = String(req.params.eventKey || '').trim();
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ ok: false, error: 'Invalid contact id' });
+    }
+    const allowedEvents = ['birthday', 'boston', 'ny', 'jamaica'];
+    if (!allowedEvents.includes(eventKey)) {
+      return res.status(400).json({ ok: false, error: 'Invalid RSVP event key' });
+    }
+    const contact = await Contact.findById(id).select('_id').lean();
+    if (!contact) {
+      return res.status(404).json({ ok: false, error: 'Contact not found' });
+    }
+
+    const userId = contact._id.toString();
+    const body = req.body || {};
+
+    if (eventKey === 'birthday') {
+      const attendance = String(body.attendance || '').trim().toLowerCase();
+      const plusOnesInterest = String(body.plusOnesInterest || '').trim().toLowerCase();
+      if (!['yes', 'no', 'maybe'].includes(attendance)) {
+        return res.status(400).json({ ok: false, error: 'attendance must be yes, no, or maybe' });
+      }
+      if (!['yes', 'no'].includes(plusOnesInterest)) {
+        return res.status(400).json({ ok: false, error: 'plusOnesInterest must be yes or no' });
+      }
+      const plusOnesCount = plusOnesInterest === 'yes'
+        ? Math.max(0, parseInt(body.plusOnesCount, 10) || 0)
+        : 0;
+      const rsvp = await BirthdayRsvp.findOneAndUpdate(
+        { userId },
+        {
+          $set: {
+            userId,
+            attendance,
+            plusOnesInterest,
+            plusOnesCount,
+            rsvpAt: new Date(),
+          },
+        },
+        { upsert: true, new: true, setDefaultsOnInsert: true }
+      ).lean();
+      return res.json({ ok: true, eventKey, rsvp });
+    }
+
+    if (eventKey === 'boston') {
+      const attendance = String(body.attendance || '').trim().toLowerCase();
+      if (!['yes', 'no', 'maybe'].includes(attendance)) {
+        return res.status(400).json({ ok: false, error: 'attendance must be yes, no, or maybe' });
+      }
+      const datesInterested = Array.isArray(body.datesInterested)
+        ? body.datesInterested.map((d) => String(d).trim()).filter(Boolean)
+        : [];
+      const rsvp = await GradweekRsvp.findOneAndUpdate(
+        { userId },
+        {
+          $set: {
+            userId,
+            attendance,
+            datesInterested,
+            rsvpAt: new Date(),
+          },
+        },
+        { upsert: true, new: true, setDefaultsOnInsert: true }
+      ).lean();
+      return res.json({ ok: true, eventKey, rsvp });
+    }
+
+    if (eventKey === 'ny') {
+      const rsvpResponse = String(body.rsvpResponse || '').trim().toLowerCase();
+      const familySelection = String(body.familySelection || '').trim();
+      const team = String(body.team || '').trim();
+      if (!['yes', 'no', 'maybe'].includes(rsvpResponse)) {
+        return res.status(400).json({ ok: false, error: 'rsvpResponse must be yes, no, or maybe' });
+      }
+      if (!['Francis', 'Smith-Rickards', 'Parker', 'Friend'].includes(familySelection)) {
+        return res.status(400).json({ ok: false, error: 'familySelection must be Francis, Smith-Rickards, Parker, or Friend' });
+      }
+      if (!['Francis', 'Smith-Rickard', 'Parker'].includes(team)) {
+        return res.status(400).json({ ok: false, error: 'team must be Francis, Smith-Rickard, or Parker' });
+      }
+      const rsvp = await NyGradPartyRsvp.findOneAndUpdate(
+        { userId },
+        {
+          $set: {
+            userId,
+            firstName: body.firstName != null ? String(body.firstName).trim() : '',
+            lastName: body.lastName != null ? String(body.lastName).trim() : '',
+            rsvpResponse,
+            bringingChild: Boolean(body.bringingChild),
+            bringingPet: Boolean(body.bringingPet),
+            bringingPlusOne: Boolean(body.bringingPlusOne),
+            who: body.who != null ? String(body.who).trim() : '',
+            familySelection,
+            team,
+            rsvpAt: new Date(),
+          },
+        },
+        { upsert: true, new: true, setDefaultsOnInsert: true }
+      ).lean();
+      return res.json({ ok: true, eventKey, rsvp });
+    }
+
+    const attendance = String(body.attendance || '').trim().toLowerCase();
+    const stayOvernight = String(body.stayOvernight || '').trim().toLowerCase();
+    if (!['yes', 'no', 'maybe'].includes(attendance)) {
+      return res.status(400).json({ ok: false, error: 'attendance must be yes, no, or maybe' });
+    }
+    if (!['yes', 'no'].includes(stayOvernight)) {
+      return res.status(400).json({ ok: false, error: 'stayOvernight must be yes or no' });
+    }
+    const rsvp = await JaGradPartyRsvp.findOneAndUpdate(
+      { userId },
+      {
+        $set: {
+          userId,
+          attendance,
+          stayOvernight,
+          rsvpAt: new Date(),
+        },
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    ).lean();
+    return res.json({ ok: true, eventKey, rsvp });
+  } catch (err) {
+    console.error('Admin RSVP update error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not update RSVP' });
+  }
+});
+
 app.delete('/api/contacts/:id', authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const id = req.params.id;

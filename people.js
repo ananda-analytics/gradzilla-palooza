@@ -175,6 +175,26 @@
       });
   }
 
+  function updateContactRsvp(id, eventKey, payload) {
+    return fetch(apiBase + '/api/admin/contacts/' + id + '/rsvps/' + eventKey, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload || {}),
+    })
+      .then(function (r) {
+        if (r.status === 401) {
+          if (window.gradzillaAuth) window.gradzillaAuth.clearToken();
+          window.location.href = '/';
+          return Promise.reject(new Error('UNAUTHENTICATED'));
+        }
+        return r.json();
+      })
+      .then(function (data) {
+        if (data && data.ok) return data;
+        throw new Error((data && data.error) || 'Failed to update RSVP');
+      });
+  }
+
   function contactMatchesSearch(c, q) {
     if (!q || !q.trim()) return true;
     var lower = q.trim().toLowerCase();
@@ -610,6 +630,52 @@
       html += rsvpParts.length ? '<p>' + rsvpParts.join('<br />') + '</p>' : '<p>No RSVPs yet.</p>';
       html += '</div>';
 
+      html += '<div class="people-modal-section"><h3>Edit RSVPs (Admin)</h3>';
+      html += '<p class="people-invite-hint">Update this contact\'s RSVP responses and save each event separately.</p>';
+      html += '<div class="people-rsvp-admin-grid">';
+      html += '<div class="people-rsvp-edit-card">';
+      html += '<h4>24th Birthday Party</h4>';
+      html += '<label>Attendance <select id="people-rsvp-bday-attendance"><option value="yes">Yes</option><option value="maybe">Maybe</option><option value="no">No</option></select></label>';
+      html += '<label>Plus ones? <select id="people-rsvp-bday-plus-interest"><option value="yes">Yes</option><option value="no">No</option></select></label>';
+      html += '<label>Plus ones count <input id="people-rsvp-bday-plus-count" type="number" min="0" value="0" /></label>';
+      html += '<button type="button" id="people-rsvp-bday-save">Save birthday RSVP</button>';
+      html += '<p id="people-rsvp-bday-status" class="people-invite-hint"></p>';
+      html += '</div>';
+
+      html += '<div class="people-rsvp-edit-card">';
+      html += '<h4>Gradweek in Boston</h4>';
+      html += '<label>Attendance <select id="people-rsvp-bos-attendance"><option value="yes">Yes</option><option value="maybe">Maybe</option><option value="no">No</option></select></label>';
+      html += '<fieldset><legend>Dates interested</legend>';
+      ['Apr 26', 'Apr 27', 'Apr 28', 'Apr 29'].forEach(function (d) {
+        html += '<label><input type="checkbox" class="people-rsvp-bos-date" value="' + d + '" /> ' + d + '</label>';
+      });
+      html += '</fieldset>';
+      html += '<button type="button" id="people-rsvp-bos-save">Save Boston RSVP</button>';
+      html += '<p id="people-rsvp-bos-status" class="people-invite-hint"></p>';
+      html += '</div>';
+
+      html += '<div class="people-rsvp-edit-card">';
+      html += '<h4>Grad Party in NY</h4>';
+      html += '<label>RSVP <select id="people-rsvp-ny-response"><option value="yes">Yes</option><option value="maybe">Maybe</option><option value="no">No</option></select></label>';
+      html += '<label>Family <select id="people-rsvp-ny-family"><option value="Francis">Francis</option><option value="Smith-Rickards">Smith-Rickards</option><option value="Parker">Parker</option><option value="Friend">Friend</option></select></label>';
+      html += '<label>Team <select id="people-rsvp-ny-team"><option value="Francis">Francis</option><option value="Smith-Rickard">Smith-Rickard</option><option value="Parker">Parker</option></select></label>';
+      html += '<label><input type="checkbox" id="people-rsvp-ny-plus-one" /> Bringing plus one</label>';
+      html += '<label><input type="checkbox" id="people-rsvp-ny-child" /> Bringing child</label>';
+      html += '<label><input type="checkbox" id="people-rsvp-ny-pet" /> Bringing pet</label>';
+      html += '<label>Who <input id="people-rsvp-ny-who" type="text" /></label>';
+      html += '<button type="button" id="people-rsvp-ny-save">Save NY RSVP</button>';
+      html += '<p id="people-rsvp-ny-status" class="people-invite-hint"></p>';
+      html += '</div>';
+
+      html += '<div class="people-rsvp-edit-card">';
+      html += '<h4>Grad Party in Jamaica</h4>';
+      html += '<label>Attendance <select id="people-rsvp-ja-attendance"><option value="yes">Yes</option><option value="maybe">Maybe</option><option value="no">No</option></select></label>';
+      html += '<label>Stay overnight? <select id="people-rsvp-ja-stay"><option value="yes">Yes</option><option value="no">No</option></select></label>';
+      html += '<button type="button" id="people-rsvp-ja-save">Save Jamaica RSVP</button>';
+      html += '<p id="people-rsvp-ja-status" class="people-invite-hint"></p>';
+      html += '</div>';
+      html += '</div></div>';
+
       html += '<div class="people-modal-section"><h3>Invitations</h3>';
       html += '<p class="people-invite-hint">Toggle whether this person is invited to each event.</p>';
       html += '<div class="people-modal-toggles">';
@@ -635,6 +701,105 @@
       els.modalContent.innerHTML = html;
       var titleEl = document.getElementById('people-modal-title');
       if (titleEl) titleEl.textContent = name;
+
+      var bday = data.birthdayRsvp || {};
+      var bos = data.gradweekRsvp || {};
+      var ny = data.nyGradPartyRsvp || {};
+      var ja = data.jaGradPartyRsvp || {};
+
+      function setSelectValue(id, value, fallback) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var next = value != null && value !== '' ? String(value) : fallback;
+        el.value = next;
+      }
+      setSelectValue('people-rsvp-bday-attendance', bday.attendance, 'yes');
+      setSelectValue('people-rsvp-bday-plus-interest', bday.plusOnesInterest, 'no');
+      var bdayCountEl = document.getElementById('people-rsvp-bday-plus-count');
+      if (bdayCountEl) bdayCountEl.value = bday.plusOnesCount != null ? String(bday.plusOnesCount) : '0';
+
+      setSelectValue('people-rsvp-bos-attendance', bos.attendance, 'yes');
+      var bosDates = Array.isArray(bos.datesInterested) ? bos.datesInterested : [];
+      els.modalContent.querySelectorAll('.people-rsvp-bos-date').forEach(function (cb) {
+        cb.checked = bosDates.indexOf(cb.value) !== -1;
+      });
+
+      setSelectValue('people-rsvp-ny-response', ny.rsvpResponse, 'yes');
+      setSelectValue('people-rsvp-ny-family', ny.familySelection, 'Francis');
+      setSelectValue('people-rsvp-ny-team', ny.team, 'Francis');
+      var nyPlusOne = document.getElementById('people-rsvp-ny-plus-one');
+      var nyChild = document.getElementById('people-rsvp-ny-child');
+      var nyPet = document.getElementById('people-rsvp-ny-pet');
+      var nyWho = document.getElementById('people-rsvp-ny-who');
+      if (nyPlusOne) nyPlusOne.checked = !!ny.bringingPlusOne;
+      if (nyChild) nyChild.checked = !!ny.bringingChild;
+      if (nyPet) nyPet.checked = !!ny.bringingPet;
+      if (nyWho) nyWho.value = ny.who || '';
+
+      setSelectValue('people-rsvp-ja-attendance', ja.attendance, 'yes');
+      setSelectValue('people-rsvp-ja-stay', ja.stayOvernight, 'no');
+
+      function wireRsvpSave(buttonId, statusId, eventKey, getPayload) {
+        var btn = document.getElementById(buttonId);
+        var statusEl = document.getElementById(statusId);
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          var payload = getPayload();
+          btn.disabled = true;
+          if (statusEl) statusEl.textContent = 'Saving...';
+          updateContactRsvp(contactId, eventKey, payload)
+            .then(function (resp) {
+              if (statusEl) statusEl.textContent = 'Saved.';
+              var uid = String(contactId || '');
+              if (eventKey === 'birthday') rsvpDetailIndex.birthday[uid] = resp.rsvp;
+              if (eventKey === 'boston') rsvpDetailIndex.gradweek[uid] = resp.rsvp;
+              if (eventKey === 'ny') rsvpDetailIndex.ny[uid] = resp.rsvp;
+              if (eventKey === 'jamaica') rsvpDetailIndex.ja[uid] = resp.rsvp;
+              renderGrid();
+              setTimeout(function () { openModal(contactId); }, 250);
+            })
+            .catch(function (err) {
+              if (statusEl) statusEl.textContent = (err && err.message) ? err.message : 'Could not save RSVP.';
+            })
+            .finally(function () {
+              btn.disabled = false;
+            });
+        });
+      }
+
+      wireRsvpSave('people-rsvp-bday-save', 'people-rsvp-bday-status', 'birthday', function () {
+        var attendance = (document.getElementById('people-rsvp-bday-attendance') || {}).value || 'yes';
+        var plusOnesInterest = (document.getElementById('people-rsvp-bday-plus-interest') || {}).value || 'no';
+        var plusOnesCount = parseInt((document.getElementById('people-rsvp-bday-plus-count') || {}).value, 10) || 0;
+        return { attendance: attendance, plusOnesInterest: plusOnesInterest, plusOnesCount: plusOnesCount };
+      });
+      wireRsvpSave('people-rsvp-bos-save', 'people-rsvp-bos-status', 'boston', function () {
+        var attendance = (document.getElementById('people-rsvp-bos-attendance') || {}).value || 'yes';
+        var datesInterested = [];
+        els.modalContent.querySelectorAll('.people-rsvp-bos-date:checked').forEach(function (cb) {
+          datesInterested.push(cb.value);
+        });
+        return { attendance: attendance, datesInterested: datesInterested };
+      });
+      wireRsvpSave('people-rsvp-ny-save', 'people-rsvp-ny-status', 'ny', function () {
+        return {
+          rsvpResponse: (document.getElementById('people-rsvp-ny-response') || {}).value || 'yes',
+          familySelection: (document.getElementById('people-rsvp-ny-family') || {}).value || 'Francis',
+          team: (document.getElementById('people-rsvp-ny-team') || {}).value || 'Francis',
+          bringingPlusOne: !!((document.getElementById('people-rsvp-ny-plus-one') || {}).checked),
+          bringingChild: !!((document.getElementById('people-rsvp-ny-child') || {}).checked),
+          bringingPet: !!((document.getElementById('people-rsvp-ny-pet') || {}).checked),
+          who: ((document.getElementById('people-rsvp-ny-who') || {}).value || '').trim(),
+          firstName: (contact.firstName || '').trim(),
+          lastName: (contact.lastName || '').trim(),
+        };
+      });
+      wireRsvpSave('people-rsvp-ja-save', 'people-rsvp-ja-status', 'jamaica', function () {
+        return {
+          attendance: (document.getElementById('people-rsvp-ja-attendance') || {}).value || 'yes',
+          stayOvernight: (document.getElementById('people-rsvp-ja-stay') || {}).value || 'no',
+        };
+      });
 
       els.modalContent.querySelectorAll('.people-toggle-cb').forEach(function (cb) {
         cb.addEventListener('change', function () {
