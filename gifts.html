@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/profile-pic.jpeg" type="image/jpeg" />
+  <title>Ananda's Wishlist — Gradzilla Palooza</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <script>window.GRADZILLA_API_URL = '{{GRADZILLA_API_URL}}';</script>
+  <script src="/auth.js"></script>
+  <script src="/music.js"></script>
+  <script src="/mobile-nav.js"></script>
+  <header class="site-header">
+    <a href="index.html" class="logo">Gradzilla Palooza</a>
+    <nav class="nav">
+      <div class="nav-dropdown">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Trips</button>
+        <div class="dropdown-menu">
+          <a href="gradweek-boston.html">Gradweek in Boston</a>
+          <a href="grad-trip-zanzibar.html">Grad Trip to Zanzibar</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Parties</button>
+        <div class="dropdown-menu">
+          <a href="birthday-party.html">24th Birthday Party</a>
+          <a href="ny-grad-party.html">Grad Party in NY</a>
+          <a href="ja-grad-party.html">Grad Party in Jamaica</a>
+          <a href="inauguration.html">Inauguration in NYC</a>
+        </div>
+      </div>
+      <a href="gifts.html" class="nav-link">Gifts</a>
+      <a href="profile.html" class="nav-link">Profile</a>
+      <a href="people.html" class="nav-link gradzilla-nav-people">People</a>
+    </nav>
+  </header>
+
+  <main class="gifts-page">
+    <section class="page-hero">
+      <p class="breadcrumb"><a href="index.html">Home</a> / Gifts / Ananda's Wishlist</p>
+      <h1>Ananda's Wishlist</h1>
+      <p class="bday-tagline">Birthday, Graduation AND Election? Let's give our girl her flowers in these April showers</p>
+    </section>
+
+    <section class="bday-gold-scroll gifts-bruno-scroll" aria-hidden="true">
+      <div class="bday-gold-scroll-track">
+        <img src="/bruno flics/blowing bruno a kiss.png" alt="" />
+        <img src="/bruno flics/cuddly boy.png" alt="" />
+        <img src="/bruno flics/face car(d).png" alt="" />
+        <img src="/bruno flics/frog fit.png" alt="" />
+        <img src="/bruno flics/muggy train flic.png" alt="" />
+        <img src="/bruno flics/smiley boy.png" alt="" />
+        <img src="/bruno flics/super smiley boy.png" alt="" />
+        <img src="/bruno flics/yaad dog.png" alt="" />
+        <img src="/bruno flics/blowing bruno a kiss.png" alt="" />
+        <img src="/bruno flics/cuddly boy.png" alt="" />
+        <img src="/bruno flics/face car(d).png" alt="" />
+        <img src="/bruno flics/frog fit.png" alt="" />
+        <img src="/bruno flics/muggy train flic.png" alt="" />
+        <img src="/bruno flics/smiley boy.png" alt="" />
+        <img src="/bruno flics/super smiley boy.png" alt="" />
+        <img src="/bruno flics/yaad dog.png" alt="" />
+      </div>
+    </section>
+
+    <section class="page-content gifts-copy">
+      <h2>Let's Bring Bruno to Jamaica :)</h2>
+      <p>As my village, thank you so much for celebrating me. This year alone has already been filled with so many wins: College Graduation, 24th Birthday, Jamaica Election Win and Completed my AI Research Thesis!</p>
+      <p>As many of you know, as bright as this Golden Age has been, it was not without its battles. Since the age of 14, I suffered from severe mental illness and endured several attempts on my life. As of March 2026, I am officially 2.5 years free of any attempts, hospitalizations, or severe episodes. None of which would have been possible without my exceptional service dog and favorite companion, Bossman Bruno.</p>
+      <p>This year, the only gift I want is to travel to Jamaica with Bruno. Despite visiting many times over the years, he has never been able to join me due to the costs of importation. If you want to give me a gift and a token of your love, all I ask is to donate any little bit to make this trip happen.</p>
+      <p>Jamaica is one of the only countries in the Caribbean without rabies, which makes importing a dog both rigorous and expensive, but Bruno has given me everything, and he truly deserves to come with me to the motherland.</p>
+      <p>Nothing would fill my heart with deeper joy. Thank you all for your support..... ......</p>
+    </section>
+
+    <section class="page-content gifts-wishlist-wrap">
+      <h2>Gift Wishlist</h2>
+      <p class="gifts-help-text">Pick any item below, or contribute directly to the Bruno Jamaica fund.</p>
+      <ul id="gifts-list" class="gifts-list"></ul>
+      <p id="gifts-empty" class="gifts-help-text" hidden>No gift items added yet.</p>
+
+      <div id="gifts-admin-panel" class="gifts-admin-panel" hidden>
+        <h3>Admin Edit Panel</h3>
+        <p class="gifts-help-text">Only admins can add, update, or delete gift items.</p>
+        <form id="gifts-admin-form" class="gifts-admin-form">
+          <input id="gift-title" type="text" placeholder="Gift title" required />
+          <input id="gift-amount" type="text" placeholder="Amount (optional)" />
+          <input id="gift-url" type="url" placeholder="Link (optional)" />
+          <textarea id="gift-description" placeholder="Description (optional)"></textarea>
+          <button type="submit" class="cta-hero" style="border: none; cursor: pointer;">Add gift item</button>
+          <p id="gifts-admin-status" class="gifts-help-text"></p>
+        </form>
+      </div>
+
+      <a href="index.html" class="back-link">← Back to home</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-copy">© 2026 DeepYaad, Inc. All rights reserved. Made by Ananda Francis.</p>
+  </footer>
+  <script src="/soft-nav.js"></script>
+  <script src="/gifts.js"></script>
+  <script src="/script.js?v=5"></script>
+</body>
+</html>

@@ -14,6 +14,7 @@ const BirthdayRsvp = require('./models/BirthdayRsvp');
 const GradweekRsvp = require('./models/GradweekRsvp');
 const NyGradPartyRsvp = require('./models/NyGradPartyRsvp');
 const JaGradPartyRsvp = require('./models/JaGradPartyRsvp');
+const GiftItem = require('./models/GiftItem');
 const NoPasswordClick = require('./models/NoPasswordClick');
 const PlanAccordion = require('./models/PlanAccordion');
 const PlanTodo = require('./models/PlanTodo');
@@ -997,6 +998,79 @@ app.get('/api/admin/forgot-login-requests', authMiddleware, adminMiddleware, asy
   } catch (err) {
     console.error('Forgot-login-requests error:', err);
     return res.status(500).json({ ok: false, error: 'Could not load forgot-login requests' });
+  }
+});
+
+app.get('/api/gifts', async (req, res) => {
+  try {
+    const items = await GiftItem.find({}).sort({ order: 1, createdAt: 1 }).lean();
+    return res.json({ ok: true, gifts: items || [] });
+  } catch (err) {
+    console.error('Gifts list error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not load gifts' });
+  }
+});
+
+app.post('/api/admin/gifts', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const title = String(body.title || '').trim();
+    if (!title) {
+      return res.status(400).json({ ok: false, error: 'title is required' });
+    }
+    const nextOrder = await GiftItem.countDocuments({});
+    const gift = await GiftItem.create({
+      title,
+      description: body.description != null ? String(body.description).trim() : '',
+      url: body.url != null ? String(body.url).trim() : '',
+      amount: body.amount != null ? String(body.amount).trim() : '',
+      order: typeof body.order === 'number' ? Math.floor(body.order) : nextOrder,
+    });
+    return res.status(201).json({ ok: true, gift });
+  } catch (err) {
+    console.error('Create gift error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not create gift item' });
+  }
+});
+
+app.patch('/api/admin/gifts/:id', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const id = req.params.id;
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ ok: false, error: 'Invalid gift id' });
+    }
+    const body = req.body || {};
+    const updates = {};
+    if (body.title !== undefined) {
+      const title = String(body.title || '').trim();
+      if (!title) return res.status(400).json({ ok: false, error: 'title cannot be empty' });
+      updates.title = title;
+    }
+    if (body.description !== undefined) updates.description = String(body.description || '').trim();
+    if (body.url !== undefined) updates.url = String(body.url || '').trim();
+    if (body.amount !== undefined) updates.amount = String(body.amount || '').trim();
+    if (body.order !== undefined && Number.isFinite(body.order)) updates.order = Math.floor(body.order);
+    const gift = await GiftItem.findByIdAndUpdate(id, { $set: updates }, { new: true }).lean();
+    if (!gift) return res.status(404).json({ ok: false, error: 'Gift item not found' });
+    return res.json({ ok: true, gift });
+  } catch (err) {
+    console.error('Update gift error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not update gift item' });
+  }
+});
+
+app.delete('/api/admin/gifts/:id', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const id = req.params.id;
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ ok: false, error: 'Invalid gift id' });
+    }
+    const gift = await GiftItem.findByIdAndDelete(id);
+    if (!gift) return res.status(404).json({ ok: false, error: 'Gift item not found' });
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error('Delete gift error:', err);
+    return res.status(500).json({ ok: false, error: 'Could not delete gift item' });
   }
 });
 

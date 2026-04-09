@@ -564,6 +564,17 @@ button {
   font-size: 0.875rem !important;
 }
 
+.hero-cta-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hero-cta-stack .cta-hero {
+  margin-top: 0;
+}
+
 .birthday-party-page .bday-btn-wrap {
   text-align: center;
 }
@@ -1408,6 +1419,132 @@ button {
     height: 180px;
     min-width: 130px;
   }
+}
+
+/* Gifts page */
+.gifts-page .page-hero h1 {
+  color: #DC161D;
+}
+
+.gifts-page .page-content {
+  text-align: center;
+}
+
+.gifts-copy h2,
+.gifts-wishlist-wrap h2 {
+  font-family: var(--font-display);
+  color: var(--accent);
+  margin: 0 0 0.75rem;
+}
+
+.gifts-bruno-scroll .bday-gold-scroll-track img {
+  width: 220px;
+  height: 220px;
+  min-width: 220px;
+  object-fit: cover;
+}
+
+.gifts-help-text {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin: 0.25rem 0 1rem;
+}
+
+.gifts-list {
+  list-style: none;
+  margin: 1.25rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.gifts-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: left;
+  background: #fff;
+}
+
+.gifts-item-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.gifts-item-header h4 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #111;
+}
+
+.gifts-item-amount {
+  font-size: 0.9rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.gifts-item-description {
+  margin: 0.6rem 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.gifts-item-link {
+  font-size: 0.92rem;
+  color: var(--accent);
+}
+
+.gifts-item-link:hover {
+  text-decoration: underline;
+}
+
+.gifts-admin-panel {
+  margin-top: 1.5rem;
+  border: 1px dashed rgba(220, 22, 29, 0.45);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: left;
+}
+
+.gifts-admin-panel h3 {
+  margin: 0 0 0.5rem;
+  color: var(--accent);
+}
+
+.gifts-admin-form {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.gifts-admin-form input,
+.gifts-admin-form textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.gifts-admin-form textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.gifts-admin-actions {
+  margin-top: 0.8rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.gifts-admin-actions button {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
 }
 
 /* NY Grad Party: static field fits grid (clickable, links to product) */

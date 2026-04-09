@@ -1076,6 +1076,15 @@ function runPageEffectsForUrl(url) {
   }
 }
 
+function ensureGiftsScriptForUrl(url) {
+  if (!url || url.indexOf('gifts') === -1) return;
+  if (document.querySelector('script[data-gradzilla-gifts-script="1"]') || document.querySelector('script[src$="/gifts.js"]') || document.querySelector('script[src="gifts.js"]')) return;
+  var script = document.createElement('script');
+  script.src = '/gifts.js';
+  script.setAttribute('data-gradzilla-gifts-script', '1');
+  document.body.appendChild(script);
+}
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function () {
     initBdayRsvpModal();
@@ -1087,6 +1096,7 @@ if (document.readyState === 'loading') {
     initJaGradPartyRsvpModal();
     initJaGradAddToCalendar();
     initPlanChecklists();
+    ensureGiftsScriptForUrl(window.location.href || '');
   });
 } else {
   initBdayRsvpModal();
@@ -1098,6 +1108,7 @@ if (document.readyState === 'loading') {
   initJaGradPartyRsvpModal();
   initJaGradAddToCalendar();
   initPlanChecklists();
+  ensureGiftsScriptForUrl(window.location.href || '');
 }
 
 window.addEventListener('gradzilla-page-accessible', function (e) {
@@ -1107,6 +1118,7 @@ window.addEventListener('gradzilla-page-accessible', function (e) {
 
 window.addEventListener('gradzilla-soft-nav-done', function (e) {
   var url = (e && e.detail && e.detail.url) ? e.detail.url : '';
+  ensureGiftsScriptForUrl(url);
   if (url.indexOf('birthday-party') !== -1 && url.indexOf('coordination') === -1) {
     initBdayRsvpModal();
     initBdayAddToCalendar();
