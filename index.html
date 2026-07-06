@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="/profile-pic.jpeg" type="image/jpeg" />
-  <title>You are invited to Ananda's Festivities!</title>
-  <meta property="og:title" content="You are invited to Ananda's Festivities!" />
-  <meta name="twitter:title" content="You are invited to Ananda's Festivities!" />
+  <title>Ananda's Festivities — Paused</title>
+  <meta property="og:title" content="Ananda's Festivities — Paused" />
+  <meta name="twitter:title" content="Ananda's Festivities — Paused" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="/profile-pic.jpeg" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -16,110 +16,39 @@
   <link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
-<body>
-  <script>window.GRADZILLA_API_URL = '{{GRADZILLA_API_URL}}';</script>
-  <script src="/auth.js"></script>
-  <script src="/gate.js"></script>
-  <script src="/access-control.js"></script>
-  <script src="/music.js"></script>
-  <script src="/mobile-nav.js"></script>
-  <header class="site-header">
-    <a href="index.html" class="logo">Gradzilla Palooza</a>
-    <nav class="nav">
-      <div class="nav-dropdown">
-        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Trips</button>
-        <div class="dropdown-menu">
-          <a href="gradweek-boston.html">Gradweek in Boston</a>
-          <a href="grad-trip-zanzibar.html">Grad Trip to Zanzibar</a>
-        </div>
-      </div>
-      <div class="nav-dropdown">
-        <button type="button" class="nav-trigger" aria-expanded="false" aria-haspopup="true">Parties</button>
-        <div class="dropdown-menu">
-          <a href="birthday-party.html">24th Birthday Party</a>
-          <a href="ny-grad-party.html">Grad Party in NY</a>
-          <a href="ja-grad-party.html">Grad Party in Jamaica</a>
-          <a href="inauguration.html">Inauguration in NYC</a>
-        </div>
-      </div>
-      <a href="profile.html" class="nav-link">Profile</a>
-      <a href="people.html" class="nav-link gradzilla-nav-people">People</a>
-    </nav>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="hero-gif hero-gif-top" aria-hidden="true">
-        <img src="https://media.giphy.com/media/qu3EQooPZizbGF3EVr/giphy.gif" alt="" />
-      </div>
-      <div class="hero-gif hero-gif-left" aria-hidden="true">
-        <img src="https://media.giphy.com/media/TiO5ZhVNNn9I3gUH2l/giphy.gif" alt="" />
-      </div>
-      <div class="hero-gif hero-gif-right" aria-hidden="true">
-        <img src="https://media.giphy.com/media/asedYEynR3lnNjp9MJ/giphy.gif" alt="" />
-      </div>
-      <h1 class="hero-title">
-        <span class="hero-line">Ananda's Gradzilla Palooza,</span><br class="hero-br" />
-        <span class="hero-line">where <em>party tun up</em> from</span><br class="hero-br" />
-        <span class="hero-line">NYC to BOS to JA.</span>
-      </h1>
-      <div class="hero-cta-stack">
-        <a href="gifts.html" class="cta-hero">Get Ananda a gift!</a>
-        <a href="#events" class="cta-hero">See Wagwan</a>
-      </div>
+<body class="pause-page">
+  <main class="pause-main">
+    <section class="pause-hero">
+      <p class="pause-logo">Gradzilla Palooza</p>
+      <h1 class="pause-title">Ananda's festivities are paused.</h1>
+      <p class="pause-subtitle">To be resumed before year's end!</p>
+      <p class="pause-heart" aria-hidden="true">♥</p>
     </section>
 
-    <section id="events" class="section-events">
-      <h2 class="section-title">Choose Your Vibe</h2>
-      <div class="event-grid">
-        <a href="birthday-party.html" class="event-card" data-theme="birthday">
-          <span class="event-label">Party</span>
-          <h3>24th Birthday Party</h3>
-          <p>Come celebrate our season's diamond, Ms. Ananda of Parker Ave.</p>
-          <span class="event-arrow" aria-hidden="true">Click to Learn More →</span>
-        </a>
-        <a href="gradweek-boston.html" class="event-card" data-theme="boston">
-          <span class="event-label">Trip</span>
-          <h3>Gradweek in Boston</h3>
-          <p>A full week of graduations and exploration, as we tell Northeastern University goodbye.</p>
-          <span class="event-arrow" aria-hidden="true">Click to Learn More →</span>
-        </a>
-        <a href="ny-grad-party.html" class="event-card" data-theme="ny">
-          <span class="event-label">Party</span>
-          <h3>Grad Party in NY</h3>
-          <p>Which side of the family will take home the gold? Francis? Smith-Rickards? Parkers? Find out at Ananda's Olympics!</p>
-          <span class="event-arrow" aria-hidden="true">Click to Learn More →</span>
-        </a>
-        <a href="ja-grad-party.html" class="event-card" data-theme="ja">
-          <span class="event-label">Party</span>
-          <h3>Grad Party in Jamaica</h3>
-          <p>Pool party...if a even di beach we affi reach...a summertime!</p>
-          <span class="event-arrow" aria-hidden="true">Click to Learn More →</span>
-        </a>
-        <a href="grad-trip-zanzibar.html" class="event-card" data-theme="trip">
-          <span class="event-label">Trip</span>
-          <h3>Grad Trip to Zanzibar</h3>
-          <p>First wildlife adventure to kickoff Ananda's new era of freedom and prosperity.</p>
-          <span class="event-arrow" aria-hidden="true">Click to Learn More →</span>
-        </a>
-        <a href="inauguration.html" class="event-card" data-theme="inauguration">
-          <span class="event-label">Party</span>
-          <h3>Inauguration in NYC</h3>
-          <p>Calling all Jamaicans! Come to the Gala of the Year, to celebrate Ananda's electoral win and the new global diaspora leadership.</p>
-          <span class="event-arrow" aria-hidden="true">Click to Learn More →</span>
-        </a>
+    <section class="bday-gold-scroll gifts-bruno-scroll pause-memoji-scroll" aria-hidden="true">
+      <div class="bday-gold-scroll-track">
+        <img src="/bruno flics/blowing bruno a kiss.png" alt="" />
+        <img src="/bruno flics/cuddly boy.png" alt="" />
+        <img src="/bruno flics/face car(d).png" alt="" />
+        <img src="/bruno flics/frog fit.png" alt="" />
+        <img src="/bruno flics/muggy train flic.png" alt="" />
+        <img src="/bruno flics/smiley boy.png" alt="" />
+        <img src="/bruno flics/super smiley boy.png" alt="" />
+        <img src="/bruno flics/yaad dog.png" alt="" />
+        <img src="/bruno flics/blowing bruno a kiss.png" alt="" />
+        <img src="/bruno flics/cuddly boy.png" alt="" />
+        <img src="/bruno flics/face car(d).png" alt="" />
+        <img src="/bruno flics/frog fit.png" alt="" />
+        <img src="/bruno flics/muggy train flic.png" alt="" />
+        <img src="/bruno flics/smiley boy.png" alt="" />
+        <img src="/bruno flics/super smiley boy.png" alt="" />
+        <img src="/bruno flics/yaad dog.png" alt="" />
       </div>
     </section>
-
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer pause-footer">
     <p class="footer-copy">© 2026 DeepYaad, Inc. All rights reserved. Made by Ananda Francis.</p>
   </footer>
-  <script src="/soft-nav.js"></script>
-  <script src="/profile.js"></script>
-  <script src="/people.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
-  <script src="/script.js?v=3"></script>
 </body>
 </html>

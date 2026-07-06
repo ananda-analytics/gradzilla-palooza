@@ -16,9 +16,22 @@
       { href: 'ja-grad-party.html', text: 'Grad Party in Jamaica' },
       { href: 'inauguration.html', text: 'Inauguration in NYC' }
     ]},
+    { label: 'Gifts', href: 'gifts.html' },
     { label: 'Profile', href: 'profile.html' },
     { label: 'People', href: 'people.html', className: 'gradzilla-nav-people' }
   ];
+
+  // Keep desktop nav in sync by injecting a Gifts tab if missing.
+  var desktopNav = header.querySelector('.nav');
+  if (desktopNav && !desktopNav.querySelector('a[href="gifts.html"]')) {
+    var giftsLink = document.createElement('a');
+    giftsLink.href = 'gifts.html';
+    giftsLink.className = 'nav-link';
+    giftsLink.textContent = 'Gifts';
+    var peopleLink = desktopNav.querySelector('a[href="people.html"]');
+    if (peopleLink) desktopNav.insertBefore(giftsLink, peopleLink);
+    else desktopNav.appendChild(giftsLink);
+  }
 
   var btn = document.createElement('button');
   btn.type = 'button';
